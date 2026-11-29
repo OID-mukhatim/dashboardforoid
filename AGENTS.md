@@ -16,3 +16,5 @@
 - The composite KPI component reads only the latest approved report snapshot in the org's active year, keeping the score tied to approved data.
 - All report exports go through one engine: each section has a small builder in src/lib/export/reports returning a ReportDocument, rendered by render-xlsx / render-docx / render-html (print route /print/report); identity values live only in src/lib/export/identity.ts, so styling and section content change in one place.
 - Report display operands are captured alongside unchanged engine results at snapshot creation; legacy approved snapshots never borrow current plan values, so subsequent corrections cannot alter frozen report presentation. Numeric narrative normalization is field-scoped at save and export boundaries.
+
+- Partnership domain logic lives in small partnerships modules; normalized partners are shared across institution relationships, authenticated atomic import reparses stored workbooks, and hidden versioned template metadata preserves non-column fields and child IDs through XML review round trips.

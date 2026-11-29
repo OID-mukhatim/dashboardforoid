@@ -99,6 +99,27 @@
       "when": 1792568354431,
       "tag": "0013_perf_import_annual_stats_to_annual_report",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795953417538,
+      "tag": "0014_partnerships_normalized_registry",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795953703379,
+      "tag": "0015_partnerships_validate_codes_and_values",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795953878652,
+      "tag": "0016_partnerships_partial_updates_and_atomic_upserts",
+      "breakpoints": true
     }
   ]
 }

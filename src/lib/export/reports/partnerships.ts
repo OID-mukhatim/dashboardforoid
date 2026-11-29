@@ -1,25 +1,14 @@
-import { col, makeDoc, section, table } from "./common";
-
-export type PartnershipRow = { name: string; name_en: string | null; type: string; status: string; geography: string; orgs: string; description: string | null; contact: string | null };
-/** Strategic partnerships — current section content as is (to be redesigned later; only this function changes then). */
-export function buildPartnershipsDoc(input: { rows: PartnershipRow[]; orgName: string; orgCode: string; now?: string }) {
-  const count = (key: "type" | "status" | "geography") => {
-    const m = new Map<string, number>();
-    input.rows.forEach((r) => m.set(r[key] || "—", (m.get(r[key] || "—") ?? 0) + 1));
-    return [...m].map(([k, n]) => [k, n]);
-  };
-  return makeDoc({
-    titleAr: "تقرير الشراكات الاستراتيجية", titleEn: "Strategic Partnerships Report", slug: "Partnerships",
-    org: input.orgName, orgCode: input.orgCode, now: input.now,
-    sections: [
-      section("الشراكات", "Partnerships", input.rows.length ? [table(
-        [col("الشريك", "Partner"), col("الاسم بالإنجليزية", "English name"), col("النوع", "Type"), col("الحالة", "Status"), col("النطاق الجغرافي", "Geography"), col("المؤسسات المرتبطة", "Linked institutions"), col("الوصف", "Description"), col("التواصل", "Contact")],
-        input.rows.map((r) => [r.name, r.name_en, r.type, r.status, r.geography, r.orgs, r.description, r.contact]))] : [], "landscape"),
-      section("التوزيع", "Distribution", input.rows.length ? [
-        { type: "subheading", ar: "حسب النوع", en: "By type" }, table([col("النوع", "Type"), col("العدد", "Count", true)], count("type"), ["الإجمالي", input.rows.length]),
-        { type: "subheading", ar: "حسب الحالة", en: "By status" }, table([col("الحالة", "Status"), col("العدد", "Count", true)], count("status")),
-        { type: "subheading", ar: "حسب النطاق", en: "By geography" }, table([col("النطاق", "Geography"), col("العدد", "Count", true)], count("geography")),
-      ] : []),
-    ],
-  });
+import {col,makeDoc,section,table} from './common';
+import type {Dataset} from '../../partnerships/types';
+import {assess} from '../../partnerships/engine';
+import {optionLabel,gradeLabel} from '../../partnerships/ui-text';
+import {LAYOUTS} from '../../partnerships/layout';
+import {TEMPLATE_HEADERS} from '../../partnerships/template-data';
+export function buildPartnershipsDoc(input:{data:Dataset;orgCode:string;orgName:string;from?:string;to?:string;now?:string}){
+ const rows=input.data.partnerships.filter(p=>input.orgCode==='ALL'||p.org_id===input.orgCode);const ids=new Set(rows.map(p=>p.id));
+ const sections=LAYOUTS.map(l=>{const entries=l.table==='partnerships'?rows:input.data[l.table].filter(r=>ids.has(r.partnership_id)&&(!input.from||!r['end_date']&&!r['period_to']&&!r['followup_date']||String(r['end_date']??r['period_to']??r['followup_date'])>=input.from)&&(!input.to||!r['end_date']&&!r['period_to']&&!r['followup_date']||String(r['end_date']??r['period_to']??r['followup_date'])<=input.to));
+ const fields=Object.entries(l.columns).filter(([,k])=>k!=='review_flags');const headers=TEMPLATE_HEADERS[l.sheet] as Record<string,string>;
+ const cols=fields.map(([c,k])=>{const parts=(headers[c]??k).split('\n');return col(parts[0]??k,parts[1]??k);});if(l.table==='partnership_assessments')cols.push(col('عدد المعايير','Criteria rated',true),col('المتوسط','Average',true),col('النسبة %','Percentage %',true),col('التقدير','Rating',true),col('القدرات المؤسسية','Institutional capacity',true),col('الأداء التشغيلي','Operational performance',true),col('فرص التطوير','Development potential',true));
+ const values=entries.map(r=>{const p=l.table==='partnerships'?r:rows.find(p=>p.id===r['partnership_id']);const a=input.data.partners.find(a=>a.id===p?.['partner_id']);const values=fields.map(([,k])=>{let v=k.startsWith('partner.')?a?.[k.slice(8)]:k==='partner_name'?a?.name_ar??a?.name_en:k==='code'?p?.['code']:r[k];if(k==='partner.type')v=optionLabel('type',String(v??'other'),'ar');if(k==='role')v=optionLabel('role',String(v??'other'),'ar');if(k==='status')v=optionLabel('status',String(v??'other'),'ar');if(k==='reason')v=optionLabel('reason',String(v??'periodic'),'ar');if(k==='final_recommendation')v=v?optionLabel('recommendation',String(v),'ar'):null;if(typeof v==='boolean')v=v?'نعم':'لا';return v??null;});if(l.table==='partnership_assessments'){const score=assess(r);values.push(score.count,score.average,score.percentage===null?null:score.percentage*100,gradeLabel(score.grade,'ar'),...score.groups);}return values;});return section(l.sheet,({'سجل الشراكات':'Partnership register','متابعة الشراكة':'Follow-ups','النتائج والإنجازات':'Results and achievements','تقييم الشركاء':'Partner assessments'})[l.sheet],[table(cols,values)],'landscape');});
+ return makeDoc({titleAr:'تقرير الشراكات الاستراتيجية',titleEn:'Strategic Partnerships Report',slug:'Partnerships',org:input.orgName,orgCode:input.orgCode,now:input.now,sections});
 }

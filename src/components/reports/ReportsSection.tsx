@@ -16,6 +16,8 @@ import { COLUMNS } from "./sections";
 import { CorrectionDialog } from "./CorrectionDialog";
 import { usePlanSelection } from "./usePlanSelection";
 import { ExportMenu } from "@/components/export/ExportMenu";
+import type { Dataset as PartnershipDataset } from "@/lib/partnerships/types";
+import { partnershipSummary, financialPeriod } from "@/lib/partnerships/report";
 import { buildComprehensiveDoc } from "@/lib/export/reports/comprehensive";
 
 export function ReportsSection() {
@@ -26,6 +28,7 @@ export function ReportsSection() {
   const qc = useQueryClient();
   const extrasFn = useServerFn(loadReportExtras);
   const extras = useQuery({ queryKey: ["report-extras"], queryFn: () => extrasFn() });
+  const partnershipData: PartnershipDataset | null = extras.data?.partnershipsJson ? JSON.parse(extras.data.partnershipsJson) : null;
   const save = useServerFn(saveReportContent), approve = useServerFn(approveReport), reopen = useServerFn(reopenReport);
   const sel = usePlanSelection(data.plans, data.activeYears);
   const [period, setPeriod] = useState<ReportPeriod>("Q1");
@@ -40,6 +43,7 @@ export function ReportsSection() {
   const live: ReportSnapshot | null = plan
     ? buildReportSections({
         plan, kpis, report, period,
+        ...(partnershipData ? { partnerships: partnershipSummary(partnershipData, plan.org_id, financialPeriod(plan.plan_year, plan.fiscal_type, period).from, financialPeriod(plan.plan_year, plan.fiscal_type, period).to) } : {}),
         activities: data.activities.filter((a) => a.plan_id === plan.id),
         initiatives: (extras.data?.initiatives ?? []) as InitiativeLite[],
       })
@@ -70,7 +74,7 @@ export function ReportsSection() {
           build={({ period: p }) => {
             const per = p as ReportPeriod;
             const rep = data.reports.find((r) => r.plan_id === plan.id && r.period === per);
-            const liveDoc = buildReportSections({ plan, kpis, report: rep, period: per, activities: data.activities.filter((a) => a.plan_id === plan.id), initiatives: (extras.data?.initiatives ?? []) as InitiativeLite[] });
+            const liveDoc = buildReportSections({ plan, kpis, report: rep, period: per, ...(partnershipData ? { partnerships: partnershipSummary(partnershipData, plan.org_id, financialPeriod(plan.plan_year, plan.fiscal_type, per).from, financialPeriod(plan.plan_year, plan.fiscal_type, per).to) } : {}), activities: data.activities.filter((a) => a.plan_id === plan.id), initiatives: (extras.data?.initiatives ?? []) as InitiativeLite[] });
             return buildComprehensiveDoc({ plan, period: per, report: rep, live: liveDoc, org: { id: org.id, nameAr: org.nameAr }, yearLabel: sel.yearLabel(plan.plan_year), users: data.users,
               kpiNames: Object.fromEntries(kpis.filter((k) => k.id).map((k) => [k.id as string, `${k.code} · ${k.name}`])) });
           }}

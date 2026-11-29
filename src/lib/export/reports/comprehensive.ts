@@ -2,6 +2,7 @@ import type { ReportSnapshot, ReportPeriod } from "../../reports/build";
 import type { Plan, Report, ReportValue } from "../../perf/types";
 import type { Block, Cell } from "../types";
 import { col, makeDoc, periodLabel, persp, r2, rate, section, table } from "./common";
+import { optionLabel as partnershipLabel, gradeLabel } from "../../partnerships/ui-text";
 import { reportNumericValue } from "../../reports/presentation";
 
 const FLAG: Record<string, string> = { notDue: "غير مستحق", missing: "بيانات ناقصة", noPlan: "لا يوجد مخطط" };
@@ -39,6 +40,16 @@ export function buildComprehensiveDoc(input: {
   sections.push(section("ملخص الخطة التشغيلية", "Operational plan summary", o ? [table(
     [col("البند", "Item"), col("المخطط", "Planned"), col("الفعلي", "Actual"), col("النسبة %", "%", true), col("التقييم", "Rating", true)],
     opRows.map(([a, , key]) => [a, o[key].planned, o[key].achieved, r2(o[key].pct), rate(o[key].rating)]))] : []));
+  const partnership = s.partnerships;
+  const partnershipBlocks: Block[] = partnership ? [
+    {type:"subheading",ar:"الشراكات النشطة",en:"Active partnerships"},
+    table([col("الكود","Code"),col("الشريك","Partner"),col("الحالة","Status"),col("الدور","Role")], partnership.active.map(p=>[p.code,p.name,partnershipLabel("status",p.status,"ar"),partnershipLabel("role",p.role,"ar")])),
+    {type:"subheading",ar:"الجديدة خلال الفترة",en:"New in period"},table([col("الكود","Code"),col("الشريك","Partner"),col("التوقيع","Signed on")],partnership.new.map(p=>[p.code,p.name,p.signed_on])),
+    {type:"subheading",ar:"المنتهية والقريبة",en:"Expired and expiring"},table([col("الكود","Code"),col("الشريك","Partner"),col("الانتهاء","Expires on")],partnership.expiry.map(p=>[p.code,p.name,p.expires_on])),
+    {type:"subheading",ar:"النتائج الموثقة",en:"Documented results"},table([col("الشريك","Partner"),col("المشروع","Project"),col("النتيجة","Result"),col("الأثر","Impact")],partnership.results.map(r=>[r.name,r.project,r["result"],r["impact"]])),
+    {type:"subheading",ar:"التقييمات خلال الفترة",en:"Assessments in period"},table([col("الشريك","Partner"),col("المتوسط","Average",true),col("التقدير","Rating",true),col("التوصية","Recommendation")],partnership.assessments.map(r=>[r.name,r.average,gradeLabel(r.grade,"ar"),r["final_recommendation"]?partnershipLabel("recommendation",r["final_recommendation"],"ar"):null])),
+  ] : [];
+  sections.push(section("الشراكات", "Partnerships", partnershipBlocks, "landscape"));
   sections.push(section("المبادرات التطويرية", "Development initiatives", s.initiatives.length ? [table(
     [col("المبادرة", "Initiative"), col("المجال", "Domain"), col("الأولوية", "Priority"), col("الحالة", "Status"), col("الجدول الزمني", "Timeline")],
     s.initiatives.map((i) => [i.title, i.domain, i.priority, i.status, i.timeline]))] : []));

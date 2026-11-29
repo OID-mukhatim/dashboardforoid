@@ -932,59 +932,454 @@ export type Database = {
         }
         Relationships: []
       }
-      partnerships: {
+      partners: {
         Row: {
-          contact: string | null
+          aliases: string[]
+          background: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          id: string
+          name_ar: string | null
+          name_en: string | null
+          network_org_id: string | null
+          review_flags: Json
+          sector: string | null
+          type: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          aliases?: string[]
+          background?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          name_ar?: string | null
+          name_en?: string | null
+          network_org_id?: string | null
+          review_flags?: Json
+          sector?: string | null
+          type?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          aliases?: string[]
+          background?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          id?: string
+          name_ar?: string | null
+          name_en?: string | null
+          network_org_id?: string | null
+          review_flags?: Json
+          sector?: string | null
+          type?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partners_network_org_id_fkey"
+            columns: ["network_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnership_assessments: {
+        Row: {
+          assessor: string | null
+          challenges: string | null
+          created_at: string
+          final_recommendation: string | null
+          id: string
+          lessons: string | null
+          partnership_id: string
+          period_from: string | null
+          period_text: string | null
+          period_to: string | null
+          project: string | null
+          reason: string
+          recommendations: string | null
+          results: string | null
+          review_flags: Json
+          s01: number | null
+          s02: number | null
+          s03: number | null
+          s04: number | null
+          s05: number | null
+          s06: number | null
+          s07: number | null
+          s08: number | null
+          s09: number | null
+          s10: number | null
+          s11: number | null
+          s12: number | null
+          s13: number | null
+          updated_at: string
+        }
+        Insert: {
+          assessor?: string | null
+          challenges?: string | null
+          created_at?: string
+          final_recommendation?: string | null
+          id?: string
+          lessons?: string | null
+          partnership_id: string
+          period_from?: string | null
+          period_text?: string | null
+          period_to?: string | null
+          project?: string | null
+          reason?: string
+          recommendations?: string | null
+          results?: string | null
+          review_flags?: Json
+          s01?: number | null
+          s02?: number | null
+          s03?: number | null
+          s04?: number | null
+          s05?: number | null
+          s06?: number | null
+          s07?: number | null
+          s08?: number | null
+          s09?: number | null
+          s10?: number | null
+          s11?: number | null
+          s12?: number | null
+          s13?: number | null
+          updated_at?: string
+        }
+        Update: {
+          assessor?: string | null
+          challenges?: string | null
+          created_at?: string
+          final_recommendation?: string | null
+          id?: string
+          lessons?: string | null
+          partnership_id?: string
+          period_from?: string | null
+          period_text?: string | null
+          period_to?: string | null
+          project?: string | null
+          reason?: string
+          recommendations?: string | null
+          results?: string | null
+          review_flags?: Json
+          s01?: number | null
+          s02?: number | null
+          s03?: number | null
+          s04?: number | null
+          s05?: number | null
+          s06?: number | null
+          s07?: number | null
+          s08?: number | null
+          s09?: number | null
+          s10?: number | null
+          s11?: number | null
+          s12?: number | null
+          s13?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnership_assessments_partnership_id_fkey"
+            columns: ["partnership_id"]
+            isOneToOne: false
+            referencedRelation: "partnerships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnership_counters: {
+        Row: {
+          last_value: number
+          org_id: string
+        }
+        Insert: {
+          last_value?: number
+          org_id: string
+        }
+        Update: {
+          last_value?: number
+          org_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnership_counters_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnership_followups: {
+        Row: {
+          actions: string | null
+          activity: string | null
+          challenges: string | null
+          created_at: string
+          focal_person: string | null
+          followup_date: string | null
+          id: string
+          next_followup_date: string | null
+          partnership_id: string
+          progress: number | null
+          project: string | null
+          recommendations: string | null
+          review_flags: Json
+          updated_at: string
+        }
+        Insert: {
+          actions?: string | null
+          activity?: string | null
+          challenges?: string | null
+          created_at?: string
+          focal_person?: string | null
+          followup_date?: string | null
+          id?: string
+          next_followup_date?: string | null
+          partnership_id: string
+          progress?: number | null
+          project?: string | null
+          recommendations?: string | null
+          review_flags?: Json
+          updated_at?: string
+        }
+        Update: {
+          actions?: string | null
+          activity?: string | null
+          challenges?: string | null
+          created_at?: string
+          focal_person?: string | null
+          followup_date?: string | null
+          id?: string
+          next_followup_date?: string | null
+          partnership_id?: string
+          progress?: number | null
+          project?: string | null
+          recommendations?: string | null
+          review_flags?: Json
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnership_followups_partnership_id_fkey"
+            columns: ["partnership_id"]
+            isOneToOne: false
+            referencedRelation: "partnerships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnership_results: {
+        Row: {
+          challenges: string | null
           created_at: string
           description: string | null
           end_date: string | null
-          geography: string | null
+          focal_person: string | null
           id: string
+          impact: string | null
+          lessons: string | null
+          partnership_id: string
+          project: string | null
+          recommendations: string | null
+          result: string | null
+          review_flags: Json
+          start_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          challenges?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          focal_person?: string | null
+          id?: string
+          impact?: string | null
+          lessons?: string | null
+          partnership_id: string
+          project?: string | null
+          recommendations?: string | null
+          result?: string | null
+          review_flags?: Json
+          start_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          challenges?: string | null
+          created_at?: string
+          description?: string | null
+          end_date?: string | null
+          focal_person?: string | null
+          id?: string
+          impact?: string | null
+          lessons?: string | null
+          partnership_id?: string
+          project?: string | null
+          recommendations?: string | null
+          result?: string | null
+          review_flags?: Json
+          start_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnership_results_partnership_id_fkey"
+            columns: ["partnership_id"]
+            isOneToOne: false
+            referencedRelation: "partnerships"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnerships: {
+        Row: {
+          areas_of_cooperation: string | null
+          code: string | null
+          contact: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          contact_position: string | null
+          created_at: string
+          description: string | null
+          donor_funder: string | null
+          end_date: string | null
+          expires_on: string | null
+          focal_person: string | null
+          geographic_coverage: string | null
+          geography: string | null
+          has_mou: boolean | null
+          id: string
+          legacy_code: string | null
           linked_orgs: string[]
+          mou_no: string | null
           name: string
           name_en: string | null
           notes: string | null
+          org_id: string | null
           outcomes: string[] | null
+          partner_id: string | null
+          programs_of_interest: string | null
+          remarks: string | null
+          review_flags: Json
+          role: string
+          signed_on: string | null
+          signed_on_precision: string
+          source_upload_id: string | null
           start_date: string | null
           status: string
           type: string
           updated_at: string
         }
         Insert: {
+          areas_of_cooperation?: string | null
+          code?: string | null
           contact?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          contact_position?: string | null
           created_at?: string
           description?: string | null
+          donor_funder?: string | null
           end_date?: string | null
+          expires_on?: string | null
+          focal_person?: string | null
+          geographic_coverage?: string | null
           geography?: string | null
+          has_mou?: boolean | null
           id?: string
+          legacy_code?: string | null
           linked_orgs?: string[]
+          mou_no?: string | null
           name: string
           name_en?: string | null
           notes?: string | null
+          org_id?: string | null
           outcomes?: string[] | null
+          partner_id?: string | null
+          programs_of_interest?: string | null
+          remarks?: string | null
+          review_flags?: Json
+          role?: string
+          signed_on?: string | null
+          signed_on_precision?: string
+          source_upload_id?: string | null
           start_date?: string | null
           status?: string
           type?: string
           updated_at?: string
         }
         Update: {
+          areas_of_cooperation?: string | null
+          code?: string | null
           contact?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          contact_position?: string | null
           created_at?: string
           description?: string | null
+          donor_funder?: string | null
           end_date?: string | null
+          expires_on?: string | null
+          focal_person?: string | null
+          geographic_coverage?: string | null
           geography?: string | null
+          has_mou?: boolean | null
           id?: string
+          legacy_code?: string | null
           linked_orgs?: string[]
+          mou_no?: string | null
           name?: string
           name_en?: string | null
           notes?: string | null
+          org_id?: string | null
           outcomes?: string[] | null
+          partner_id?: string | null
+          programs_of_interest?: string | null
+          remarks?: string | null
+          review_flags?: Json
+          role?: string
+          signed_on?: string | null
+          signed_on_precision?: string
+          source_upload_id?: string | null
           start_date?: string | null
           status?: string
           type?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "partnerships_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_source_upload_id_fkey"
+            columns: ["source_upload_id"]
+            isOneToOne: false
+            referencedRelation: "uploads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       perf_activities: {
         Row: {
@@ -1889,6 +2284,10 @@ export type Database = {
         Args: { p_period: string; p_plan: string; p_snapshot: Json }
         Returns: string
       }
+      commit_partnership_import: {
+        Args: { p_payload: Json; p_revision: string; p_upload: string }
+        Returns: undefined
+      }
       commit_perf_import: {
         Args: {
           p_allow_definitions: boolean
@@ -1900,10 +2299,15 @@ export type Database = {
         }
         Returns: string
       }
+      merge_partners: {
+        Args: { p_keep: string; p_remove: string }
+        Returns: undefined
+      }
       mutate_perf_kpis: {
         Args: { p_plan: string; p_revision: string; p_rows: Json }
         Returns: Json
       }
+      partnership_revision: { Args: never; Returns: string }
       perf_correct: {
         Args: {
           p_field: string
@@ -1935,6 +2339,10 @@ export type Database = {
       transition_perf_plan: {
         Args: { p_plan: string; p_reason?: string; p_status: string }
         Returns: undefined
+      }
+      write_partnership_row: {
+        Args: { p_row: Json; p_table: string }
+        Returns: string
       }
     }
     Enums: {

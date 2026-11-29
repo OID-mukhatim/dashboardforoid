@@ -1,0 +1,10 @@
+export type Flag = {field:string;issue:string;raw_value:unknown};
+export type Row = {id:string;review_flags:Flag[];[key:string]:any};
+export type Partner = Row & {name_ar:string|null;name_en:string|null;network_org_id:string|null;type:string;website:string|null;aliases:string[]};
+export type Partnership = Row & {org_id:string;partner_id:string;code:string|null;legacy_code:string|null;status:string;role:string;signed_on:string|null;expires_on:string|null};
+export type Child = Row & {partnership_id:string;project:string|null;period_to?:string|null;end_date?:string|null;followup_date?:string|null;next_followup_date?:string|null};
+export type Dataset = {partners:Partner[];partnerships:Partnership[];partnership_followups:Child[];partnership_results:Child[];partnership_assessments:Child[]};
+export const TABLES = ['partners','partnerships','partnership_followups','partnership_results','partnership_assessments'] as const;
+export type TableName = typeof TABLES[number];
+export const emptyDataset = ():Dataset => ({partners:[],partnerships:[],partnership_followups:[],partnership_results:[],partnership_assessments:[]});
+export const SCORES = Array.from({length:13},(_,i)=>`s${String(i+1).padStart(2,'0')}`);

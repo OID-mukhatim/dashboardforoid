@@ -87,26 +87,15 @@ export function DashboardSection() {
     return row;
   });
 
-  // الشراكات: من قاعدة البيانات مع الرجوع للبيانات الثابتة
   const { data: partnershipRows } = useQuery({
-    queryKey: ["partnerships"],
+    queryKey: ["partnership-registry-count"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("partnerships").select("*").order("name");
-      if (error) throw error;
+      const {data,error} = await supabase.from("partnerships").select("org_id,status").not("org_id","is",null);
+      if(error) throw error;
       return data ?? [];
     },
   });
-  const partnershipList = useMemo(() => {
-    const rows = (partnershipRows ?? []) as any[];
-    return rows.map((r) => ({
-      status: r.status as string,
-      linkedOrgs: (Array.isArray(r.linked_orgs)
-        ? r.linked_orgs
-        : Array.isArray(r.linkedOrgs)
-          ? r.linkedOrgs
-          : []) as string[],
-    }));
-  }, [partnershipRows]);
+  const partnershipList = partnershipRows ?? [];
 
   // بيانات المؤسسات (الموظفون/الموازنة/الفروع) من قاعدة البيانات فقط
   const { data: dbInstitutions } = useQuery({
@@ -152,8 +141,8 @@ export function DashboardSection() {
 
     const activePartners = partnershipList.filter(
       (p) =>
-        (p.status ?? "").includes("فاعلة") &&
-        (orgFilter === "all" || p.linkedOrgs.includes(orgFilter)),
+        ["active", "ongoing"].includes(p.status) &&
+        (orgFilter === "all" || p.org_id === orgFilter),
     ).length;
 
     return {

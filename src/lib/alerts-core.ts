@@ -1,7 +1,7 @@
 import { latestGapRows, type GapRow } from "./live-gap-rules";
 import type { Lang } from "./i18n";
 
-export type LiveAlert = { id: string; severity: "critical" | "warning"; org_id: string; title: string; message: string; section: "profiles" | "governance" | "gaps" | "reports" };
+export type LiveAlert = { id: string; severity: "critical" | "warning"; org_id: string; title: string; message: string; section: "profiles" | "governance" | "gaps" | "reports" | "partnerships" };
 type Institution = { id: string; name_ar: string; name_en: string | null; license_expiry: string | null };
 const AXES_EN = ["Strategy", "Leadership and competencies", "Performance and results", "Processes and systems", "Financial resources", "Infrastructure", "Governance and compliance"];
 
