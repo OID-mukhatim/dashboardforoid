@@ -1004,7 +1004,7 @@ export type Database = {
           period_text: string | null
           period_to: string | null
           project: string | null
-          reason: string
+          reason: string | null
           recommendations: string | null
           results: string | null
           review_flags: Json
@@ -1035,7 +1035,7 @@ export type Database = {
           period_text?: string | null
           period_to?: string | null
           project?: string | null
-          reason?: string
+          reason?: string | null
           recommendations?: string | null
           results?: string | null
           review_flags?: Json
@@ -1066,7 +1066,7 @@ export type Database = {
           period_text?: string | null
           period_to?: string | null
           project?: string | null
-          reason?: string
+          reason?: string | null
           recommendations?: string | null
           results?: string | null
           review_flags?: Json
@@ -2330,6 +2330,10 @@ export type Database = {
       }
       reorder_perf_kpis: {
         Args: { p_ids: string[]; p_plan: string }
+        Returns: undefined
+      }
+      resolve_partner_review: {
+        Args: { p_accept: boolean; p_flag: Json; p_id: string }
         Returns: undefined
       }
       save_perf_actuals: {

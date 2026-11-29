@@ -3,6 +3,10 @@ import {requireSupabaseAuth} from '@/integrations/supabase/auth-middleware';
 import {z} from 'zod';
 import {TABLES,type Dataset,type TableName} from './types';
 const uploadInput=z.object({uploadId:z.string().uuid(),orgId:z.string(),decisions:z.record(z.string(),z.string()).default({})});
+export const resolvePartnerReview=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((d:unknown)=>z.object({id:z.string().uuid(),flag:z.object({field:z.string(),issue:z.literal('conflicting_value'),raw_value:z.record(z.string(),z.unknown()),source_org_id:z.string().optional()}),accept:z.boolean()}).parse(d)).handler(async({context,data})=>{
+ const {requireEditor}=await import('./data.server');await requireEditor(context.supabase,context.userId);
+ const r=await context.supabase.rpc('resolve_partner_review',{p_id:data.id,p_flag:data.flag as never,p_accept:data.accept});if(r.error)throw new Error(r.error.message);return {ok:true};
+});
 export const loadPartnerships=createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  await (await import('../org-registry.server')).loadOrgRegistry(context.supabase);
  const {readPartnerships}=await import('./data.server');return JSON.stringify(await readPartnerships(context.supabase));

@@ -18,3 +18,4 @@
 - Report display operands are captured alongside unchanged engine results at snapshot creation; legacy approved snapshots never borrow current plan values, so subsequent corrections cannot alter frozen report presentation. Numeric narrative normalization is field-scoped at save and export boundaries.
 
 - Partnership domain logic lives in small partnerships modules; normalized partners are shared across institution relationships, authenticated atomic import reparses stored workbooks, and hidden versioned template metadata preserves non-column fields and child IDs through XML review round trips; detailed section exports use per-record key/value blocks to keep wide template fields legible in every format.
+- Partnership review exports resolve dropdown text from the original workbook lists and omit unified-partner flags; conflict decisions use a locked user-scoped RPC so changes and flag removal share one audited transaction.

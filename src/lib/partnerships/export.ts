@@ -5,22 +5,27 @@ import {LISTS} from './template-data';
 import {ORGS} from '../org-registry';
 import {issueLabel} from './ui-text';
 import type {Dataset,Row} from './types';
+import {templateLists} from './template-lists';
+import {institutionReviewData} from './review';
 export function exportReviewTemplate(buffer:Uint8Array,data:Dataset,orgId:string){
+ data=institutionReviewData(data,orgId);
+ const lists=templateLists(buffer);
  const zip=unzipSync(buffer);const workbook=readXml(strFromU8(zip['xl/workbook.xml']??new Uint8Array()));const rel=readXml(strFromU8(zip['xl/_rels/workbook.xml.rels']??new Uint8Array()));const content=readXml(strFromU8(zip['[Content_Types].xml']??new Uint8Array()));
  const paths=new Map(Array.from(rel.getElementsByTagName('Relationship')).map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
  const institution=ORGS.find(o=>o.id===orgId);if(!institution)throw new Error('unknown_organization');const rows=data.partnerships.filter(p=>p.org_id===orgId);const ids=new Set(rows.map(r=>r.id));const meta:{version:number;orgId:string;rows:Record<string,unknown[]>}={version:1,orgId,rows:{}};
  const label=(group:keyof typeof LISTS,key:unknown)=>key?(LISTS[group] as Record<string,string>)[String(key)]??String(key):null;
  const notes=(r:Row)=>r.review_flags.map(f=>`${f.field}: ${issueLabel(f.issue,'ar')} — ${typeof f.raw_value==='string'?f.raw_value:JSON.stringify(f.raw_value)}`).join('\n');
- for(const l of LAYOUTS){const list=l.table==='partnerships'?rows:data[l.table].filter(r=>ids.has(r.partnership_id));if(list.length>l.capacity)throw new Error('template_capacity');const values:Record<string,unknown>={C3:`${institution.nameAr} ${institution.nameEn}`};
+ for(const l of LAYOUTS){const list=l.table==='partnerships'?rows:data[l.table].filter(r=>ids.has(r.partnership_id));if(list.length>l.capacity)throw new Error('template_capacity');const values:Record<string,unknown>={C3:lists.organization('lst_Org',orgId)};
  meta.rows[l.table]=[];
  for(let i=0;i<list.length;i++){const row=list[i];const p=row?(l.table==='partnerships'?row:rows.find(p=>p.id===row['partnership_id'])):null;const partner=p?data.partners.find(a=>a.id===p['partner_id']):null;
- if(row)meta.rows[l.table]?.push(l.table==='partnerships'?{partnership:row,partner}:row);
+ if(row)meta.rows[l.table]?.push(l.table==='partnerships'?{partnership:row,partner:partner?{...partner,review_flags:[]}:null}:row);
  values[`A${l.start+i}`]=row?i+1:null;
  for(const [col,field] of Object.entries(l.columns)){let v:unknown=null;
- if(row){if(field.startsWith('partner.'))v=partner?.[field.slice(8)];else if(field==='partner_name')v=partner?.name_ar??partner?.name_en;else if(field==='code')v=p?.['code'];else v=row[field];
- if(field==='partner.network_org_id'){const o=ORGS.find(o=>o.id===v);v=o?`${o.nameAr} ${o.nameEn}`:'لا — ليست من الشبكة Not in network';}
+ if(row){if(field==='partner.name_ar')v=partner?.name_ar??partner?.name_en;else if(field.startsWith('partner.'))v=partner?.[field.slice(8)];else if(field==='partner_name')v=partner?.name_ar??partner?.name_en;else if(field==='code')v=p?.['code'];else v=row[field];
+ if(field==='partner.network_org_id')v=lists.organization('lst_Network',typeof v==='string'?v:null);
  if(field==='partner.type')v=label('type',v);if(field==='role')v=label('role',v);if(field==='status')v=label('status',v);if(field==='reason')v=label('reason',v);if(field==='final_recommendation')v=label('recommendation',v);if(field==='has_mou')v=v===true?'نعم Yes':v===false?'لا No':null;
- if(field==='review_flags')v=[notes(row),l.table==='partnerships'&&partner?notes(partner):''].filter(Boolean).join('\n');
+ if(field==='partner.type')v=lists.exact('lst_Type',v);if(field==='role')v=lists.exact('lst_Role',v);if(field==='status')v=lists.exact('lst_Status',v);if(field==='reason')v=lists.exact('lst_Reason',v);if(field==='final_recommendation')v=lists.exact('lst_Reco',v);if(field==='has_mou')v=lists.exact('lst_YesNo',v);
+ if(field==='review_flags')v=notes(row);
  if(v&&/^(signed_on|expires_on|period_from|period_to|.*_date)$/.test(field))v=(Date.parse(String(v))-Date.UTC(1899,11,30))/86400000;
  }
  values[`${col}${l.start+i}`]=v??null;}

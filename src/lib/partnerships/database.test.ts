@@ -18,6 +18,30 @@ describe.skipIf(!enabled)('Partnership authenticated atomic database journey',()
  it('rolls back the entire batch when a later row is invalid',async()=>{const r=await c().rpc('commit_partnership_import',{p_payload:{partnerships:[{id:p,remarks:'Must roll back'}],partnership_followups:[{id:f,progress:101}]} as never,p_revision:await revision(),p_upload:null as never});expect(r.error).not.toBeNull();expect(ok(await c().from('partnerships').select('remarks').eq('id',p).single())?.remarks).toBe('Temporary edited remark');});
  it('database enforces score 1–5 and progress 0–100',async()=>{expect((await c().from('partnership_assessments').insert({partnership_id:p,s01:0})).error).not.toBeNull();expect((await c().from('partnership_assessments').insert({partnership_id:p,s01:6})).error).not.toBeNull();expect((await c().from('partnership_followups').update({progress:-1}).eq('id',f)).error).not.toBeNull();});
  it('protects code and institution from subsequent changes',async()=>{expect((await c().from('partnerships').update({code:'TESTORG-P999999'}).eq('id',p)).error).not.toBeNull();expect((await c().from('partnerships').update({org_id:'KAFI'}).eq('id',p)).error).not.toBeNull();});
+ it('accept incoming changes the field, removes only its flag and records the audited transition',async()=>{
+  const flag={field:'country',issue:'conflicting_value',source_org_id:'KAFI',raw_value:{existing:'Current country',incoming:'Incoming country'}},other={field:'city',issue:'missing_value',raw_value:null};
+  ok(await c().from('partners').update({country:'Current country',review_flags:[flag,other]}).eq('id',a));
+  ok(await c().rpc('resolve_partner_review',{p_id:a,p_flag:flag,p_accept:true}));
+  expect(ok(await c().from('partners').select('country,review_flags').eq('id',a).single())).toMatchObject({country:'Incoming country',review_flags:[other]});
+  const audit=ok(await c().from('audit_log').select('*').eq('record_id',a));
+  expect(audit?.some(r=>(r.old_data as Record<string,unknown>)?.['country']==='Current country'&&(r.new_data as Record<string,unknown>)?.['country']==='Incoming country'&&JSON.stringify((r.new_data as Record<string,unknown>)?.['review_flags'])===JSON.stringify([other]))).toBe(true);
+ });
+ it('keep current removes the flag, preserves the field and records the flag decision',async()=>{
+  const flag={field:'country',issue:'conflicting_value',source_org_id:'HAMDI',raw_value:{existing:'Incoming country',incoming:'Rejected country'}};
+  ok(await c().from('partners').update({review_flags:[flag]}).eq('id',a));
+  ok(await c().rpc('resolve_partner_review',{p_id:a,p_flag:flag,p_accept:false}));
+  expect(ok(await c().from('partners').select('country,review_flags').eq('id',a).single())).toMatchObject({country:'Incoming country',review_flags:[]});
+  const audit=ok(await c().from('audit_log').select('*').eq('record_id',a));
+  const decision=audit?.find(r=>{const old=(r.old_data as Record<string,unknown>)?.['review_flags'];return Array.isArray(old)&&old.some(f=>f&&typeof f==='object'&&(f as Record<string,any>)['raw_value']?.['incoming']==='Rejected country')&&Array.isArray((r.new_data as Record<string,unknown>)?.['review_flags'])&&((r.new_data as Record<string,unknown>)['review_flags'] as unknown[]).length===0;});
+  expect(decision?.new_data).toMatchObject({country:'Incoming country',review_flags:[]});
+ });
+ it('a stale or forged conflict cannot change a partner',async()=>{
+  const r=await c().rpc('resolve_partner_review',{p_id:a,p_flag:{field:'country',issue:'conflicting_value',raw_value:{incoming:'Forged country'}},p_accept:true});
+  expect(r.error?.message).toContain('stale_preview');expect(ok(await c().from('partners').select('country').eq('id',a).single())?.country).toBe('Incoming country');
+ });
+ it('stores an omitted assessment reason as null, not periodic',async()=>{
+  const row=ok(await c().from('partnership_assessments').insert({partnership_id:p,s01:5}).select('reason').single());expect(row?.reason).toBeNull();
+ });
  it('admin merge transfers relationships and retains their children',async()=>{ok(await c().rpc('merge_partners',{p_keep:a,p_remove:b}));expect(ok(await c().from('partners').select('id').eq('id',b).maybeSingle())).toBeNull();expect(ok(await c().from('partnerships').select('partner_id').eq('id',q).single())?.partner_id).toBe(a);expect(ok(await c().from('partnership_followups').select('partnership_id,progress').eq('id',f).single())).toMatchObject({partnership_id:q,progress:50});});
  it('writes audit records for the new tables',async()=>{const records=ok(await c().from('audit_log').select('table_name,record_id').in('record_id',[a,p,f]));expect(records?.some(r=>r.table_name==='partners')).toBe(true);expect(records?.some(r=>r.table_name==='partnerships')).toBe(true);expect(records?.some(r=>r.table_name==='partnership_followups')).toBe(true);});
 });

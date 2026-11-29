@@ -127,6 +127,13 @@
       "when": 1795954230439,
       "tag": "0017_partnerships_guard_trigger_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795956305528,
+      "tag": "0018_partnership_assessment_missing_reason_and_review_decisions",
+      "breakpoints": true
     }
   ]
 }
