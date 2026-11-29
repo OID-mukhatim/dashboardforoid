@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Partnerships review repairs: institution-only flags, exact template lists, name punctuation, missing assessment reasons, readable conflict decisions/filter, assessment order and field-specific preview counts; verify live data and export tests.
 - [x] Rebuild partnerships: inspect legacy files and 2027 lists; produce preview and resolve uncertain matches before changing live records.
 - [x] Partnerships schema, audit/RLS, pure assessment and due-date rules, authenticated CRUD and partner merge.
 - [x] Legacy/2027 import preview, review flags and XML template round trip; import 63 verified records after preview approval.

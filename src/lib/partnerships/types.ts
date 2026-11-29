@@ -1,4 +1,4 @@
-export type Flag = {field:string;issue:string;raw_value:unknown};
+export type Flag = {field:string;issue:string;raw_value:unknown;source_org_id?:string};
 export type Row = {id:string;review_flags:Flag[];[key:string]:any};
 export type Partner = Row & {name_ar:string|null;name_en:string|null;network_org_id:string|null;type:string;website:string|null;aliases:string[]};
 export type Partnership = Row & {org_id:string;partner_id:string;code:string|null;legacy_code:string|null;status:string;role:string;signed_on:string|null;expires_on:string|null};
