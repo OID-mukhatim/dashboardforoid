@@ -49,7 +49,7 @@ export function buildComprehensiveDoc(input: {
     {type:"subheading",ar:"النتائج الموثقة",en:"Documented results"},table([col("الشريك","Partner"),col("المشروع","Project"),col("النتيجة","Result"),col("الأثر","Impact")],partnership.results.map(r=>[r.name,r.project,r["result"],r["impact"]])),
     {type:"subheading",ar:"التقييمات خلال الفترة",en:"Assessments in period"},table([col("الشريك","Partner"),col("المتوسط","Average",true),col("التقدير","Rating",true),col("التوصية","Recommendation")],partnership.assessments.map(r=>[r.name,r.average,gradeLabel(r.grade,"ar"),r["final_recommendation"]?partnershipLabel("recommendation",r["final_recommendation"],"ar"):null])),
   ] : [];
-  sections.push(section("الشراكات", "Partnerships", partnershipBlocks, "landscape"));
+  if (partnership) sections.push(section("الشراكات", "Partnerships", partnershipBlocks, "landscape"));
   sections.push(section("المبادرات التطويرية", "Development initiatives", s.initiatives.length ? [table(
     [col("المبادرة", "Initiative"), col("المجال", "Domain"), col("الأولوية", "Priority"), col("الحالة", "Status"), col("الجدول الزمني", "Timeline")],
     s.initiatives.map((i) => [i.title, i.domain, i.priority, i.status, i.timeline]))] : []));

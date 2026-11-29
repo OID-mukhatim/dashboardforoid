@@ -120,6 +120,13 @@
       "when": 1795953878652,
       "tag": "0016_partnerships_partial_updates_and_atomic_upserts",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795954230439,
+      "tag": "0017_partnerships_guard_trigger_privileges",
+      "breakpoints": true
     }
   ]
 }

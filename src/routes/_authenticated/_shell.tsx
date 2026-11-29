@@ -67,7 +67,7 @@ function Shell() {
   useEffect(() => { if (pending && section !== "office") navigate({ to: "/office" }); }, [pending]);
   return (
     <OrgsGate>
-      <div className="min-h-screen bg-background flex flex-col" dir={dir}>
+      <div className={`min-h-screen bg-background flex flex-col ${section === "partnerships" ? "partnership-workspace" : ""}`} dir={dir}>
         <Header onNavigate={go} />
         <div className="flex flex-1">
           <Sidebar current={section} onChange={go} />

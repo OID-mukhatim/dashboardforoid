@@ -103,7 +103,7 @@ export function ReportsSection() {
           {isAdmin && (
             <div className="flex flex-wrap items-center gap-3">
               {!approved ? (
-                <Button disabled={busy || plan.status !== "matrix_approved"}
+                <Button disabled={busy || extras.isFetching || !partnershipData || plan.status !== "matrix_approved"}
                   onClick={() => act(() => approve({ data: { planId: plan.id, period, snapshot: live as never } }))}>
                   {ar ? "اعتماد التقرير" : "Approve report"}
                 </Button>

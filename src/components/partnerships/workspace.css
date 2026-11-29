@@ -1,0 +1,22 @@
+.partnership-workspace > div { min-width: 0; }
+.partnership-workspace main { min-width: 0; }
+.partnership-page { min-width: 0; }
+.partnership-page .oid-table { width: max-content; min-width: 100%; }
+.partnership-page .oid-table td { max-width: 22rem; }
+.partnership-page .partnership-summary-table { width: 100%; table-layout: fixed; }
+.partnership-page .partnership-summary-table td { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .partnership-workspace > header > div { flex-wrap: wrap; gap: 1rem; padding: 1rem; }
+  .partnership-workspace > header > div > div { min-width: 0; }
+  .partnership-workspace > header > div > div:last-child { flex-wrap: wrap; gap: .5rem; }
+  .partnership-workspace > div { flex-direction: column; }
+  .partnership-workspace aside { width: 100%; }
+  .partnership-workspace aside > div { display: flex; overflow-x: auto; gap: .5rem; padding: .5rem; }
+  .partnership-workspace aside > div > div { flex-shrink: 0; }
+  .partnership-workspace aside > div > div > div:first-child { display: none; }
+  .partnership-workspace aside nav { display: flex; gap: .25rem; }
+  .partnership-workspace aside nav button { width: auto; white-space: nowrap; }
+  .partnership-workspace main { padding: 1rem; width: 100%; }
+  .partnership-page h2 { font-size: 1.5rem; overflow-wrap: anywhere; }
+  .partnership-page select { max-width: 100%; }
+}

@@ -13,7 +13,7 @@ export function exportReviewTemplate(buffer:Uint8Array,data:Dataset,orgId:string
  const notes=(r:Row)=>r.review_flags.map(f=>`${f.field}: ${issueLabel(f.issue,'ar')} — ${typeof f.raw_value==='string'?f.raw_value:JSON.stringify(f.raw_value)}`).join('\n');
  for(const l of LAYOUTS){const list=l.table==='partnerships'?rows:data[l.table].filter(r=>ids.has(r.partnership_id));if(list.length>l.capacity)throw new Error('template_capacity');const values:Record<string,unknown>={C3:`${institution.nameAr} ${institution.nameEn}`};
  meta.rows[l.table]=[];
- for(let i=0;i<l.capacity;i++){const row=list[i];const p=row?(l.table==='partnerships'?row:rows.find(p=>p.id===row['partnership_id'])):null;const partner=p?data.partners.find(a=>a.id===p['partner_id']):null;
+ for(let i=0;i<list.length;i++){const row=list[i];const p=row?(l.table==='partnerships'?row:rows.find(p=>p.id===row['partnership_id'])):null;const partner=p?data.partners.find(a=>a.id===p['partner_id']):null;
  if(row)meta.rows[l.table]?.push(l.table==='partnerships'?{partnership:row,partner}:row);
  values[`A${l.start+i}`]=row?i+1:null;
  for(const [col,field] of Object.entries(l.columns)){let v:unknown=null;
@@ -29,7 +29,7 @@ export function exportReviewTemplate(buffer:Uint8Array,data:Dataset,orgId:string
  }
  // Hidden, schema-versioned provenance keeps fields absent from the official columns
  // and stable child IDs losslessly, while visible edited values remain authoritative.
- const ns=workbook.documentElement?.namespaceURI??null;const sheets=workbook.getElementsByTagName('sheets')[0];const sheet=workbook.createElementNS(ns,'sheet');sheet.setAttribute('name','_OID');sheet.setAttribute('sheetId','99');sheet.setAttribute('state','veryHidden');sheet.setAttribute('r:id','rIdOID');sheets?.appendChild(sheet);
+ const ns=workbook.documentElement?.namespaceURI??null;const sheets=workbook.getElementsByTagName('sheets')[0];const sheet=workbook.createElementNS(ns,'sheet');sheet.setAttribute('name','_OID');sheet.setAttribute('sheetId','99');sheet.setAttribute('state','veryHidden');sheet.setAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','r:id','rIdOID');sheets?.appendChild(sheet);
  const relationship=rel.createElementNS(rel.documentElement?.namespaceURI??null,'Relationship');relationship.setAttribute('Id','rIdOID');relationship.setAttribute('Type','http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet');relationship.setAttribute('Target','worksheets/oid.xml');rel.documentElement?.appendChild(relationship);
  const override=content.createElementNS(content.documentElement?.namespaceURI??null,'Override');override.setAttribute('PartName','/xl/worksheets/oid.xml');override.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml');content.documentElement?.appendChild(override);
  zip['xl/worksheets/oid.xml']=strToU8(fillSheet('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>',{A1:JSON.stringify(meta)}));
