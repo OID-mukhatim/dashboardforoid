@@ -1,4 +1,8 @@
 # Tasks
+- [ ] Rebuild partnerships: inspect legacy files and 2027 lists; produce preview and resolve uncertain matches before changing live records.
+- [ ] Partnerships schema, audit/RLS, pure assessment and due-date rules, authenticated CRUD and partner merge.
+- [ ] Legacy/2027 import preview, review flags and XML template round trip; import 63 verified records after preview approval.
+- [ ] Partnerships tabs, alerts, comprehensive and section exports; tests, screenshots and KAFI workbook.
 - [x] Report presentation: period planned/achieved, recorded-only governance exports, two-decimal formatting, numeric narrative storage; 92 focused tests + 6 authenticated database acceptance tests and live PDF/Word/Excel journey passed, temporary plan removed.
 - [x] Use the requesting user's mukhatim2@gmail.com account for the remaining acceptance journey without changing its permissions.
 - [x] Approved repair scope: stable KPI identifiers, transactional contiguous numbering, formula approval metadata, strict XML export, database/round-trip acceptance tests and deliverables.
