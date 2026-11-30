@@ -68,10 +68,12 @@ export type Database = {
           changed_by: string | null
           changed_fields: string[] | null
           id: string
+          import_batch_id: string | null
           new_data: Json | null
           old_data: Json | null
           org_id: string | null
           record_id: string | null
+          submission_id: string | null
           table_name: string
         }
         Insert: {
@@ -80,10 +82,12 @@ export type Database = {
           changed_by?: string | null
           changed_fields?: string[] | null
           id?: string
+          import_batch_id?: string | null
           new_data?: Json | null
           old_data?: Json | null
           org_id?: string | null
           record_id?: string | null
+          submission_id?: string | null
           table_name: string
         }
         Update: {
@@ -92,10 +96,12 @@ export type Database = {
           changed_by?: string | null
           changed_fields?: string[] | null
           id?: string
+          import_batch_id?: string | null
           new_data?: Json | null
           old_data?: Json | null
           org_id?: string | null
           record_id?: string | null
+          submission_id?: string | null
           table_name?: string
         }
         Relationships: []
@@ -647,6 +653,63 @@ export type Database = {
         }
         Relationships: []
       }
+      import_batches: {
+        Row: {
+          accepted_rows: number
+          at: string
+          file_hash: string | null
+          file_name: string | null
+          id: string
+          imported_by: string | null
+          org_id: string | null
+          rejected_rows: number
+          status: string
+          upload_id: string | null
+          upload_type: string
+        }
+        Insert: {
+          accepted_rows?: number
+          at?: string
+          file_hash?: string | null
+          file_name?: string | null
+          id?: string
+          imported_by?: string | null
+          org_id?: string | null
+          rejected_rows?: number
+          status?: string
+          upload_id?: string | null
+          upload_type: string
+        }
+        Update: {
+          accepted_rows?: number
+          at?: string
+          file_hash?: string | null
+          file_name?: string | null
+          id?: string
+          imported_by?: string | null
+          org_id?: string | null
+          rejected_rows?: number
+          status?: string
+          upload_id?: string | null
+          upload_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_batches_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "import_batches_upload_id_fkey"
+            columns: ["upload_id"]
+            isOneToOne: false
+            referencedRelation: "uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       initiatives: {
         Row: {
           code: string | null
@@ -1135,6 +1198,39 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          link: string | null
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       office_plans: {
         Row: {
           created_at: string
@@ -1254,6 +1350,7 @@ export type Database = {
           created_at: string
           fiscal_type: string
           id: string
+          is_test: boolean
           name_ar: string
           name_en: string
           sort_order: number
@@ -1267,6 +1364,7 @@ export type Database = {
           created_at?: string
           fiscal_type?: string
           id: string
+          is_test?: boolean
           name_ar: string
           name_en?: string
           sort_order?: number
@@ -1280,6 +1378,7 @@ export type Database = {
           created_at?: string
           fiscal_type?: string
           id?: string
+          is_test?: boolean
           name_ar?: string
           name_en?: string
           sort_order?: number
@@ -2319,6 +2418,150 @@ export type Database = {
         }
         Relationships: []
       }
+      submission_items: {
+        Row: {
+          action: string
+          base_updated_at: string | null
+          base_values: Json
+          conflict: boolean
+          created_at: string
+          id: string
+          import_batch_id: string | null
+          item_note: string | null
+          new_id: string | null
+          payload: Json
+          record_id: string | null
+          submission_id: string
+          table_name: string
+          updated_at: string
+        }
+        Insert: {
+          action: string
+          base_updated_at?: string | null
+          base_values?: Json
+          conflict?: boolean
+          created_at?: string
+          id?: string
+          import_batch_id?: string | null
+          item_note?: string | null
+          new_id?: string | null
+          payload?: Json
+          record_id?: string | null
+          submission_id: string
+          table_name: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          base_updated_at?: string | null
+          base_values?: Json
+          conflict?: boolean
+          created_at?: string
+          id?: string
+          import_batch_id?: string | null
+          item_note?: string | null
+          new_id?: string | null
+          payload?: Json
+          record_id?: string | null
+          submission_id?: string
+          table_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submission_items_import_batch_id_fkey"
+            columns: ["import_batch_id"]
+            isOneToOne: false
+            referencedRelation: "import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submission_items_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      submissions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          import_batch_id: string | null
+          module: string
+          org_id: string
+          origin: string
+          return_note: string | null
+          returned_at: string | null
+          returned_by: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          import_batch_id?: string | null
+          module?: string
+          org_id: string
+          origin: string
+          return_note?: string | null
+          returned_at?: string | null
+          returned_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          import_batch_id?: string | null
+          module?: string
+          org_id?: string
+          origin?: string
+          return_note?: string | null
+          returned_at?: string | null
+          returned_by?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "submissions_import_batch_id_fkey"
+            columns: ["import_batch_id"]
+            isOneToOne: false
+            referencedRelation: "import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "submissions_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       terminology: {
         Row: {
           ar: string
@@ -2484,26 +2727,52 @@ export type Database = {
       user_roles: {
         Row: {
           created_at: string
+          created_by: string | null
+          display_name: string | null
+          expires_at: string | null
           id: string
+          is_active: boolean
+          must_change_password: boolean
+          org_id: string | null
           preferred_lang: string | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Insert: {
           created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          expires_at?: string | null
           id?: string
+          is_active?: boolean
+          must_change_password?: boolean
+          org_id?: string | null
           preferred_lang?: string | null
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
         Update: {
           created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          expires_at?: string | null
           id?: string
+          is_active?: boolean
+          must_change_password?: boolean
+          org_id?: string | null
           preferred_lang?: string | null
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       visit_gaps: {
         Row: {
@@ -2640,6 +2909,11 @@ export type Database = {
         Args: { p_period: string; p_plan: string; p_snapshot: Json }
         Returns: string
       }
+      approve_submission: {
+        Args: { p_id: string; p_resolutions?: Json }
+        Returns: Json
+      }
+      clear_password_change: { Args: never; Returns: undefined }
       commit_partnership_import: {
         Args: { p_payload: Json; p_revision: string; p_upload: string }
         Returns: undefined
@@ -2655,6 +2929,8 @@ export type Database = {
         }
         Returns: string
       }
+      discard_submission_item: { Args: { p_item: string }; Returns: undefined }
+      mark_notifications_read: { Args: never; Returns: undefined }
       merge_partners: {
         Args: { p_keep: string; p_remove: string }
         Returns: undefined
@@ -2663,6 +2939,7 @@ export type Database = {
         Args: { p_plan: string; p_revision: string; p_rows: Json }
         Returns: Json
       }
+      partner_other_orgs_count: { Args: { p_partner: string }; Returns: number }
       partnership_revision: { Args: never; Returns: string }
       perf_correct: {
         Args: {
@@ -2692,6 +2969,12 @@ export type Database = {
         Args: { p_accept: boolean; p_flag: Json; p_id: string }
         Returns: undefined
       }
+      return_submission: {
+        Args: { p_id: string; p_item_notes?: Json; p_note: string }
+        Returns: undefined
+      }
+      revert_import_batch: { Args: { p_batch: string }; Returns: undefined }
+      review_submission: { Args: { p_id: string }; Returns: undefined }
       save_fin_report: {
         Args: { p_data: Json; p_revision?: string }
         Returns: string
@@ -2700,10 +2983,24 @@ export type Database = {
         Args: { p_plan: string; p_quarter: number; p_rows: Json }
         Returns: undefined
       }
+      search_partners: {
+        Args: { q: string }
+        Returns: {
+          id: string
+          name_ar: string
+          name_en: string
+        }[]
+      }
       set_fin_advisor_archive: {
         Args: { p_archived: boolean; p_reason?: string }
         Returns: undefined
       }
+      set_my_language: { Args: { p_lang: string }; Returns: undefined }
+      stage_submission_item: {
+        Args: { p_batch?: string; p_org: string; p_row: Json; p_table: string }
+        Returns: string
+      }
+      submit_submission: { Args: { p_id: string }; Returns: string }
       transition_fin_report: {
         Args: {
           p_approve: boolean
@@ -2724,7 +3021,13 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "developer" | "viewer"
+      app_role:
+        | "admin"
+        | "developer"
+        | "viewer"
+        | "staff"
+        | "org_manager"
+        | "org_entry"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2852,7 +3155,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "developer", "viewer"],
+      app_role: [
+        "admin",
+        "developer",
+        "viewer",
+        "staff",
+        "org_manager",
+        "org_entry",
+      ],
     },
   },
 } as const

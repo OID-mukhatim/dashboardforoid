@@ -141,6 +141,27 @@
       "when": 1796021813915,
       "tag": "0019_financial_quarterly_reports_and_advisor_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796030802765,
+      "tag": "0020_add_access_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796030915844,
+      "tag": "0021_access_profiles_and_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796031061004,
+      "tag": "0022_submissions_engine_and_admin_checks",
+      "breakpoints": true
     }
   ]
 }

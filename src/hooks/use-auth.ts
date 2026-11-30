@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { isOrgRole, isProfileActive, type AppRole, type Profile } from "@/lib/access/roles";
 
-export type AppRole = "admin" | "developer" | "viewer";
+export type { AppRole } from "@/lib/access/roles";
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -20,23 +21,32 @@ export function useAuth() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const { data: roles = [] } = useQuery({
+  const profileQuery = useQuery({
     queryKey: ["my-roles", user?.id],
     enabled: !!user,
-    queryFn: async () => {
+    queryFn: async (): Promise<Profile | null> => {
       const { data, error } = await supabase
         .from("user_roles")
-        .select("role")
-        .eq("user_id", user!.id);
+        .select("role, org_id, is_active, expires_at, must_change_password, display_name, preferred_lang")
+        .eq("user_id", user!.id)
+        .maybeSingle();
       if (error) throw error;
-      return (data ?? []).map((r) => r.role as AppRole);
+      return (data as Profile | null) ?? null;
     },
   });
+  const profile = profileQuery.data ?? null;
+  const active = isProfileActive(profile);
+  const role: AppRole | null = active ? profile!.role : null;
+  const roles: AppRole[] = role ? [role] : [];
 
-  const hasRole = (r: AppRole) => roles.includes(r);
-  const isAdmin = hasRole("admin");
-  const isDeveloper = hasRole("developer");
-  const isEditor = isAdmin || isDeveloper;
+  const hasRole = (r: AppRole) => role === r;
+  const isAdmin = role === "admin";
+  const isStaff = role === "staff";
+  const isDeveloper = role === "developer";
+  const isViewer = role === "viewer";
+  const isOrgUser = isOrgRole(role);
+  const isEditor = isAdmin || isStaff || isDeveloper;
+  const profileReady = !loading && (!user || profileQuery.isSuccess || profileQuery.isError);
 
-  return { user, loading, roles, hasRole, isAdmin, isDeveloper, isEditor };
+  return { user, loading, roles, role, profile, active, profileReady, hasRole, isAdmin, isStaff, isDeveloper, isViewer, isOrgUser, isEditor };
 }
