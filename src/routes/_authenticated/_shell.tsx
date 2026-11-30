@@ -3,7 +3,7 @@ import { OrgsGate } from "@/lib/use-organizations";
 import { useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Target, Handshake, Home, FileText, Radar as RadarIcon, Landmark, Wallet, TrendingUp, Building, Rocket, Upload, Download, FileBarChart, LogOut, Shield, Building2, Languages, ListChecks } from "lucide-react";
+import { Target, Handshake, Home, FileText, Radar as RadarIcon, Landmark, TrendingUp, Building, Rocket, Upload, Download, FileBarChart, LogOut, Shield, Building2, Languages, ListChecks } from "lucide-react";
 import { useLang } from "@/lib/lang-context";
 import type { Lang } from "@/lib/i18n";
 import { generateExecutiveReport } from "@/lib/oid-report-generator";
@@ -19,7 +19,8 @@ import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { loadSectionOrder, saveSectionOrder } from "@/lib/dashboard.functions";
-import {Button} from '@/components/ui/button';
+
+const isFinancePath = (p: string) => p === "/finance" || p.startsWith("/finance/");
 
 export const Route = createFileRoute("/_authenticated/_shell")({
   component: Shell,
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/_shell")({
 
 type SectionId =
   | "dashboard" | "kpis" | "reports" | "activities" | "gaps" | "governance"
-  | "financial" | "partnerships" | "profiles" | "initiatives" | "office" | "upload" | "terminology" | "audit" | "organizations";
+  | "financial" | "finance" | "partnerships" | "profiles" | "initiatives" | "office" | "upload" | "terminology" | "audit" | "organizations";
 type FinanceSectionId = "finance/reports" | "finance/audit" | "finance/advisor";
 
 type NavItem = { id: SectionId | FinanceSectionId; label: string; icon: any; adminOnly?: boolean };
@@ -42,6 +43,7 @@ const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }
   { group: t("nav.groupAssessment"), items: [
     { id: "gaps", label: t("nav.gaps"), icon: RadarIcon },
     { id: "governance", label: t("nav.governance"), icon: Landmark },
+    { id: "finance", label: t("nav.financial"), icon: TrendingUp },
     { id: "partnerships", label: t("nav.partnerships"), icon: Handshake },
   ]},
   { group: t("nav.groupOrgs"), items: [
@@ -55,18 +57,14 @@ const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }
     { id: "audit", label: t("nav.audit"), icon: ScrollText, adminOnly: true },
     { id: "organizations", label: t("nav.organizations"), icon: BuildingIcon, adminOnly: true },
   ]},
-  {group:t('nav.financial'),items:[
-    {id:'finance/reports',label:t('nav.financial')==='الأداء المالي'?'التقارير المالية':'Financial reports',icon:FileBarChart},
-    {id:'finance/audit',label:t('nav.financial')==='الأداء المالي'?'التدقيق الداخلي':'Internal audit',icon:ListChecks},
-    {id:'finance/advisor',label:t('nav.financial')==='الأداء المالي'?'المستشار المالي':'Financial advisor',icon:Wallet},
-  ]},
 ];
 
 function Shell() {
-  const { dir, lang } = useLang();
+  const { dir } = useLang();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const section = (pathname.startsWith('/finance/')?pathname.slice(1):pathname.split("/")[1] || "dashboard") as SectionId | FinanceSectionId;
+  const financePage = isFinancePath(pathname);
+  const section = (financePage ? "finance" : pathname.split("/")[1] || "dashboard") as SectionId | FinanceSectionId;
   const go = (s: SectionId | FinanceSectionId) => navigate({ to: `/${s}` as "/dashboard" });
   useLiveTimeline();
   const { pending } = useTaskRequest();
@@ -77,8 +75,7 @@ function Shell() {
         <Header onNavigate={go} />
         <div className="flex flex-1">
           <Sidebar current={section} onChange={go} />
-          <main className={`flex-1 min-w-0 overflow-x-hidden ${pathname.startsWith('/finance/')?'p-3 md:p-6':'p-6'}`}>
-            {pathname.startsWith('/finance/')&&<nav className="flex flex-wrap gap-1 pb-4 md:hidden" aria-label={lang==='ar'?'الأداء المالي':'Financial performance'}>{(['finance/reports','finance/audit','finance/advisor'] as const).map((id,i)=><Button key={id} size="sm" variant={section===id?'secondary':'ghost'} onClick={()=>go(id)}>{(lang==='ar'?['التقارير','التدقيق','المستشار']:['Reports','Audit','Advisor'])[i]}</Button>)}</nav>}
+          <main className={`flex-1 min-w-0 overflow-x-hidden ${financePage ? "p-3 md:p-6" : "p-6"}`}>
             <Outlet />
           </main>
         </div>
@@ -113,7 +110,7 @@ function Header({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
   const { isAdmin } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
-  const financePage=useLocation().pathname.startsWith('/finance/');
+  const financePage = isFinancePath(useLocation().pathname);
   // بروفايلات حيّة من Supabase (نفس مصدر لوحة القيادة) لتقرير مطابق تماماً.
   const { data: snap } = useDashboardSnapshotQuery();
   const liveProfiles = useMemo(() => {
@@ -188,17 +185,22 @@ function IconBtn({ icon: Icon, label, badge, onClick }: any) {
 // Persisted as flat array with group markers: ["@0","dashboard",...,"@1",...]
 type Layout = string[][];
 const defaultLayout = (): Layout => buildNav((x) => x).map((g) => g.items.map((i) => i.id));
+// Sections removed from the sidebar; saved orders still contain them.
+const LEGACY_LAYOUT_IDS = new Set(["financial", "finance/reports", "finance/audit", "finance/advisor"]);
 const serialize = (l: Layout) => l.flatMap((ids, gi) => [`@${gi}`, ...ids]);
 function parseLayout(saved: string[] | null): Layout {
   const def = defaultLayout();
   const all = def.flat();
   if (!saved || saved.length === 0) return def;
-  saved = saved.map((s) => (s === "quarterly" ? "activities" : s));
+  saved = saved
+    .map((s) => (s === "quarterly" ? "activities" : s))
+    .filter((s) => !LEGACY_LAYOUT_IDS.has(s));
   const out: Layout = def.map(() => []);
   if (saved.some((s) => s.startsWith("@"))) {
     let gi = -1;
     for (const s of saved) {
-      if (s.startsWith("@")) { const n = Number(s.slice(1)); gi = n >= 0 && n < out.length ? n : -1; continue; }
+      // A marker for a group that no longer exists is ignored: the previous group stays.
+      if (s.startsWith("@")) { const n = Number(s.slice(1)); if (n >= 0 && n < out.length) gi = n; continue; }
       if (gi >= 0 && all.includes(s) && !out.flat().includes(s)) out[gi].push(s);
     }
   } else {
@@ -243,7 +245,7 @@ function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId;
   };
 
   return (
-    <aside className={`w-[248px] shrink-0 text-white ${current.startsWith('finance/')?'hidden md:block':''}`} style={{ background: "var(--sidebar-bg)" }}>
+    <aside className={`w-[248px] shrink-0 text-white ${current === "finance" ? "hidden md:block" : ""}`} style={{ background: "var(--sidebar-bg)" }}>
       <div className="p-4 space-y-5">
         {nav.map((g, gi) => {
           const items = (layout[gi] ?? []).map((id) => itemsById.get(id)).filter((it):it is NavItem => !!it && (!it.adminOnly || isAdmin));
