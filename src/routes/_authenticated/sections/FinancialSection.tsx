@@ -50,7 +50,7 @@ export function FinancialSection() {
 }
 
 /* ============================ أعمال المستشار ============================ */
-export function AdvisorTab() {
+function AdvisorTab() {
   const [tab, setTab] = useState<"assess" | "program" | "timeline">("assess");
   const [pickedId, setPickedId] = useState<string | null>(null);
   const { data: snapshots = [], isLoading } = useQuery({

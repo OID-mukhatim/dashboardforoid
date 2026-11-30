@@ -119,6 +119,10 @@ export function FinanceSummary({ data }: { data: FinanceSnapshot | null }) {
           </p>
         </div>
       </div>
+      <div className="space-y-2 border-t border-border pt-3">
+        <h3 className="text-sm font-medium">{ar?'أكبر مصادر الإيرادات':'Largest revenue sources'}</h3>
+        <ul className="grid gap-2 sm:grid-cols-2 text-sm">{[...data.data.lines].filter(l=>l.section==='revenue').sort((a,b)=>(b.actual??0)-(a.actual??0)).slice(0,5).map(l=><li key={l.seq} className="flex justify-between gap-3"><span>{l.label}</span><strong dir="ltr">{financeNumber(l.actual)}</strong></li>)}</ul>
+      </div>
     </div>
   );
 }

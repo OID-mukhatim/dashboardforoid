@@ -113,6 +113,7 @@ function Header({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
   const { isAdmin } = useAuth();
   const { t } = useLang();
   const navigate = useNavigate();
+  const financePage=useLocation().pathname.startsWith('/finance/');
   // بروفايلات حيّة من Supabase (نفس مصدر لوحة القيادة) لتقرير مطابق تماماً.
   const { data: snap } = useDashboardSnapshotQuery();
   const liveProfiles = useMemo(() => {
@@ -142,12 +143,12 @@ function Header({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
 
   return (
     <header className="header-grad text-white shadow-lg">
-      <div className="flex items-center justify-between px-6 py-4">
+      <div className={`flex items-center justify-between px-6 py-4 ${financePage?'max-md:flex-wrap max-md:gap-3 max-md:px-3':''}`}>
         <div>
           <h1 className="text-xl font-bold tracking-tight">{t("header.office")}</h1>
           <p className="text-lg text-white/80 font-serif mt-0.5">{t("header.officeEn")}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className={`flex items-center gap-3 ${financePage?'max-md:flex-wrap max-md:gap-2 max-md:max-w-full':''}`}>
           <LanguageToggle />
           {isAdmin && (
             <Link to="/users" className="p-2 rounded-lg hover:bg-white/15 transition" title={t("header.users")}>

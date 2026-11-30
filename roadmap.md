@@ -1,9 +1,9 @@
 # Tasks
-- [ ] Financial rebuild: isolated quarterly records, approval locks/audit and advisor archive controls; preserve composite source calculations.
-- [ ] Finance pure calculations, 2027 template parser/XML round trip and authenticated preview/import.
-- [ ] Three finance routes, editable reports and network/annual views, advisor upload/archive and internal audit placeholder.
-- [ ] Finance partner revenue, comprehensive/three-format exports and overdue/late-report alerts.
-- [ ] Finance engine/database/browser acceptance, screenshots and exported ZF fixture, then delete year 2099 test records and leave advisor open.
+- [x] Financial rebuild: isolated quarterly records, approval locks/audit and advisor archive controls; preserve composite source calculations.
+- [x] Finance pure calculations, 2027 template parser/XML round trip and authenticated preview/import.
+- [x] Three finance routes, editable reports and network/annual views, advisor upload/archive and internal audit placeholder.
+- [x] Finance partner revenue, comprehensive/three-format exports and overdue/late-report alerts.
+- [x] Finance acceptance: 61 tests, authenticated import/edit/approve/reopen/export journey, independent 110-formula zero-error recalculation, desktop/mobile screenshots; deleted 2099 records and temporary advisor upload, advisor left open.
 - [x] Partnerships review repairs: institution-only flags, exact template lists, name punctuation, missing assessment reasons, readable conflict decisions/filter, assessment order and field-specific preview counts; 87 tests, authenticated decision/reload journey and four live workbooks verified.
 - [x] Rebuild partnerships: inspect legacy files and 2027 lists; produce preview and resolve uncertain matches before changing live records.
 - [x] Partnerships schema, audit/RLS, pure assessment and due-date rules, authenticated CRUD and partner merge.

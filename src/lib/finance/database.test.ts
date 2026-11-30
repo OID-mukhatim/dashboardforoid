@@ -170,13 +170,16 @@ describe.skipIf(!enabled)("Authenticated finance approval and import locks", () 
     ).toContain("10");
   });
   it('archived advisor rejects upload records and snapshot changes, and reopening restores writes',async()=>{
+    const reopenBefore=await c().rpc('set_fin_advisor_archive',{p_archived:false,p_reason:'تهيئة الاختبار وإعادة فتح قسم المستشار المالي'});
+    if(reopenBefore.error)throw new Error(reopenBefore.error.message);
     const before=ok(await c().from('fin_advisor_state').select('archived').single());
     expect(before.archived).toBe(false);
-    ok(await c().rpc('set_fin_advisor_archive',{p_archived:true}));
+    const close=await c().rpc('set_fin_advisor_archive',{p_archived:true});
+    if(close.error)throw new Error(close.error.message);
     try {
       const upload=await c().from('uploads').insert({file_name:'Temporary archived advisor acceptance.pdf',file_path:'finance-test/archive-denied.pdf',data_type:'تقارير المستشار المالي',org_id:'الكل',period:'الكل',status:'uploaded'});
       expect(upload.error?.message).toContain('مؤرشف');
-    } finally {ok(await c().rpc('set_fin_advisor_archive',{p_archived:false,p_reason:'إعادة فتح قسم المستشار بعد اختبار منع الرفع'}));}
+    } finally {const open=await c().rpc('set_fin_advisor_archive',{p_archived:false,p_reason:'إعادة فتح قسم المستشار بعد اختبار منع الرفع'});if(open.error)throw new Error(open.error.message);}
     expect(ok(await c().from('fin_advisor_state').select('archived').single()).archived).toBe(false);
   });
 });

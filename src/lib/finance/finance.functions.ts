@@ -15,8 +15,15 @@ export const saveFinance = createServerFn({ method: "POST" })
     z.object({ report: financeSchema, revision: z.string().nullable() }).parse(d),
   )
   .handler(async ({ context, data }) => {
+    const report={...data.report,
+      lines:data.report.lines.map((row,i,rows)=>({...row,seq:rows.slice(0,i+1).filter(r=>r.section===row.section).length})),
+      cash:data.report.cash.map((row,i)=>({...row,seq:i+1})),
+      receivables:data.report.receivables.map((row,i)=>({...row,seq:i+1})),
+      payables:data.report.payables.map((row,i)=>({...row,seq:i+1})),
+      notes:data.report.notes.map((row,i)=>({...row,seq:i+1})),
+    };
     const r = await context.supabase.rpc("save_fin_report", {
-      p_data: data.report as never,
+      p_data: report as never,
       p_revision: data.revision as string,
     });
     if (r.error) throw new Error(r.error.message);
