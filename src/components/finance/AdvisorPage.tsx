@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useLang } from "@/lib/lang-context";
@@ -22,7 +23,9 @@ export function AdvisorPage() {
   const [open, setOpen] = useState(false),
     [reason, setReason] = useState(""),
     [busy, setBusy] = useState(false),
-    [msg, setMsg] = useState("");
+    [msg, setMsg] = useState(""),
+    [fileName, setFileName] = useState(""),
+    fileRef = useRef<HTMLInputElement>(null);
   async function act(fn: () => Promise<unknown>) {
     setBusy(true);
     setMsg("");
@@ -70,17 +73,22 @@ export function AdvisorPage() {
         )}
       </div>
       {!archived && isEditor && (
-        <label className="flex flex-wrap gap-3 items-center border border-input rounded-md p-3">
-          {ar ? "رفع تقرير المستشار المالي" : "Upload financial advisor report"}
+        <div className="flex flex-wrap gap-3 items-center border border-input rounded-md p-3">
+          <span className="font-medium">
+            {ar ? "رفع تقرير المستشار المالي" : "Upload financial advisor report"}
+          </span>
           <input
+            ref={fileRef}
             aria-label={ar ? "ملف المستشار المالي" : "Financial advisor file"}
             type="file"
             accept=".pdf,.docx,.pptx"
             disabled={busy}
-            className="min-w-0 max-w-full"
+            className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
+              setFileName(file.name);
+              e.currentTarget.value = "";
               act(async () => {
                 const path = `advisor/${Date.now()}-${crypto.randomUUID()}.${file.name.split(".").pop()}`;
                 const up = await supabase.storage.from("uploads").upload(path, file);
@@ -103,7 +111,24 @@ export function AdvisorPage() {
               });
             }}
           />
-        </label>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={() => fileRef.current?.click()}
+          >
+            <Upload size={16} />
+            {ar ? "اختيار ملف" : "Choose file"}
+          </Button>
+          {fileName && (
+            <span className="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+              <span>{ar ? "الملف المختار:" : "Selected file:"}</span>
+              <span className="max-w-72 truncate" title={fileName}>
+                {fileName}
+              </span>
+            </span>
+          )}
+        </div>
       )}
       {msg && <p role="status">{msg}</p>}
       {busy && <p role="status">{ar ? "جارٍ المعالجة…" : "Processing…"}</p>}
