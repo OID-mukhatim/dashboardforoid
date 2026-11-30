@@ -159,6 +159,362 @@ export type Database = {
           },
         ]
       }
+      fin_advisor_state: {
+        Row: {
+          archived: boolean
+          changed_by: string | null
+          id: string
+          reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived?: boolean
+          changed_by?: string | null
+          id?: string
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived?: boolean
+          changed_by?: string | null
+          id?: string
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      fin_cash: {
+        Row: {
+          account_no: string | null
+          bank_name: string
+          deposits: number | null
+          id: string
+          opening: number | null
+          report_id: string
+          seq: number
+          withdrawals: number | null
+        }
+        Insert: {
+          account_no?: string | null
+          bank_name?: string
+          deposits?: number | null
+          id?: string
+          opening?: number | null
+          report_id: string
+          seq: number
+          withdrawals?: number | null
+        }
+        Update: {
+          account_no?: string | null
+          bank_name?: string
+          deposits?: number | null
+          id?: string
+          opening?: number | null
+          report_id?: string
+          seq?: number
+          withdrawals?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_cash_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_lines: {
+        Row: {
+          actual: number | null
+          funding_type: string | null
+          id: string
+          label: string
+          partner_id: string | null
+          planned: number | null
+          report_id: string
+          section: string
+          seq: number
+          standard_key: string | null
+        }
+        Insert: {
+          actual?: number | null
+          funding_type?: string | null
+          id?: string
+          label?: string
+          partner_id?: string | null
+          planned?: number | null
+          report_id: string
+          section: string
+          seq: number
+          standard_key?: string | null
+        }
+        Update: {
+          actual?: number | null
+          funding_type?: string | null
+          id?: string
+          label?: string
+          partner_id?: string | null
+          planned?: number | null
+          report_id?: string
+          section?: string
+          seq?: number
+          standard_key?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_lines_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_lines_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_notes: {
+        Row: {
+          action: string | null
+          challenge: string | null
+          id: string
+          recommendation: string | null
+          report_id: string
+          seq: number
+        }
+        Insert: {
+          action?: string | null
+          challenge?: string | null
+          id?: string
+          recommendation?: string | null
+          report_id: string
+          seq: number
+        }
+        Update: {
+          action?: string | null
+          challenge?: string | null
+          id?: string
+          recommendation?: string | null
+          report_id?: string
+          seq?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_notes_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_payables: {
+        Row: {
+          amount: number | null
+          creditor: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          report_id: string
+          seq: number
+          status: string
+        }
+        Insert: {
+          amount?: number | null
+          creditor?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          report_id: string
+          seq: number
+          status?: string
+        }
+        Update: {
+          amount?: number | null
+          creditor?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          report_id?: string
+          seq?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_payables_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_receivables: {
+        Row: {
+          amount: number | null
+          donor_name: string | null
+          due_date: string | null
+          id: string
+          partner_id: string | null
+          project_entity: string | null
+          report_id: string
+          seq: number
+          status: string
+        }
+        Insert: {
+          amount?: number | null
+          donor_name?: string | null
+          due_date?: string | null
+          id?: string
+          partner_id?: string | null
+          project_entity?: string | null
+          report_id: string
+          seq: number
+          status?: string
+        }
+        Update: {
+          amount?: number | null
+          donor_name?: string | null
+          due_date?: string | null
+          id?: string
+          partner_id?: string | null
+          project_entity?: string | null
+          report_id?: string
+          seq?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_receivables_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_receivables_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_report_events: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          from_status: string
+          id: string
+          previous_snapshot: Json | null
+          reason: string | null
+          report_id: string
+          to_status: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          from_status: string
+          id?: string
+          previous_snapshot?: Json | null
+          reason?: string | null
+          report_id: string
+          to_status: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          from_status?: string
+          id?: string
+          previous_snapshot?: Json | null
+          reason?: string | null
+          report_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_report_events_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "fin_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fin_reports: {
+        Row: {
+          annual_budget: number | null
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          fiscal_type: string
+          fiscal_year: number
+          id: string
+          org_id: string
+          prepared_by: string | null
+          quarter: string
+          reviewed_by: string | null
+          snapshot: Json | null
+          source_upload_id: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          annual_budget?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          fiscal_type: string
+          fiscal_year: number
+          id?: string
+          org_id: string
+          prepared_by?: string | null
+          quarter: string
+          reviewed_by?: string | null
+          snapshot?: Json | null
+          source_upload_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          annual_budget?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          fiscal_type?: string
+          fiscal_year?: number
+          id?: string
+          org_id?: string
+          prepared_by?: string | null
+          quarter?: string
+          reviewed_by?: string | null
+          snapshot?: Json | null
+          source_upload_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fin_reports_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fin_reports_source_upload_id_fkey"
+            columns: ["source_upload_id"]
+            isOneToOne: false
+            referencedRelation: "uploads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_reports: {
         Row: {
           actions: string | null
@@ -2336,8 +2692,26 @@ export type Database = {
         Args: { p_accept: boolean; p_flag: Json; p_id: string }
         Returns: undefined
       }
+      save_fin_report: {
+        Args: { p_data: Json; p_revision?: string }
+        Returns: string
+      }
       save_perf_actuals: {
         Args: { p_plan: string; p_quarter: number; p_rows: Json }
+        Returns: undefined
+      }
+      set_fin_advisor_archive: {
+        Args: { p_archived: boolean; p_reason?: string }
+        Returns: undefined
+      }
+      transition_fin_report: {
+        Args: {
+          p_approve: boolean
+          p_id: string
+          p_reason?: string
+          p_revision: string
+          p_snapshot?: Json
+        }
         Returns: undefined
       }
       transition_perf_plan: {

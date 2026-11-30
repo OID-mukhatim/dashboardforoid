@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { FinancialSection } from "../sections/FinancialSection";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/_shell/financial")({
+  beforeLoad: () => { throw redirect({to:'/finance/reports'}); },
   head: () => ({ meta: [
     { title: "الأداء المالي | Financial performance — OID" },
     { name: "description", content: "الأداء المالي في لوحة مكتب الإشراف والتطوير المؤسسي." },
@@ -10,5 +10,4 @@ export const Route = createFileRoute("/_authenticated/_shell/financial")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
-  component: () => <FinancialSection />,
 });

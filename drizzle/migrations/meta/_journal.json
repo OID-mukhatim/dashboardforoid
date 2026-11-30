@@ -134,6 +134,13 @@
       "when": 1795956305528,
       "tag": "0018_partnership_assessment_missing_reason_and_review_decisions",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796021813915,
+      "tag": "0019_financial_quarterly_reports_and_advisor_archive",
+      "breakpoints": true
     }
   ]
 }

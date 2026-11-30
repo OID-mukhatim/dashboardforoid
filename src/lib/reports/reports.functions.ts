@@ -23,7 +23,9 @@ export const loadReportExtras = createServerFn({ method: "GET" })
     for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
     const {readPartnerships} = await import("../partnerships/data.server");
     const partnerships = await readPartnerships(sb);
-    return { partnershipsJson: JSON.stringify(partnerships), initiatives: ini.data ?? [], events: ev.data ?? [], corrections: cor.data ?? [], users: emails };
+    const {readFinance}=await import('../finance/data.server');
+    const finance=await readFinance(sb);
+    return { financeJson:JSON.stringify(finance.reports), partnershipsJson: JSON.stringify(partnerships), initiatives: ini.data ?? [], events: ev.data ?? [], corrections: cor.data ?? [], users: emails };
   });
 
 export const saveReportContent = createServerFn({ method: "POST" })

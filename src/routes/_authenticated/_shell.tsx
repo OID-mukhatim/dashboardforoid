@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { loadSectionOrder, saveSectionOrder } from "@/lib/dashboard.functions";
+import {Button} from '@/components/ui/button';
 
 export const Route = createFileRoute("/_authenticated/_shell")({
   component: Shell,
@@ -27,8 +28,9 @@ export const Route = createFileRoute("/_authenticated/_shell")({
 type SectionId =
   | "dashboard" | "kpis" | "reports" | "activities" | "gaps" | "governance"
   | "financial" | "partnerships" | "profiles" | "initiatives" | "office" | "upload" | "terminology" | "audit" | "organizations";
+type FinanceSectionId = "finance/reports" | "finance/audit" | "finance/advisor";
 
-type NavItem = { id: SectionId; label: string; icon: any; adminOnly?: boolean };
+type NavItem = { id: SectionId | FinanceSectionId; label: string; icon: any; adminOnly?: boolean };
 
 const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }[] => [
   { group: t("nav.groupLeadership"), items: [
@@ -40,7 +42,6 @@ const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }
   { group: t("nav.groupAssessment"), items: [
     { id: "gaps", label: t("nav.gaps"), icon: RadarIcon },
     { id: "governance", label: t("nav.governance"), icon: Landmark },
-    { id: "financial", label: t("nav.financial"), icon: TrendingUp },
     { id: "partnerships", label: t("nav.partnerships"), icon: Handshake },
   ]},
   { group: t("nav.groupOrgs"), items: [
@@ -54,14 +55,19 @@ const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }
     { id: "audit", label: t("nav.audit"), icon: ScrollText, adminOnly: true },
     { id: "organizations", label: t("nav.organizations"), icon: BuildingIcon, adminOnly: true },
   ]},
+  {group:t('nav.financial'),items:[
+    {id:'finance/reports',label:t('nav.financial')==='الأداء المالي'?'التقارير المالية':'Financial reports',icon:FileBarChart},
+    {id:'finance/audit',label:t('nav.financial')==='الأداء المالي'?'التدقيق الداخلي':'Internal audit',icon:ListChecks},
+    {id:'finance/advisor',label:t('nav.financial')==='الأداء المالي'?'المستشار المالي':'Financial advisor',icon:Wallet},
+  ]},
 ];
 
 function Shell() {
-  const { dir } = useLang();
+  const { dir, lang } = useLang();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const section = (pathname.split("/")[1] || "dashboard") as SectionId;
-  const go = (s: SectionId) => navigate({ to: `/${s}` as "/dashboard" });
+  const section = (pathname.startsWith('/finance/')?pathname.slice(1):pathname.split("/")[1] || "dashboard") as SectionId | FinanceSectionId;
+  const go = (s: SectionId | FinanceSectionId) => navigate({ to: `/${s}` as "/dashboard" });
   useLiveTimeline();
   const { pending } = useTaskRequest();
   useEffect(() => { if (pending && section !== "office") navigate({ to: "/office" }); }, [pending]);
@@ -71,7 +77,8 @@ function Shell() {
         <Header onNavigate={go} />
         <div className="flex flex-1">
           <Sidebar current={section} onChange={go} />
-          <main className="flex-1 p-6 overflow-x-hidden">
+          <main className={`flex-1 min-w-0 overflow-x-hidden ${pathname.startsWith('/finance/')?'p-3 md:p-6':'p-6'}`}>
+            {pathname.startsWith('/finance/')&&<nav className="flex flex-wrap gap-1 pb-4 md:hidden" aria-label={lang==='ar'?'الأداء المالي':'Financial performance'}>{(['finance/reports','finance/audit','finance/advisor'] as const).map((id,i)=><Button key={id} size="sm" variant={section===id?'secondary':'ghost'} onClick={()=>go(id)}>{(lang==='ar'?['التقارير','التدقيق','المستشار']:['Reports','Audit','Advisor'])[i]}</Button>)}</nav>}
             <Outlet />
           </main>
         </div>
@@ -201,7 +208,7 @@ function parseLayout(saved: string[] | null): Layout {
   return out;
 }
 
-function Sidebar({ current, onChange }: { current: SectionId; onChange: (s: SectionId)=>void }) {
+function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId; onChange: (s: SectionId | FinanceSectionId)=>void }) {
   const { t, isRTL } = useLang();
   const { isAdmin } = useAuth();
   const nav = buildNav(t);
@@ -235,10 +242,10 @@ function Sidebar({ current, onChange }: { current: SectionId; onChange: (s: Sect
   };
 
   return (
-    <aside className="w-[248px] shrink-0 text-white" style={{ background: "var(--sidebar-bg)" }}>
+    <aside className={`w-[248px] shrink-0 text-white ${current.startsWith('finance/')?'hidden md:block':''}`} style={{ background: "var(--sidebar-bg)" }}>
       <div className="p-4 space-y-5">
         {nav.map((g, gi) => {
-          const items = (layout[gi] ?? []).map((id) => itemsById.get(id)!).filter((it) => it && (!it.adminOnly || isAdmin));
+          const items = (layout[gi] ?? []).map((id) => itemsById.get(id)).filter((it):it is NavItem => !!it && (!it.adminOnly || isAdmin));
           const groupOver = dragOverGroup === gi && !dragOverId;
           return (
           <div

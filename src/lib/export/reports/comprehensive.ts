@@ -4,6 +4,7 @@ import type { Block, Cell } from "../types";
 import { col, makeDoc, periodLabel, persp, r2, rate, section, table } from "./common";
 import { optionLabel as partnershipLabel, gradeLabel } from "../../partnerships/ui-text";
 import { reportNumericValue } from "../../reports/presentation";
+import {financeBlocks} from './finance';
 
 const FLAG: Record<string, string> = { notDue: "غير مستحق", missing: "بيانات ناقصة", noPlan: "لا يوجد مخطط" };
 const v = (x: ReportValue | undefined): Cell => (typeof x === "boolean" ? (x ? "نعم" : "لا") : x ?? null);
@@ -50,6 +51,7 @@ export function buildComprehensiveDoc(input: {
     {type:"subheading",ar:"التقييمات خلال الفترة",en:"Assessments in period"},table([col("الشريك","Partner"),col("المتوسط","Average",true),col("التقدير","Rating",true),col("التوصية","Recommendation")],partnership.assessments.map(r=>[r.name,r.average,gradeLabel(r.grade,"ar"),r["final_recommendation"]?partnershipLabel("recommendation",r["final_recommendation"],"ar"):null])),
   ] : [];
   if (partnership) sections.push(section("الشراكات", "Partnerships", partnershipBlocks, "landscape"));
+  if(s.financial)sections.push(section('الأداء المالي','Financial performance',financeBlocks(s.financial),'landscape'));
   sections.push(section("المبادرات التطويرية", "Development initiatives", s.initiatives.length ? [table(
     [col("المبادرة", "Initiative"), col("المجال", "Domain"), col("الأولوية", "Priority"), col("الحالة", "Status"), col("الجدول الزمني", "Timeline")],
     s.initiatives.map((i) => [i.title, i.domain, i.priority, i.status, i.timeline]))] : []));

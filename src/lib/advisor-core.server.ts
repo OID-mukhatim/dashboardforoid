@@ -111,6 +111,9 @@ ORG codes: ZUST (Zamzam University), ZAD, TAYO, KAFI, ZF (Zamzam Foundation), HA
 }
 
 export async function processAdvisorReport(uploadId: string, fileName: string, text: string) {
+  const state = await supabaseAdmin.from('fin_advisor_state').select('archived').single();
+  if (state.error) throw state.error;
+  if (state.data.archived) throw new Error('قسم المستشار المالي مؤرشف؛ الرفع غير متاح');
   const x = await extractWithAI(text, fileName);
   const keep = (o: Record<string, unknown> | undefined) =>
     Object.fromEntries(Object.entries(o ?? {}).filter(([k]) => ORG_IDS.list.includes(k)));

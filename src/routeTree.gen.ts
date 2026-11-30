@@ -31,6 +31,9 @@ import { Route as AuthenticatedShellQuarterlyRouteImport } from './routes/_authe
 import { Route as AuthenticatedShellReportsRouteImport } from './routes/_authenticated/_shell/reports'
 import { Route as AuthenticatedShellTerminologyRouteImport } from './routes/_authenticated/_shell/terminology'
 import { Route as AuthenticatedShellUploadRouteImport } from './routes/_authenticated/_shell/upload'
+import { Route as AuthenticatedShellFinanceAdvisorRouteImport } from './routes/_authenticated/_shell/finance.advisor'
+import { Route as AuthenticatedShellFinanceAuditRouteImport } from './routes/_authenticated/_shell/finance.audit'
+import { Route as AuthenticatedShellFinanceReportsRouteImport } from './routes/_authenticated/_shell/finance.reports'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -153,6 +156,24 @@ const AuthenticatedShellUploadRoute =
     path: '/upload',
     getParentRoute: () => AuthenticatedShellRoute,
   } as any)
+const AuthenticatedShellFinanceAdvisorRoute =
+  AuthenticatedShellFinanceAdvisorRouteImport.update({
+    id: '/finance/advisor',
+    path: '/finance/advisor',
+    getParentRoute: () => AuthenticatedShellRoute,
+  } as any)
+const AuthenticatedShellFinanceAuditRoute =
+  AuthenticatedShellFinanceAuditRouteImport.update({
+    id: '/finance/audit',
+    path: '/finance/audit',
+    getParentRoute: () => AuthenticatedShellRoute,
+  } as any)
+const AuthenticatedShellFinanceReportsRoute =
+  AuthenticatedShellFinanceReportsRouteImport.update({
+    id: '/finance/reports',
+    path: '/finance/reports',
+    getParentRoute: () => AuthenticatedShellRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -175,6 +196,9 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AuthenticatedShellReportsRoute
   '/terminology': typeof AuthenticatedShellTerminologyRoute
   '/upload': typeof AuthenticatedShellUploadRoute
+  '/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
+  '/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
+  '/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -197,6 +221,9 @@ export interface FileRoutesByTo {
   '/reports': typeof AuthenticatedShellReportsRoute
   '/terminology': typeof AuthenticatedShellTerminologyRoute
   '/upload': typeof AuthenticatedShellUploadRoute
+  '/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
+  '/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
+  '/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,6 +249,9 @@ export interface FileRoutesById {
   '/_authenticated/_shell/reports': typeof AuthenticatedShellReportsRoute
   '/_authenticated/_shell/terminology': typeof AuthenticatedShellTerminologyRoute
   '/_authenticated/_shell/upload': typeof AuthenticatedShellUploadRoute
+  '/_authenticated/_shell/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
+  '/_authenticated/_shell/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
+  '/_authenticated/_shell/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -246,6 +276,9 @@ export interface FileRouteTypes {
     | '/reports'
     | '/terminology'
     | '/upload'
+    | '/finance/advisor'
+    | '/finance/audit'
+    | '/finance/reports'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -268,6 +301,9 @@ export interface FileRouteTypes {
     | '/reports'
     | '/terminology'
     | '/upload'
+    | '/finance/advisor'
+    | '/finance/audit'
+    | '/finance/reports'
   id:
     | '__root__'
     | '/_authenticated'
@@ -292,6 +328,9 @@ export interface FileRouteTypes {
     | '/_authenticated/_shell/reports'
     | '/_authenticated/_shell/terminology'
     | '/_authenticated/_shell/upload'
+    | '/_authenticated/_shell/finance/advisor'
+    | '/_authenticated/_shell/finance/audit'
+    | '/_authenticated/_shell/finance/reports'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -456,6 +495,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShellUploadRouteImport
       parentRoute: typeof AuthenticatedShellRoute
     }
+    '/_authenticated/_shell/finance/advisor': {
+      id: '/_authenticated/_shell/finance/advisor'
+      path: '/finance/advisor'
+      fullPath: '/finance/advisor'
+      preLoaderRoute: typeof AuthenticatedShellFinanceAdvisorRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
+    '/_authenticated/_shell/finance/audit': {
+      id: '/_authenticated/_shell/finance/audit'
+      path: '/finance/audit'
+      fullPath: '/finance/audit'
+      preLoaderRoute: typeof AuthenticatedShellFinanceAuditRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
+    '/_authenticated/_shell/finance/reports': {
+      id: '/_authenticated/_shell/finance/reports'
+      path: '/finance/reports'
+      fullPath: '/finance/reports'
+      preLoaderRoute: typeof AuthenticatedShellFinanceReportsRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
   }
 }
 
@@ -476,6 +536,9 @@ interface AuthenticatedShellRouteChildren {
   AuthenticatedShellReportsRoute: typeof AuthenticatedShellReportsRoute
   AuthenticatedShellTerminologyRoute: typeof AuthenticatedShellTerminologyRoute
   AuthenticatedShellUploadRoute: typeof AuthenticatedShellUploadRoute
+  AuthenticatedShellFinanceAdvisorRoute: typeof AuthenticatedShellFinanceAdvisorRoute
+  AuthenticatedShellFinanceAuditRoute: typeof AuthenticatedShellFinanceAuditRoute
+  AuthenticatedShellFinanceReportsRoute: typeof AuthenticatedShellFinanceReportsRoute
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
@@ -495,6 +558,9 @@ const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
   AuthenticatedShellReportsRoute: AuthenticatedShellReportsRoute,
   AuthenticatedShellTerminologyRoute: AuthenticatedShellTerminologyRoute,
   AuthenticatedShellUploadRoute: AuthenticatedShellUploadRoute,
+  AuthenticatedShellFinanceAdvisorRoute: AuthenticatedShellFinanceAdvisorRoute,
+  AuthenticatedShellFinanceAuditRoute: AuthenticatedShellFinanceAuditRoute,
+  AuthenticatedShellFinanceReportsRoute: AuthenticatedShellFinanceReportsRoute,
 }
 
 const AuthenticatedShellRouteWithChildren =

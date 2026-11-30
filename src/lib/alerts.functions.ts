@@ -31,5 +31,10 @@ export const loadAlerts = createServerFn({ method: "GET" })
     const { readPartnerships } = await import("./partnerships/data.server");
     const { partnershipAlerts } = await import("./partnerships/report");
     const partnershipItems = partnershipAlerts(await readPartnerships(context.supabase), new Date().toISOString().slice(0,10), data.lang);
-    return [...buildLiveAlerts((institutions.data ?? []).filter((r) => active.has(r.id)), (gaps.data ?? []).filter((g) => active.has(g.org_id)), snapshot.matrix, data.lang, new Date().toISOString().slice(0, 10)), ...extra, ...partnershipItems];
+    const {readFinance}=await import('./finance/data.server');
+    const {financeAlerts}=await import('./finance/alerts');
+    const {ORG_FISCAL_YEAR}=await import('./org-registry');
+    const finance=await readFinance(context.supabase);
+    return [...buildLiveAlerts((institutions.data ?? []).filter((r) => active.has(r.id)), (gaps.data ?? []).filter((g) => active.has(g.org_id)), snapshot.matrix, data.lang, new Date().toISOString().slice(0, 10)), ...extra, ...partnershipItems,
+      ...financeAlerts(finance.reports,ORGS,finance.activeYears,ORG_FISCAL_YEAR,new Date().toISOString().slice(0,10),data.lang)];
   });

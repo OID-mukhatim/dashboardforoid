@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 export type SectionId =
   | "dashboard" | "kpis" | "reports" | "activities" | "gaps" | "governance"
-  | "financial" | "partnerships" | "profiles" | "initiatives" | "upload";
+  | "financial" | "partnerships" | "profiles" | "initiatives" | "upload" | "finance/reports";
 
 export type NotificationSource =
   | "license_expiry"

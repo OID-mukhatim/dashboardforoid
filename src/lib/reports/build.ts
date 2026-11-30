@@ -2,6 +2,7 @@ import { scorePlan, operationalSummary, annualResult, toDateResult, rating } fro
 import { PERSPECTIVES, type Activity, type KPI, type Plan, type Quarter, type Report, type ReportValue } from "../perf/types";
 import type { PartnershipSummary } from "../partnerships/report";
 import { reportKpiOperands } from "./presentation";
+import type {FinanceSnapshot} from '../finance/types';
 
 export type ReportPeriod = Quarter | "annual";
 export const REPORT_PERIODS: ReportPeriod[] = ["Q1", "Q2", "Q3", "Q4", "annual"];
@@ -55,7 +56,7 @@ export function computeKpiResult(kpis: KPI[], period: ReportPeriod) {
 
 export function buildReportSections(input: {
   plan: Plan; kpis: KPI[]; activities: Activity[]; report: Report | undefined;
-  initiatives: InitiativeLite[]; period: ReportPeriod; partnerships?: PartnershipSummary;
+  initiatives: InitiativeLite[]; period: ReportPeriod; partnerships?: PartnershipSummary; financial?: FinanceSnapshot | null;
 }) {
   const { plan, kpis, activities, report, initiatives, period } = input;
   const annual = period === "annual";
@@ -67,6 +68,7 @@ export function buildReportSections(input: {
       ? operationalSummary(activities, annual ? "Q4" : period, report?.planned_beneficiaries ?? null)
       : null,
     partnerships: input.partnerships,
+    financial: input.financial,
     initiatives: initiatives
       .filter((i) => i.org_ids.includes(plan.org_id))
       .map(({ id, title, domain, priority, status, timeline }) => ({ id, title, domain, priority, status, timeline })),

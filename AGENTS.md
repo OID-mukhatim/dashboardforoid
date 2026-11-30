@@ -19,3 +19,4 @@
 
 - Partnership domain logic lives in small partnerships modules; normalized partners are shared across institution relationships, authenticated atomic import reparses stored workbooks, and hidden versioned template metadata preserves non-column fields and child IDs through XML review round trips; detailed section exports use per-record key/value blocks to keep wide template fields legible in every format.
 - Partnership review exports resolve dropdown text from the original workbook lists and omit unified-partner flags; conflict decisions use a locked user-scoped RPC so changes and flag removal share one audited transaction.
+- New finance reports use isolated fin tables and pure finance helpers; atomic replacement and approval locks preserve frozen snapshots without altering the legacy composite financial source.
