@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
+import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as PrintReportRouteImport } from './routes/print.report'
 import { Route as AuthenticatedShellActivitiesRouteImport } from './routes/_authenticated/_shell/activities'
@@ -56,6 +57,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
 } as any)
 const AuthenticatedShellRoute = AuthenticatedShellRouteImport.update({
   id: '/_shell',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
@@ -213,6 +219,7 @@ const AuthenticatedShellSubmissionsIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
+  '/portal': typeof AuthenticatedPortalRoute
   '/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/activities': typeof AuthenticatedShellActivitiesRoute
@@ -243,6 +250,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/': typeof AuthenticatedIndexRoute
+  '/portal': typeof AuthenticatedPortalRoute
   '/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/activities': typeof AuthenticatedShellActivitiesRoute
@@ -273,6 +281,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
+  '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -306,6 +315,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/portal'
     | '/users'
     | '/print/report'
     | '/activities'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
   to:
     | '/auth'
     | '/'
+    | '/portal'
     | '/users'
     | '/print/report'
     | '/activities'
@@ -365,6 +376,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_shell'
+    | '/_authenticated/portal'
     | '/_authenticated/users'
     | '/print/report'
     | '/_authenticated/'
@@ -428,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedShellRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/portal': {
+      id: '/_authenticated/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof AuthenticatedPortalRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/users': {
@@ -702,12 +721,14 @@ const AuthenticatedShellRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedShellRoute: typeof AuthenticatedShellRouteWithChildren
+  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShellRoute: AuthenticatedShellRouteWithChildren,
+  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }

@@ -25,8 +25,8 @@ export const mergePartners=createServerFn({method:'POST'}).middleware([requireSu
  const {requireEditor}=await import('./data.server');await requireEditor(context.supabase,context.userId,true);const r=await context.supabase.rpc('merge_partners',{p_keep:data.keep,p_remove:data.remove});if(r.error)throw new Error(r.error.message);return {ok:true};
 });
 async function preview(context:any,data:z.infer<typeof uploadInput>){
- const {requireEditor,readPartnerships}=await import('./data.server');await requireEditor(context.supabase,context.userId);
- await (await import('../org-registry.server')).loadOrgRegistry(context.supabase);
+ const {requireEditor,readPartnerships}=await import('./data.server');await requireEditor(context.supabase,context.userId,false,data.orgId);
+ await (await import('../org-registry.server')).loadOrgRegistry(context.supabase,true);
  const {data:upload,error}=await context.supabase.from('uploads').select('*').eq('id',data.uploadId).single();if(error||!upload||!['ملفات الشراكات (النسخ السابقة)','نموذج الشراكات 2027'].includes(upload.data_type))throw new Error('invalid_upload');
  const {data:file,error:e}=await context.supabase.storage.from('uploads').download(upload.file_path);if(e||!file)throw new Error('file_unavailable');if(file.size>10*1024*1024)throw new Error('file_too_large');
  const {parseWorkbook}=await import('./parser');const {buildPreview}=await import('./preview');const {data:beforeRevision,error:beforeError}=await context.supabase.rpc('partnership_revision');if(beforeError)throw new Error(beforeError.message);const current=await readPartnerships(context.supabase);const parsed=parseWorkbook(new Uint8Array(await file.arrayBuffer()),data.orgId);parsed.data.partnerships.forEach(p=>p['source_upload_id']=upload.id);

@@ -19,6 +19,10 @@ import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { loadSectionOrder, saveSectionOrder } from "@/lib/dashboard.functions";
+import { AccessGate, NoAccess } from "@/components/portal/AccessGate";
+import { NotificationBell } from "@/components/portal/NotificationBell";
+import { canSeeSection, canSeeSubmissions } from "@/lib/access/roles";
+import { at } from "@/lib/access/text";
 
 const isFinancePath = (p: string) => p === "/finance" || p.startsWith("/finance/");
 
@@ -69,19 +73,24 @@ function Shell() {
   useLiveTimeline();
   const { pending } = useTaskRequest();
   useEffect(() => { if (pending && section !== "office") navigate({ to: "/office" }); }, [pending]);
+  const { role } = useAuth();
+  const sectionId = pathname.split("/")[1] || "dashboard";
+  const allowed = sectionId === "submissions" ? canSeeSubmissions(role) : canSeeSection(role, financePage ? "finance" : sectionId);
   return (
+    <AccessGate>
     <OrgsGate>
       <div className={`min-h-screen bg-background flex flex-col ${section === "partnerships" ? "partnership-workspace" : ""}`} dir={dir}>
         <Header onNavigate={go} />
         <div className="flex flex-1">
           <Sidebar current={section} onChange={go} />
           <main className={`flex-1 min-w-0 overflow-x-hidden ${financePage ? "p-3 md:p-6" : "p-6"}`}>
-            <Outlet />
+            {allowed ? <Outlet /> : <NoAccess />}
           </main>
         </div>
         <InstitutionProfileDrawer />
       </div>
     </OrgsGate>
+    </AccessGate>
   );
 }
 
@@ -163,6 +172,7 @@ function Header({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
             <span>{t("header.execReport")}</span>
           </button>
           <NotificationsPanel onNavigate={(s) => onNavigate(s as SectionId)} />
+          <NotificationBell />
           <button onClick={signOut} className="p-2 rounded-lg hover:bg-white/15 transition" title={t("header.signOut")}>
             <LogOut size={18} />
           </button>
@@ -213,7 +223,8 @@ function parseLayout(saved: string[] | null): Layout {
 
 function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId; onChange: (s: SectionId | FinanceSectionId)=>void }) {
   const { t, isRTL } = useLang();
-  const { isAdmin } = useAuth();
+  const { isAdmin, role } = useAuth();
+  const { lang } = useLang();
   const nav = buildNav(t);
   const itemsById = new Map(nav.flatMap((g) => g.items).map((i) => [i.id as string, i]));
   const [layout, setLayout] = useState<Layout>(defaultLayout);
@@ -248,7 +259,7 @@ function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId;
     <aside className={`w-[248px] shrink-0 text-white ${current === "finance" ? "hidden md:block" : ""}`} style={{ background: "var(--sidebar-bg)" }}>
       <div className="p-4 space-y-5">
         {nav.map((g, gi) => {
-          const items = (layout[gi] ?? []).map((id) => itemsById.get(id)).filter((it):it is NavItem => !!it && (!it.adminOnly || isAdmin));
+          const items = (layout[gi] ?? []).map((id) => itemsById.get(id)).filter((it):it is NavItem => !!it && canSeeSection(role, it.id));
           const groupOver = dragOverGroup === gi && !dragOverId;
           return (
           <div
@@ -293,6 +304,7 @@ function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId;
             </nav>
           </div>
         );})}
+        {canSeeSubmissions(role) && <button onClick={() => onChange("submissions" as SectionId)} className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm ${current === ("submissions" as SectionId) ? "text-white font-medium bg-white/10" : "text-white/75 hover:bg-white/5"}`}><ListChecks size={16}/><span>{at(lang, "nav.submissions")}</span></button>}
       </div>
     </aside>
   );

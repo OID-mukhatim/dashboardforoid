@@ -17,6 +17,7 @@ export type OrganizationRow = {
   aliases: string[];
   status: string;
   sort_order: number;
+  is_test?: boolean;
 };
 
 export type OrgInfo = { id: OrgId; abbr: string; nameAr: string; nameEn: string; color: string };
@@ -45,7 +46,7 @@ export function setOrganizations(rows: OrganizationRow[]) {
     const fiscalType: FiscalType = r.fiscal_type === "academic" ? "academic" : "calendar";
     const info: OrgInfo = { id: r.id, abbr: r.abbr, nameAr: r.name_ar, nameEn: r.name_en, color: r.color };
     ALL_ORGS.push({ ...info, status: r.status, fiscalType, aliases: r.aliases ?? [], sortOrder: r.sort_order });
-    if (r.status !== "active") continue;
+    if (r.status !== "active" || r.is_test) continue; // the test institution never enters dashboards, comparisons or network totals
     ORGS.push(info);
     ORG_FISCAL_YEAR[r.id] = fiscalType;
     ENTITY_ALIASES.push({ id: r.id, name: r.name_ar, patterns: (r.aliases ?? []).map(compile).filter((x): x is RegExp => !!x) });

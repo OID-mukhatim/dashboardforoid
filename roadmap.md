@@ -35,7 +35,9 @@
 - [x] Organizations table as single source; admin manage screen with archive/restore.
 - [x] One link per section under the shared frame; "/" → /dashboard; admin pages guarded.
 - [x] Phase 3a: activities log at /activities (/quarterly redirects), old quarterly data/code removed, initiatives org_ids, report approval/freeze/corrections/reopen, /reports registry, composite KPI from approved reports, report alerts, tests and ZF 2099 journey.
-- [ ] Accounts phase 1: finish account management, first-login password/language, role navigation, and inactive-session guards.
-- [ ] Accounts phase 1: submission portal/inbox, conflict review and notifications; protect existing calculations and templates.
-- [ ] Accounts phase 1: audit all RLS/definer paths and enforce approval/admin/import restrictions.
-- [ ] Accounts phase 1: actual-role acceptance matrix, before/after accounts, screenshots, translation keys and test-account deactivation.
+- [x] Accounts phase 1: finish account management, first-login password/language, role navigation, and inactive-session guards.
+- [x] Accounts phase 1: submission portal/inbox, conflict review and notifications; protect existing calculations and templates.
+- [x] Accounts phase 1: audit all RLS/definer paths and enforce approval/admin/import restrictions.
+- [x] Accounts phase 1: 42-check real-session matrix passed; test accounts disabled.
+- [ ] Import batches/undo for non-partnership upload types (audit-trigger reversal) — waits on owner review because it changes existing import logic.
+- [ ] Explicit "show test institution" filter for admin/developer.

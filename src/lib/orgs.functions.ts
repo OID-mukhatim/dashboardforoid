@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { OrganizationRow } from "./org-registry";
 
-const COLS = "id, name_ar, name_en, abbr, color, fiscal_type, aliases, status, sort_order";
+const COLS = "id, name_ar, name_en, abbr, color, fiscal_type, aliases, status, sort_order, is_test";
 
 /** كل المؤسسات (النشطة والمؤرشفة) — المصدر الوحيد للواجهة. */
 export const loadOrganizations = createServerFn({ method: "GET" })
