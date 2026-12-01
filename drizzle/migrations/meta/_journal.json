@@ -246,6 +246,13 @@
       "when": 1796126140732,
       "tag": "0034_fix_import_batch_undo_field_names",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796127683777,
+      "tag": "0035_harden_dynamic_sql_and_upload_reads",
+      "breakpoints": true
     }
   ]
 }
