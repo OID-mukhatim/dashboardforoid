@@ -63,6 +63,7 @@ export function buildReportSections(input: {
   const list = (v: Record<string, ReportValue>[] | undefined) => v ?? [];
   return {
     executive: report?.executive_summary ?? null,
+    officeComment: report?.office_comment ?? null,
     kpi: kpis.length ? computeKpiResult(kpis, period) : null,
     operational: activities.length || report?.planned_beneficiaries != null
       ? operationalSummary(activities, annual ? "Q4" : period, report?.planned_beneficiaries ?? null)

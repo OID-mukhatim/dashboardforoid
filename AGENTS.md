@@ -23,3 +23,4 @@
 - Access uses one role per user in user_roles (with org, active flag and expiry); private.has_role/my_role/can_edit_org return nothing for inactive or expired users so every RLS policy and RPC rejects old sessions too.
 - Partnership changes by non-admins go only through submissions/submission_items and SECURITY DEFINER transition RPCs (stage, submit, review, return, approve); approval applies items atomically with field-level conflict detection and records submission_id in the audit log.
 - The test institution (organizations.is_test) is excluded from the shared org registry's active lists so dashboards, comparisons and network totals never include it.
+- Performance goals, matrices and reports use submissions.record_id as document workflow records; organization edits are draft-only, reviewer edits inherit submission_id in the audit trigger, and approval RPCs call the existing plan/report approval functions so frozen snapshots and engine results remain unchanged.

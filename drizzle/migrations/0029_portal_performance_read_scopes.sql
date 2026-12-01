@@ -1,0 +1,12 @@
+DROP POLICY IF EXISTS acc_read ON public.org_active_years;
+CREATE POLICY acc_read ON public.org_active_years FOR SELECT TO authenticated USING(private.can_read_all() OR org_id=private.my_org());
+DROP POLICY IF EXISTS acc_read ON public.perf_plan_events;
+CREATE POLICY acc_read ON public.perf_plan_events FOR SELECT TO authenticated USING(private.can_read_all() OR private.perf_plan_org(plan_id)=private.my_org());
+DROP POLICY IF EXISTS acc_read ON public.perf_report_events;
+CREATE POLICY acc_read ON public.perf_report_events FOR SELECT TO authenticated USING(private.can_read_all() OR EXISTS(SELECT 1 FROM public.perf_reports r JOIN public.perf_plans p ON p.id=r.plan_id WHERE r.id=report_id AND p.org_id=private.my_org()));
+DROP POLICY IF EXISTS acc_read ON public.perf_corrections;
+CREATE POLICY acc_read ON public.perf_corrections FOR SELECT TO authenticated USING(private.can_read_all() OR private.perf_plan_org(plan_id)=private.my_org());
+DROP POLICY IF EXISTS acc_read ON public.initiatives;
+CREATE POLICY acc_read ON public.initiatives FOR SELECT TO authenticated USING(private.can_read_all() OR private.my_org()=ANY(org_ids));
+DROP POLICY IF EXISTS acc_read ON public.import_batches;
+CREATE POLICY acc_read ON public.import_batches FOR SELECT TO authenticated USING(private.is_office() OR (private.my_role()='developer' AND private.is_test_org(org_id)) OR org_id=private.my_org() OR (imported_by=auth.uid() AND private.is_active_user()));

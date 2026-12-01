@@ -38,11 +38,17 @@ const kv = (d: ReportDocument, s: number) => d.sections[s].blocks.find((b) => b.
 describe("ReportDocument per report — ZF 2099", () => {
   it("comprehensive Q2 uses the frozen snapshot and approver email: 86.625% to date, 69.9987% annual", () => {
     expect(comprehensive.meta).toMatchObject({ status: "approved", approvedBy: "admin@oid.org", orgCode: "ZF", period: "Q2" });
-    expect(comprehensive.sections.map((s) => s.titleAr)).toEqual(["الملخص التنفيذي", "نتيجة مؤشرات الأداء", "ملخص الخطة التشغيلية", "المبادرات التطويرية", "أبرز الإنجازات", "التحديات", "المقترحات لمجلس الأمناء"]);
+    expect(comprehensive.sections.map((s) => s.titleAr)).toEqual(["الملخص التنفيذي", "تعليق المكتب", "نتيجة مؤشرات الأداء", "ملخص الخطة التشغيلية", "المبادرات التطويرية", "أبرز الإنجازات", "التحديات", "المقترحات لمجلس الأمناء"]);
     expect(JSON.stringify(comprehensive.sections[0])).not.toContain("changed after approval");
-    expect(kv(comprehensive, 1).items[0].value).toBeCloseTo(86.625, 6);
-    expect(kv(comprehensive, 1).items[2].value).toBeCloseTo(69.9987, 3);
-    expect(comprehensive.sections[3].blocks).toEqual([]);
+    expect(kv(comprehensive, 2).items[0].value).toBeCloseTo(86.625, 6);
+    expect(kv(comprehensive, 2).items[2].value).toBeCloseTo(69.9987, 3);
+    expect(comprehensive.sections[4].blocks).toEqual([]);
+  });
+  it("places the frozen office comment immediately after the executive summary", () => {
+    const withComment = buildComprehensiveDoc({ plan, period: "Q2", report: { ...approvedReport, snapshot: { ...live, officeComment: "ملاحظة المراجعة المعتمدة" } }, live: { ...live, officeComment: "تغيير لاحق" }, org, yearLabel: "2099", users: { u1: "admin@oid.org" }, now });
+    expect(withComment.sections[1].titleAr).toBe("تعليق المكتب");
+    expect(JSON.stringify(withComment.sections[1])).toContain("ملاحظة المراجعة المعتمدة");
+    expect(JSON.stringify(withComment.sections[1])).not.toContain("تغيير لاحق");
   });
   it("draft comprehensive report is marked draft", () => {
     const d = buildComprehensiveDoc({ plan, period: "Q2", report: { ...fx.report, period: "Q2" }, live, org, yearLabel: "2099", users: {}, now });

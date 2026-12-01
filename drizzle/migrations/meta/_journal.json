@@ -176,6 +176,76 @@
       "when": 1796120204878,
       "tag": "0024_partnership_import_batches_definer",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796125142375,
+      "tag": "0025_portal_performance_document_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796125195546,
+      "tag": "0026_portal_reviewer_audit_and_reminders",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796125332164,
+      "tag": "0027_performance_import_guard_prep",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796125380672,
+      "tag": "0028_performance_import_batches_and_org_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796125442488,
+      "tag": "0029_portal_performance_read_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796125731031,
+      "tag": "0030_translation_workbook_imports",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796125969142,
+      "tag": "0031_performance_upload_storage_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796126005735,
+      "tag": "0032_performance_structure_org_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796126087043,
+      "tag": "0033_performance_service_cleanup_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796126140732,
+      "tag": "0034_fix_import_batch_undo_field_names",
+      "breakpoints": true
     }
   ]
 }

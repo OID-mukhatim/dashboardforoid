@@ -65,6 +65,7 @@ export type Report = {
   plan_id?: string;
   period: Quarter | "annual";
   executive_summary: string | null;
+  office_comment?: string | null;
   planned_beneficiaries: number | null;
   annual_stats: Record<string, ReportValue>[];
   achievements: Record<string, ReportValue>[];

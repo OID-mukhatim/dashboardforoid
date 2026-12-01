@@ -17,10 +17,13 @@ export const loadReportExtras = createServerFn({ method: "GET" })
       sb.from("perf_corrections").select("*").order("changed_at", { ascending: false }),
     ]);
     for (const r of [ini, ev, cor]) if (r.error) throw new Error(r.error.message);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
     const emails: Record<string, string> = {};
-    for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
+    const { data: ownRole } = await sb.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+    if (ownRole?.role === "admin" || ownRole?.role === "staff") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+      for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
+    }
     const {readPartnerships} = await import("../partnerships/data.server");
     const partnerships = await readPartnerships(sb);
     const {readFinance}=await import('../finance/data.server');
@@ -35,6 +38,7 @@ export const saveReportContent = createServerFn({ method: "POST" })
       planId: id, period,
       values: z.object({
         executive_summary: z.string().max(20000).nullable().optional(),
+        office_comment: z.string().max(20000).nullable().optional(),
         planned_beneficiaries: z.number().finite().nullable().optional(),
         annual_stats: z.array(row).max(100).optional(),
         achievements: z.array(row).max(200).optional(),
@@ -52,13 +56,13 @@ export const saveReportContent = createServerFn({ method: "POST" })
       .eq("plan_id", data.planId).eq("period", data.period).maybeSingle();
     if (e1) throw new Error(e1.message);
     const res = existing
-      ? await sb.from("perf_reports").update(data.values as never).eq("id", existing.id)
+      ? await sb.from("perf_reports").update(data.values as never).eq("id", existing.id).select("id").single()
       : await sb.from("perf_reports").insert({
           plan_id: data.planId, period: data.period, annual_stats: [], achievements: [], challenges: [], proposals: [],
           ...data.values,
-        } as never);
+        } as never).select("id").single();
     if (res.error) throw new Error(res.error.message);
-    return { ok: true };
+    return { ok: true, id: res.data.id as string };
   });
 
 export const approveReport = createServerFn({ method: "POST" })

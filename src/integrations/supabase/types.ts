@@ -677,6 +677,7 @@ export type Database = {
           imported_by: string | null
           org_id: string | null
           rejected_rows: number
+          reversal_data: NonNullable<Json>
           status: string
           upload_id: string | null
           upload_type: string
@@ -691,6 +692,7 @@ export type Database = {
           imported_by?: string | null
           org_id?: string | null
           rejected_rows?: number
+          reversal_data?: NonNullable<Json>
           status?: string
           upload_id?: string | null
           upload_type: string
@@ -704,6 +706,7 @@ export type Database = {
           imported_by?: string | null
           org_id?: string | null
           rejected_rows?: number
+          reversal_data?: NonNullable<Json>
           status?: string
           upload_id?: string | null
           upload_type?: string
@@ -1224,6 +1227,7 @@ export type Database = {
         Row: {
           body: string | null
           created_at: string
+          dedupe_key: string | null
           id: string
           link: string | null
           read_at: string | null
@@ -1235,6 +1239,7 @@ export type Database = {
         Insert: {
           body?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           link?: string | null
           read_at?: string | null
@@ -1245,6 +1250,7 @@ export type Database = {
         Update: {
           body?: string | null
           created_at?: string
+          dedupe_key?: string | null
           id?: string
           link?: string | null
           read_at?: string | null
@@ -2258,6 +2264,7 @@ export type Database = {
           challenges: NonNullable<Json>
           executive_summary: string | null
           id: string
+          office_comment: string | null
           period: string
           plan_id: string
           planned_beneficiaries: number | null
@@ -2275,6 +2282,7 @@ export type Database = {
           challenges?: NonNullable<Json>
           executive_summary?: string | null
           id?: string
+          office_comment?: string | null
           period: string
           plan_id: string
           planned_beneficiaries?: number | null
@@ -2291,6 +2299,7 @@ export type Database = {
           challenges?: NonNullable<Json>
           executive_summary?: string | null
           id?: string
+          office_comment?: string | null
           period?: string
           plan_id?: string
           planned_beneficiaries?: number | null
@@ -2532,6 +2541,7 @@ export type Database = {
         Row: {
           approved_at: string | null
           approved_by: string | null
+          closed_at: string | null
           created_at: string
           created_by: string | null
           id: string
@@ -2539,6 +2549,10 @@ export type Database = {
           module: string
           org_id: string
           origin: string
+          record_id: string | null
+          request_note: string | null
+          resolution: string | null
+          response_note: string | null
           return_note: string | null
           returned_at: string | null
           returned_by: string | null
@@ -2553,6 +2567,7 @@ export type Database = {
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
+          closed_at?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
@@ -2560,6 +2575,10 @@ export type Database = {
           module?: string
           org_id: string
           origin: string
+          record_id?: string | null
+          request_note?: string | null
+          resolution?: string | null
+          response_note?: string | null
           return_note?: string | null
           returned_at?: string | null
           returned_by?: string | null
@@ -2573,6 +2592,7 @@ export type Database = {
         Update: {
           approved_at?: string | null
           approved_by?: string | null
+          closed_at?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
@@ -2580,6 +2600,10 @@ export type Database = {
           module?: string
           org_id?: string
           origin?: string
+          record_id?: string | null
+          request_note?: string | null
+          resolution?: string | null
+          response_note?: string | null
           return_note?: string | null
           returned_at?: string | null
           returned_by?: string | null
@@ -2957,7 +2981,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_approve_perf_plan: { Args: { p_plan: string }; Returns: undefined }
       apply_submission: { Args: { p_id: string }; Returns: Json }
+      approve_perf_document: {
+        Args: { p_id: string; p_snapshot?: Json }
+        Returns: string
+      }
       approve_perf_report: {
         Args: { p_period: string; p_plan: string; p_snapshot: Json }
         Returns: string
@@ -2986,6 +3015,11 @@ export type Database = {
         Returns: string
       }
       discard_submission_item: { Args: { p_item: string }; Returns: undefined }
+      generate_perf_reminders: { Args: { p_today?: string }; Returns: number }
+      import_translation_keys: {
+        Args: { p_rows: Json; p_upload: string }
+        Returns: string
+      }
       mark_notifications_read: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -3027,6 +3061,14 @@ export type Database = {
         Args: { p_ids: string[]; p_plan: string }
         Returns: undefined
       }
+      request_perf_correction: {
+        Args: { p_reason: string; p_report: string }
+        Returns: string
+      }
+      resolve_correction_request: {
+        Args: { p_decision: string; p_id: string; p_note: string }
+        Returns: undefined
+      }
       resolve_partner_review: {
         Args: { p_accept: boolean; p_flag: Json; p_id: string }
         Returns: undefined
@@ -3064,6 +3106,23 @@ export type Database = {
       }
       stage_submission_rows: {
         Args: { p_org: string; p_rows: Json }
+        Returns: string
+      }
+      submission_reviewer_changes: {
+        Args: { p_id: string }
+        Returns: {
+          changed_at: string
+          changed_by: string
+          changed_by_name: string
+          changed_fields: string[]
+          new_data: Json
+          old_data: Json
+          record_id: string
+          table_name: string
+        }[]
+      }
+      submit_perf_document: {
+        Args: { p_module: string; p_record: string }
         Returns: string
       }
       submit_submission: { Args: { p_id: string }; Returns: string }

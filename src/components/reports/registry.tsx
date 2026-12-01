@@ -13,12 +13,13 @@ export type ReportSectionDef = {
   collect: (s: ReportSnapshot) => unknown;
   /** Read view (narrative sections are rendered by the editor instead). */
   render?: (data: any, lang: Lang) => ReactNode;
-  narrative?: "executive_summary" | "annual_stats" | "achievements" | "challenges" | "proposals";
+  narrative?: "executive_summary" | "office_comment" | "annual_stats" | "achievements" | "challenges" | "proposals";
   only?: (p: ReportPeriod) => boolean;
 };
 
 export const REPORT_SECTIONS: ReportSectionDef[] = [
   { id: "executive", title: ["الملخص التنفيذي", "Executive summary"], collect: (s) => s.executive, narrative: "executive_summary" },
+  { id: "office_comment", title: ["تعليق المكتب", "Office comment"], collect: (s) => s.officeComment, narrative: "office_comment" },
   { id: "kpi", title: ["نتيجة مؤشرات الأداء", "KPI results"], collect: (s) => s.kpi, render: (d, l) => <KpiResultView data={d} lang={l} /> },
   { id: "operational", title: ["ملخص الخطة التشغيلية", "Operational plan summary"], collect: (s) => s.operational, render: (d, l) => <OperationalView data={d} lang={l} /> },
   { id: "partnerships", title: ["الشراكات", "Partnerships"], collect: (s) => s.partnerships, render: (d,l) => <PartnershipReportView data={d} lang={l} /> },

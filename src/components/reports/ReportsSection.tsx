@@ -26,7 +26,7 @@ export function ReportsSection() {
   const { data } = useSuspenseQuery(perfQueryOptions);
   const { lang, dir, t } = useLang();
   const ar = lang === "ar";
-  const { isEditor, isAdmin } = useAuth();
+  const { isEditor, isAdmin, role } = useAuth();
   const qc = useQueryClient();
   const extrasFn = useServerFn(loadReportExtras);
   const extras = useQuery({ queryKey: ["report-extras"], queryFn: () => extrasFn() });
@@ -39,6 +39,7 @@ export function ReportsSection() {
   const [msg, setMsg] = useState("");
   const [reopening, setReopening] = useState(false);
   const [exec, setExec] = useState<string | null>(null);
+  const [officeComment, setOfficeComment] = useState<string | null>(null);
   const plan = sel.plan;
   const report = data.reports.find((r) => r.plan_id === plan?.id && r.period === period);
   const approved = report?.status === "approved";
@@ -53,6 +54,7 @@ export function ReportsSection() {
     : null;
   const snap = (approved ? (report?.snapshot as ReportSnapshot) : live) ?? null;
   const canEdit = isEditor && !approved && !!plan;
+  const canEditOfficeComment = (role === "admin" || role === "staff") && !approved && !!plan;
   const org = ORGS.find((o) => o.id === sel.orgId);
   async function act(work: () => Promise<unknown>) {
     setBusy(true); setMsg("");
@@ -135,13 +137,21 @@ export function ReportsSection() {
                     </div>
                   ) : d ? <p className="whitespace-pre-wrap text-sm">{d as string}</p>
                     : <p className="text-sm text-muted-foreground">{ar ? "لا توجد بيانات للفترة" : "No data for this period"}</p>
+                ) : s.narrative === "office_comment" ? (
+                  canEditOfficeComment ? (
+                    <div className="space-y-2">
+                      <Textarea aria-label={s.title[0]} rows={4} value={officeComment ?? (d as string | null) ?? ""} onChange={(e) => setOfficeComment(e.target.value)} />
+                      <Button size="sm" disabled={busy || officeComment === null} onClick={async () => { await saveField({ office_comment: officeComment }); setOfficeComment(null); }}>{ar ? "حفظ" : "Save"}</Button>
+                    </div>
+                  ) : d ? <p className="whitespace-pre-wrap text-sm">{d as string}</p>
+                    : <p className="text-sm text-muted-foreground">{ar ? "لا يوجد تعليق" : "No office comment"}</p>
                 ) : s.narrative ? (
                   <RowsEditor
                     key={`${report?.id}-${s.id}-${approved}`}
                     busy={busy}
                     columns={s.narrative === "achievements"
                       ? COLUMNS.achievements.map((c) => c.key === "kpi_id" ? { ...c, options: kpiOptions } : c)
-                      : COLUMNS[s.narrative]}
+                      : COLUMNS[s.narrative as keyof typeof COLUMNS]}
                     rows={(d as any[]) ?? []}
                     seed={s.narrative === "annual_stats" ? DEFAULT_ANNUAL_STATS.map((category) => ({ category })) : undefined}
                     onSave={canEdit ? (rows) => saveField({ [s.narrative as string]: rows }) : undefined}

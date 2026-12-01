@@ -42,7 +42,9 @@ export const approvePerfImport = createServerFn({ method: "POST" })
       }
       throw new Error(error.message);
     }
-    return { planId: id, orgId: result.org.id, year: data.year };
+    const { data: savedUpload } = await context.supabase.from("uploads").select("extracted_summary").eq("id", data.uploadId).single();
+    const summary = savedUpload?.extracted_summary as Record<string, unknown> | null;
+    return { planId: id, orgId: result.org.id, year: data.year, batchId: typeof summary?.import_batch_id === "string" ? summary.import_batch_id : null };
   });
 export const loadPerfData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -58,11 +60,14 @@ export const loadPerfData = createServerFn({ method: "GET" })
     ]);
     for (const r of [plans, kpis, activities, reports, active, events])
       if (r.error) throw new Error(r.error.message);
-    // بريد المستخدمين لعرض أسماء المعتمدين بدل أرقام الحسابات
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+    // بريد المعتمدين يُقرأ إدارياً لموظفي المكتب فقط؛ المؤسسة تتلقى أسماء المراجعين عبر الدالة المقيدة.
+    const { data: ownRole } = await sb.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
     const emails: Record<string, string> = {};
-    for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
+    if (ownRole?.role === "admin" || ownRole?.role === "staff") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
+      for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
+    }
     return {
       users: emails,
       plans: (plans.data ?? []) as Plan[],

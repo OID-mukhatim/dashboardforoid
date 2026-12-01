@@ -19,6 +19,7 @@ export function buildComprehensiveDoc(input: {
   const s: ReportSnapshot = approved && report?.snapshot ? (report.snapshot as ReportSnapshot) : input.live;
   const sections = [];
   sections.push(section("الملخص التنفيذي", "Executive summary", s.executive?.trim() ? [{ type: "text", value: s.executive } as Block] : []));
+  sections.push(section("تعليق المكتب", "Office comment", s.officeComment?.trim() ? [{ type: "text", value: s.officeComment } as Block] : []));
   const k = s.kpi;
   const kpiBlocks: Block[] = k ? [
     { type: "kv", items: [

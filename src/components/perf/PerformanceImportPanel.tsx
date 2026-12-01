@@ -10,8 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Upload, Check, X } from "lucide-react";
 import { ScoreSummary, Value } from "./PerformanceTables";
-export function PerformanceImportPanel({ initialYear }: { initialYear: number }) {
+import { useAuth } from "@/hooks/use-auth";
+import { approveWholePerfPlan } from "@/lib/perf/documents.functions";
+import { revertBatch } from "@/lib/submissions/submissions.functions";
+export function PerformanceImportPanel({ initialYear, initialOrgId }: { initialYear: number; initialOrgId?: string }) {
   const { lang } = useLang();
+  const { isAdmin } = useAuth();
   const t = (k: string) => perfText(k, lang);
   const input = useRef<HTMLInputElement>(null);
   const qc = useQueryClient();
@@ -30,6 +34,10 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
   );
   const previewFn = useServerFn(previewPerfImport);
   const approveFn = useServerFn(approvePerfImport);
+  const approvePlanFn = useServerFn(approveWholePerfPlan);
+  const revertFn = useServerFn(revertBatch);
+  const [planId, setPlanId] = useState<string | null>(null);
+  const [batchId, setBatchId] = useState<string | null>(null);
   const fail = (e: unknown) =>
     setMessage(e instanceof Error && e.message === YEAR_CLOSED_MESSAGE ? (lang === "ar" ? YEAR_CLOSED_MESSAGE : "The year is closed by the approved annual report — use a correction with a reason, or reopen the annual report") :
       t(
@@ -70,7 +78,7 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
           file_size: file.size,
           mime_type: file.type,
           data_type: "قالب متابعة الأداء",
-          org_id: "الكل",
+          org_id: initialOrgId ?? "الكل",
           period: "الكل",
           status: "preview",
         })
@@ -94,7 +102,7 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
     setBusy(true);
     setMessage("");
     try {
-      await approveFn({
+      const saved = await approveFn({
         data: {
           uploadId: upload.id,
           year: upload.year,
@@ -102,6 +110,8 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
           revision: preview.revision,
         },
       });
+      setPlanId(saved.planId);
+      setBatchId(saved.batchId);
       setMessage(t("success"));
       setUpload(null);
       setPreview(null);
@@ -212,6 +222,15 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
               ),
           )}
           {preview.approved && <p className="text-sm">{t("actualsOnly")}</p>}
+          {preview.rejected.length > 0 && (
+            <div className="space-y-2" data-testid="import-rejected-rows">
+              <h4 className="font-semibold">{lang === "ar" ? `سطور مرفوضة (${preview.rejected.length})` : `Rejected rows (${preview.rejected.length})`}</h4>
+              <table className="oid-table w-full"><thead><tr><th>{t("code")}</th><th>{t("field")}</th><th>{t("before")}</th><th>{t("after")}</th><th>{lang === "ar" ? "السبب" : "Reason"}</th></tr></thead><tbody>
+                {preview.rejected.map((r, i) => <tr key={i}><td dir="ltr">{r.code}</td><td>{fieldLabel(r.field, lang)}</td><td><Value field={r.field} value={r.before} /></td><td><Value field={r.field} value={r.after} /></td><td>{lang === "ar" ? ({ goals_locked: "الأهداف معتمدة والتعريف مقفل", matrix_locked: "المصفوفة معتمدة والحقل مقفل", quarter_locked: "الربع مرسل أو معتمد", identity_missing: "المؤشر غير موجود في الخطة", import_state_locked: "حالة الخطة لا تسمح بهذا القسم" } as Record<string, string>)[r.reason] ?? r.reason : r.reason}</td></tr>)}
+              </tbody></table>
+            </div>
+          )}
+          {preview.kept.length > 0 && <p className="text-sm text-muted-foreground">{lang === "ar" ? `${preview.kept.length} مؤشرات غير موجودة في الملف بقيت دون حذف.` : `${preview.kept.length} indicators missing from the file were kept.`}</p>}
           {preview.annualStatsDiff && (
             <div className="space-y-2" data-testid="annual-stats-diff">
               <h4 className="font-semibold">{t("annual_stats")}</h4>
@@ -274,12 +293,16 @@ export function PerformanceImportPanel({ initialYear }: { initialYear: number })
               </div>
             </div>
           )}
-          <Button disabled={busy || preview.errors.length > 0} onClick={approve}>
+          <Button disabled={busy || preview.errors.length > 0 || preview.parsed.kpis.length === 0} onClick={approve}>
             <Check size={16} />
             {busy ? t("working") : t("approve")}
           </Button>
         </>
       )}
+      {(planId || batchId) && <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+        {isAdmin && planId && <Button disabled={busy} onClick={async () => { setBusy(true); try { await approvePlanFn({ data: { planId } }); setMessage(lang === "ar" ? "اعتُمدت الأهداف والمصفوفة" : "Goals and matrix approved"); await qc.invalidateQueries({ queryKey: ["perf-data"] }); } catch (e) { fail(e); } finally { setBusy(false); } }}>{lang === "ar" ? "اعتماد الخطة" : "Approve plan"}</Button>}
+        {batchId && <Button variant="outline" disabled={busy} onClick={async () => { setBusy(true); try { await revertFn({ data: { id: batchId } }); setBatchId(null); setMessage(lang === "ar" ? "تم التراجع عن الدفعة" : "Import batch reverted"); await qc.invalidateQueries({ queryKey: ["perf-data"] }); } catch (e) { fail(e); } finally { setBusy(false); } }}>{lang === "ar" ? "التراجع عن الدفعة" : "Undo import batch"}</Button>}
+      </div>}
     </section>
   );
 }

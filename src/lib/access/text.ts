@@ -115,8 +115,36 @@ const T = {
   "portal.noFlags": ["لا توجد ملاحظات مراجعة", "No review notes"],
   "portal.close": ["طلب إنهاء الشراكة", "Request to end partnership"],
   "portal.empty": ["لا توجد سجلات", "No records"],
+  "portal.home": ["الرئيسية", "Home"],
+  "portal.plan": ["خطة المؤشرات", "KPI plan"],
+  "portal.activities": ["سجل البرامج والأنشطة", "Programs and activities"],
+  "portal.reports": ["التقارير", "Reports"],
+  "portal.planSteps": ["خطوات الخطة", "Plan steps"],
+  "portal.sendGoals": ["إرسال الأهداف", "Submit goals"],
+  "portal.sendMatrix": ["إرسال المصفوفة", "Submit matrix"],
+  "portal.submitReport": ["إرسال التقرير", "Submit report"],
+  "portal.requestCorrection": ["طلب تصحيح", "Request correction"],
+  "portal.officeComment": ["تعليق المكتب", "Office comment"],
+  "portal.reviewerChanges": ["تعديلات المراجِع", "Reviewer changes"],
+  "portal.document": ["فتح الوثيقة", "Open document"],
+  "portal.correctionReason": ["سبب التصحيح", "Correction reason"],
+  "portal.response": ["رد المدير", "Director response"],
+  "sub.module.kpi_goals": ["أهداف المؤشرات", "KPI goals"],
+  "sub.module.kpi_matrix": ["مصفوفة المؤشرات", "KPI matrix"],
+  "sub.module.quarterly_report": ["تقرير ربعي", "Quarterly report"],
+  "sub.module.annual_report": ["التقرير السنوي", "Annual report"],
+  "sub.module.correction_request": ["طلب تصحيح", "Correction request"],
+  "notif.plan_approved": ["اعتُمدت خطتك", "Your plan has been approved"],
+  "notif.correction_requested": ["طلب تصحيح جديد", "New correction request"],
+  "notif.correction_resolved": ["تم الرد على طلب التصحيح", "Correction request answered"],
+  "notif.report_ready": ["تقرير الربع جاهز للإدخال", "Quarterly report is ready for entry"],
+  "notif.report_due": ["اقترب موعد إرسال التقرير", "The report deadline is approaching"],
 } as const;
 
 export type AccessKey = keyof typeof T;
 export const ACCESS_TEXT_KEYS = Object.keys(T) as AccessKey[];
-export const at = (lang: "ar" | "en", key: AccessKey) => T[key][lang === "ar" ? 0 : 1];
+export const ACCESS_TRANSLATIONS = T;
+export const PHASE2_ACCESS_KEYS = ["portal.home","portal.plan","portal.activities","portal.reports","portal.planSteps","portal.sendGoals","portal.sendMatrix","portal.submitReport","portal.requestCorrection","portal.officeComment","portal.reviewerChanges","portal.document","portal.correctionReason","portal.response","sub.module.kpi_goals","sub.module.kpi_matrix","sub.module.quarterly_report","sub.module.annual_report","sub.module.correction_request","notif.plan_approved","notif.correction_requested","notif.correction_resolved","notif.report_ready","notif.report_due"] as const;
+let accessOverrides: Record<string, { ar: string; en: string }> = {};
+export function setAccessTerminology(rows: Record<string, { ar: string; en: string }>) { accessOverrides = rows; }
+export const at = (lang: "ar" | "en", key: AccessKey) => (typeof window !== "undefined" ? accessOverrides[key]?.[lang] : undefined) ?? T[key][lang === "ar" ? 0 : 1];
