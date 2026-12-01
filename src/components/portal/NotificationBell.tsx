@@ -1,0 +1,11 @@
+import { useQuery,useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
+import { loadSubmissionData,markNotifications } from "@/lib/submissions/submissions.functions";
+import { useLang } from "@/lib/lang-context";
+import { at,ACCESS_TEXT_KEYS,type AccessKey } from "@/lib/access/text";
+import { Button } from "@/components/ui/button";
+import { Popover,PopoverContent,PopoverTrigger } from "@/components/ui/popover";
+import { Bell } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+export function NotificationBell(){const {lang,dir}=useLang();const {active,user}=useAuth();const load=useServerFn(loadSubmissionData),mark=useServerFn(markNotifications),qc=useQueryClient();const {data}=useQuery({queryKey:["submission-data",user?.id],queryFn:()=>load(),enabled:active});const list=data?.notifications??[],count=list.filter(n=>!n.read_at).length;return <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" className="relative" title={at(lang,"notif.title")} aria-label={at(lang,"notif.title")}><Bell size={18}/>{count>0&&<span className="absolute -top-1 -end-1 bg-destructive text-destructive-foreground rounded-full text-xs w-5 h-5 flex justify-center items-center">{count}</span>}</Button></PopoverTrigger><PopoverContent dir={dir} className="w-80"><div className="flex justify-between items-center mb-3"><h3 className="font-semibold">{at(lang,"notif.title")}</h3><Button size="sm" variant="ghost" disabled={!count} onClick={async()=>{await mark();await qc.invalidateQueries({queryKey:["submission-data"]});}}>{at(lang,"notif.markAll")}</Button></div><div className="max-h-96 overflow-y-auto space-y-2">{!list.length&&<p className="text-muted-foreground text-sm">{at(lang,"notif.empty")}</p>}{list.map(n=>{const key=`notif.${n.type}` as AccessKey;return <Link key={n.id} to={n.link?.startsWith("/submissions/")?"/submissions/$id":n.link==="/users"?"/users":"/portal"} params={{id:n.link?.split("/")[2]??""}} className={`block p-2 border-b border-border text-sm ${!n.read_at?"bg-muted":""}`}><strong>{ACCESS_TEXT_KEYS.includes(key)?at(lang,key):n.title}</strong><span className="block text-xs text-muted-foreground">{n.body} · {new Date(n.created_at).toLocaleString(lang)}</span></Link>;})}</div></PopoverContent></Popover>;}

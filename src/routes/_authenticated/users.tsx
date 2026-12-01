@@ -1,345 +1,58 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { listUsers, createUser, setUserRoles, deleteUser, resetUserPassword } from "@/lib/users.functions";
-import { useAuth, type AppRole } from "@/hooks/use-auth";
-import { ArrowRight, Plus, Trash2, Shield, Loader2, X, KeyRound, Eye, EyeOff } from "lucide-react";
-import { ScrollableTable } from "@/components/oid/ScrollableTable";
+import { listUsers, createUser, updateUserProfile, setUserActive, resetUserPassword } from "@/lib/users.functions";
+import { useAuth } from "@/hooks/use-auth";
+import { ROLES, ROLE_LABELS, isOrgRole, accountStatus, type AppRole } from "@/lib/access/roles";
+import { at } from "@/lib/access/text";
+import { useLang } from "@/lib/lang-context";
+import { loadOrganizations } from "@/lib/orgs.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Pencil, KeyRound, Ban, CheckCircle, Copy, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/users")({
   head: () => ({ meta: [
-    { title: "إدارة المستخدمين | OID" },
-    { name: "description", content: "إدارة مستخدمي منصة مكتب الإشراف والتطوير المؤسسي." },
-    { property: "og:title", content: "إدارة المستخدمين | OID" },
-    { property: "og:description", content: "إدارة مستخدمي منصة مكتب الإشراف والتطوير المؤسسي." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
-  ssr: false,
-  component: UsersPage,
+    { title: "إدارة المستخدمين | OID" }, { name: "description", content: "حسابات مكتب الإشراف والتطوير المؤسسي وصلاحيات بوابة المؤسسات." },
+    { property: "og:title", content: "إدارة المستخدمين | OID" }, { property: "og:description", content: "إدارة الحسابات والأدوار وتواريخ الانتهاء." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }), component: UsersPage,
 });
 
-const ROLE_LABEL: Record<AppRole, string> = {
-  admin: "مدير عام",
-  developer: "مطور",
-  viewer: "مشاهد",
-};
-const ROLE_COLOR: Record<AppRole, string> = {
-  admin: "bg-red-100 text-red-700 border-red-200",
-  developer: "bg-blue-100 text-blue-700 border-blue-200",
-  viewer: "bg-gray-100 text-gray-700 border-gray-200",
-};
+type Account = Awaited<ReturnType<typeof listUsers>>[number];
+type Form = { display_name: string; email: string; role: AppRole; org_id: string; preferred_lang: "ar" | "en"; expires_at: string };
+const blank: Form = { display_name: "", email: "", role: "viewer", org_id: "", preferred_lang: "ar", expires_at: "" };
+const selectClass = "h-10 rounded-md border border-input bg-background px-3 text-sm";
 
 function UsersPage() {
-  const { isAdmin, loading } = useAuth();
-  const navigate = useNavigate();
-  const qc = useQueryClient();
-  const list = useServerFn(listUsers);
-  const create = useServerFn(createUser);
-  const setRoles = useServerFn(setUserRoles);
-  const del = useServerFn(deleteUser);
-  const resetPwd = useServerFn(resetUserPassword);
-  const [showCreate, setShowCreate] = useState(false);
-  const [pwdTarget, setPwdTarget] = useState<{ id: string; email: string } | null>(null);
-
-  useEffect(() => {
-    if (!loading && !isAdmin) navigate({ to: "/" });
-  }, [loading, isAdmin, navigate]);
-
-  const { data: users, isLoading } = useQuery({
-    queryKey: ["admin-users"],
-    queryFn: () => list({}),
-    enabled: isAdmin,
-  });
-
-  const createM = useMutation({
-    mutationFn: (vars: { email: string; password: string; roles: AppRole[] }) =>
-      create({ data: vars }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-users"] });
-      setShowCreate(false);
-    },
-  });
-  const setRolesM = useMutation({
-    mutationFn: (vars: { userId: string; roles: AppRole[] }) =>
-      setRoles({ data: vars }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-users"] }),
-  });
-  const delM = useMutation({
-    mutationFn: (userId: string) => del({ data: { userId } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-users"] }),
-  });
-
-  if (loading || !isAdmin) {
-    return <div className="p-8 text-center text-sm text-muted-foreground">جاري التحقق…</div>;
-  }
-
-  return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <Link to="/" className="text-sm text-emerald-700 inline-flex items-center gap-1 mb-2">
-              <ArrowRight size={14} /> العودة للوحة
-            </Link>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Shield className="text-emerald-600" /> إدارة المستخدمين والصلاحيات
-            </h1>
-          </div>
-          <button
-            onClick={() => setShowCreate(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm flex items-center gap-2"
-          >
-            <Plus size={16} /> إضافة مستخدم
-          </button>
-        </div>
-
-        <div className="bg-card rounded-xl border border-border overflow-hidden">
-          {isLoading ? (
-            <div className="p-8 text-center text-muted-foreground">جاري التحميل…</div>
-          ) : (
-            <ScrollableTable>
-            <table className="oid-table min-w-[640px]">
-              <thead>
-                <tr>
-                  <th className="text-right p-3">البريد</th>
-                  <th className="text-right p-3">الأدوار</th>
-                  <th className="text-right p-3">آخر دخول</th>
-                  <th className="text-right p-3">إجراءات</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(users ?? []).map((u: any) => (
-                  <tr key={u.id} className="border-t border-border">
-                    <td className="p-3" dir="ltr">{u.email}</td>
-                    <td className="p-3">
-                      <div className="flex flex-wrap gap-1">
-                        {(["admin", "developer", "viewer"] as AppRole[]).map((r) => {
-                          const active = u.roles.includes(r);
-                          return (
-                            <button
-                              key={r}
-                              onClick={() => {
-                                const next = active
-                                  ? u.roles.filter((x: string) => x !== r)
-                                  : [...u.roles, r];
-                                setRolesM.mutate({ userId: u.id, roles: next });
-                              }}
-                              className={`text-[11px] px-2 py-1 rounded-md border transition ${
-                                active ? ROLE_COLOR[r] : "bg-white text-muted-foreground border-border hover:bg-muted"
-                              }`}
-                            >
-                              {ROLE_LABEL[r]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </td>
-                    <td className="p-3 text-xs text-muted-foreground">
-                      {u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleDateString("ar-EG") : "—"}
-                    </td>
-                    <td className="p-3">
-                      <div className="flex gap-1">
-                        <button
-                          onClick={() => setPwdTarget({ id: u.id, email: u.email })}
-                          className="text-blue-600 hover:bg-blue-50 p-1.5 rounded"
-                          title="تغيير كلمة المرور"
-                        >
-                          <KeyRound size={14} />
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (confirm(`حذف ${u.email}؟`)) delM.mutate(u.id);
-                          }}
-                          className="text-red-600 hover:bg-red-50 p-1.5 rounded"
-                          title="حذف"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {users && users.length === 0 && (
-                  <tr><td colSpan={4} className="p-8 text-center text-muted-foreground">لا يوجد مستخدمون بعد</td></tr>
-                )}
-              </tbody>
-            </table>
-            </ScrollableTable>
-          )}
-        </div>
-      </div>
-
-      {showCreate && (
-        <CreateUserModal
-          onClose={() => setShowCreate(false)}
-          onSubmit={(v) => createM.mutate(v)}
-          busy={createM.isPending}
-          error={createM.error?.message}
-        />
-      )}
-
-      {pwdTarget && (
-        <ResetPasswordModal
-          email={pwdTarget.email}
-          onClose={() => setPwdTarget(null)}
-          onSubmit={async (password) => {
-            await resetPwd({ data: { userId: pwdTarget.id, password } });
-            setPwdTarget(null);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-function CreateUserModal({
-  onClose, onSubmit, busy, error,
-}: {
-  onClose: () => void;
-  onSubmit: (v: { email: string; password: string; roles: AppRole[] }) => void;
-  busy: boolean;
-  error?: string;
-}) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [roles, setRoles] = useState<AppRole[]>(["viewer"]);
-
-  return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold">إضافة مستخدم جديد</h3>
-          <button onClick={onClose}><X size={18} /></button>
-        </div>
-        <form
-          onSubmit={(e) => { e.preventDefault(); onSubmit({ email, password, roles }); }}
-          className="space-y-3"
-        >
-          <div>
-            <label className="text-xs block mb-1">البريد الإلكتروني</label>
-            <input
-              type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 border border-input rounded-lg text-sm" dir="ltr"
-            />
-          </div>
-          <div>
-            <label className="text-xs block mb-1">كلمة المرور (8 أحرف على الأقل)</label>
-            <input
-              type="text" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-input rounded-lg text-sm" dir="ltr"
-            />
-          </div>
-          <div>
-            <label className="text-xs block mb-2">الأدوار</label>
-            <div className="flex gap-2 flex-wrap">
-              {(["admin", "developer", "viewer"] as AppRole[]).map((r) => {
-                const active = roles.includes(r);
-                return (
-                  <button
-                    key={r} type="button"
-                    onClick={() => setRoles(active ? roles.filter(x => x !== r) : [...roles, r])}
-                    className={`text-xs px-3 py-1.5 rounded-md border ${
-                      active ? ROLE_COLOR[r] : "bg-white border-border text-muted-foreground"
-                    }`}
-                  >
-                    {ROLE_LABEL[r]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {error && <div className="text-xs text-red-600 bg-red-50 p-2 rounded">{error}</div>}
-          <div className="flex gap-2 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 py-2 border border-border rounded-lg text-sm">
-              إلغاء
-            </button>
-            <button
-              type="submit" disabled={busy || roles.length === 0}
-              className="flex-1 bg-emerald-600 text-white py-2 rounded-lg text-sm disabled:opacity-60 flex items-center justify-center gap-2"
-            >
-              {busy && <Loader2 size={14} className="animate-spin" />} إنشاء
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function ResetPasswordModal({
-  email, onClose, onSubmit,
-}: {
-  email: string;
-  onClose: () => void;
-  onSubmit: (password: string) => Promise<void>;
-}) {
-  const [password, setPassword] = useState("");
-  const [show, setShow] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const generate = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%";
-    let p = "";
-    for (let i = 0; i < 12; i++) p += chars[Math.floor(Math.random() * chars.length)];
-    setPassword(p);
-    setShow(true);
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold">تغيير كلمة المرور</h3>
-          <button onClick={onClose}><X size={18} /></button>
-        </div>
-        <p className="text-xs text-muted-foreground mb-3">المستخدم: <span dir="ltr" className="font-mono">{email}</span></p>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true); setError(null);
-            try { await onSubmit(password); }
-            catch (err: any) { setError(err.message ?? "خطأ"); setBusy(false); }
-          }}
-          className="space-y-3"
-        >
-          <div>
-            <label className="text-xs block mb-1">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type={show ? "text" : "password"} required minLength={8}
-                  value={password} onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 pr-9 border border-input rounded-lg text-sm font-mono" dir="ltr"
-                />
-                <button type="button" onClick={() => setShow(!show)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground">
-                  {show ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-              <button type="button" onClick={generate}
-                className="px-3 py-2 text-xs border border-border rounded-lg hover:bg-muted whitespace-nowrap">
-                توليد
-              </button>
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1">
-              ⚠️ كلمات المرور مشفرة ولا يمكن استرجاع الكلمة الحالية. يمكنك فقط تعيين كلمة جديدة.
-            </p>
-          </div>
-          {error && <div className="text-xs text-red-600 bg-red-50 p-2 rounded">{error}</div>}
-          <div className="flex gap-2 pt-2">
-            <button type="button" onClick={onClose} className="flex-1 py-2 border border-border rounded-lg text-sm">
-              إلغاء
-            </button>
-            <button type="submit" disabled={busy || password.length < 8}
-              className="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm disabled:opacity-60 flex items-center justify-center gap-2">
-              {busy && <Loader2 size={14} className="animate-spin" />} حفظ
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
+  const { isAdmin, user, profileReady } = useAuth();
+  const { lang, dir } = useLang(); const t = (k: Parameters<typeof at>[1]) => at(lang, k);
+  const qc = useQueryClient(); const list = useServerFn(listUsers), create = useServerFn(createUser), update = useServerFn(updateUserProfile), active = useServerFn(setUserActive), reset = useServerFn(resetUserPassword);
+  const { data: users = [], error } = useQuery({ queryKey: ["admin-users"], queryFn: () => list(), enabled: isAdmin });
+  const { data: orgs = [] } = useQuery({ queryKey: ["account-orgs"], queryFn: () => loadOrganizations(), enabled: isAdmin });
+  const [roleFilter, setRoleFilter] = useState(""); const [orgFilter, setOrgFilter] = useState("");
+  const [form, setForm] = useState<Form | null>(null); const [target, setTarget] = useState<Account | null>(null);
+  const [password, setPassword] = useState<string | null>(null); const [busy, setBusy] = useState(false);
+  const orgName = (id: string | null) => { const o = orgs.find(o => o.id === id); return o ? (lang === "ar" ? o.name_ar : o.name_en) : "—"; };
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); await qc.invalidateQueries({ queryKey: ["admin-users"] }); await qc.invalidateQueries({ queryKey: ["my-roles"] }); } catch (e) { toast.error(e instanceof Error && e.message.includes("self_lockout") ? t("acc.selfLock") : lang === "ar" ? "تعذّر حفظ التغيير" : "Could not save change"); } finally { setBusy(false); } };
+  if (!profileReady) return null;
+  if (!isAdmin) return <div dir={dir} className="p-6"><h1>{t("noAccess.title")}</h1><Link to="/">{t("noAccess.home")}</Link></div>;
+  return <main dir={dir} className="mx-auto max-w-7xl p-4 md:p-8 space-y-6">
+    <div className="flex flex-wrap justify-between gap-4"><div><Link to="/dashboard" className="text-primary text-sm inline-flex gap-1 items-center"><ArrowRight size={14}/>{t("acc.back")}</Link><h1 className="text-2xl font-bold mt-2">{t("acc.title")}</h1></div><Button onClick={() => { setTarget(null); setForm({ ...blank }); }}><Plus size={16}/>{t("acc.new")}</Button></div>
+    <div className="flex flex-wrap gap-3"><label className="flex items-center gap-2 text-sm">{t("acc.role")}<select className={selectClass} value={roleFilter} onChange={e => setRoleFilter(e.target.value)}><option value="">{t("acc.all")}</option>{ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r][lang]}</option>)}</select></label><label className="flex items-center gap-2 text-sm">{t("acc.org")}<select className={selectClass} value={orgFilter} onChange={e => setOrgFilter(e.target.value)}><option value="">{t("acc.all")}</option>{orgs.map(o => <option key={o.id} value={o.id}>{orgName(o.id)}</option>)}</select></label></div>
+    {error && <p className="text-destructive">{lang === "ar" ? "تعذّر تحميل الحسابات" : "Could not load accounts"}</p>}
+    <div className="overflow-x-auto"><table className="oid-table min-w-[1000px] w-full"><thead><tr>{["acc.name","acc.email","acc.role","acc.org","acc.status","acc.expires","acc.lastLogin"].map(k => <th key={k}>{t(k as Parameters<typeof at>[1])}</th>)}<th/></tr></thead><tbody>{users.filter(u => (!roleFilter || u.role === roleFilter) && (!orgFilter || u.org_id === orgFilter)).map(u => <tr key={u.id}><td>{u.display_name ?? "—"}</td><td dir="ltr">{u.email}</td><td>{u.role ? ROLE_LABELS[u.role][lang] : "—"}</td><td>{orgName(u.org_id)}</td><td>{t(`acc.${accountStatus(u)}`)}</td><td>{u.expires_at ? new Date(u.expires_at).toLocaleDateString(lang) : "—"}</td><td>{u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString(lang) : t("acc.never")}</td><td><div className="flex gap-1"><Button size="icon" variant="ghost" title={t("acc.edit")} aria-label={t("acc.edit")} disabled={busy} onClick={() => { setTarget(u); setForm({ display_name: u.display_name ?? "", email: u.email, role: u.role ?? "viewer", org_id: u.org_id ?? "", preferred_lang: u.preferred_lang === "en" ? "en" : "ar", expires_at: u.expires_at?.slice(0,16) ?? "" }); }}><Pencil size={16}/></Button><Button size="icon" variant="ghost" title={t("acc.resetPwd")} aria-label={t("acc.resetPwd")} disabled={busy} onClick={() => { if (confirm(`${t("acc.resetPwd")} — ${u.email}?`)) void run(async () => { const r = await reset({ data: { userId: u.id } }); setPassword(r.password); }); }}><KeyRound size={16}/></Button><Button size="icon" variant="ghost" title={u.is_active ? t("acc.disable") : t("acc.enable")} aria-label={u.is_active ? t("acc.disable") : t("acc.enable")} disabled={busy || u.id === user?.id} onClick={() => void run(() => active({ data: { userId: u.id, active: !u.is_active } }))}>{u.is_active ? <Ban size={16}/> : <CheckCircle size={16}/>}</Button></div></td></tr>)}</tbody></table></div>
+    <Dialog open={!!form} onOpenChange={o => { if (!o) setForm(null); }}><DialogContent dir={dir}><DialogHeader><DialogTitle>{target ? t("acc.edit") : t("acc.new")}</DialogTitle></DialogHeader>{form && <form className="space-y-4" onSubmit={e => { e.preventDefault(); void run(async () => { const profile = { display_name: form.display_name, role: form.role, org_id: isOrgRole(form.role) ? form.org_id : null, preferred_lang: form.preferred_lang, expires_at: form.expires_at ? new Date(form.expires_at).toISOString() : null }; if (target) await update({ data: { userId: target.id, profile } }); else { const r = await create({ data: { email: form.email, profile } }); setPassword(r.password); } setForm(null); }); }}>
+      <label className="block text-sm space-y-1">{t("acc.name")}<Input required value={form.display_name} onChange={e => setForm({ ...form, display_name: e.target.value })}/></label><label className="block text-sm space-y-1">{t("acc.email")}<Input type="email" dir="ltr" required disabled={!!target} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })}/></label>
+      <label className="block text-sm space-y-1">{t("acc.role")}<select className={`${selectClass} w-full`} value={form.role} onChange={e => setForm({ ...form, role: e.target.value as AppRole, org_id: "" })}>{ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r][lang]}</option>)}</select></label>
+      {isOrgRole(form.role) && <label className="block text-sm space-y-1">{t("acc.org")}<select className={`${selectClass} w-full`} required value={form.org_id} onChange={e => setForm({ ...form, org_id: e.target.value })}><option value="">—</option>{orgs.filter(o => o.status === "active").map(o => <option key={o.id} value={o.id}>{orgName(o.id)}</option>)}</select></label>}
+      <label className="block text-sm space-y-1">{t("acc.lang")}<select className={`${selectClass} w-full`} value={form.preferred_lang} onChange={e => setForm({ ...form, preferred_lang: e.target.value as "ar" | "en" })}><option value="ar">العربية</option><option value="en">English</option></select></label>
+      <label className="block text-sm space-y-1">{t("acc.expires")}<Input type="datetime-local" dir="ltr" required={form.role === "developer"} value={form.expires_at} onChange={e => setForm({ ...form, expires_at: e.target.value })}/></label>
+      <div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={() => setForm(null)}>{t("acc.cancel")}</Button><Button disabled={busy}>{target ? t("acc.save") : t("acc.create")}</Button></div>
+    </form>}</DialogContent></Dialog>
+    <Dialog open={!!password} onOpenChange={o => { if (!o) setPassword(null); }}><DialogContent dir={dir}><DialogHeader><DialogTitle>{t("acc.resetPwd")}</DialogTitle></DialogHeader><p>{t("acc.tempPwd")}</p><Input dir="ltr" readOnly value={password ?? ""}/><div className="flex justify-end gap-2"><Button variant="outline" onClick={async () => { await navigator.clipboard.writeText(password ?? ""); toast.success(t("acc.copied")); }}><Copy size={16}/>{t("acc.copy")}</Button><Button onClick={() => setPassword(null)}>{t("acc.close")}</Button></div></DialogContent></Dialog>
+  </main>;
 }

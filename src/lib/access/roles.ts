@@ -45,7 +45,7 @@ export function canSeeSection(role: AppRole | null, id: string): boolean {
   if (!role) return false;
   if (role === "admin") return true;
   if (isOrgRole(role)) return false;
-  if (role === "staff") return !TOOLS.includes(id) || id === "upload";
+  if (role === "staff") return !TOOLS.includes(id);
   if (role === "developer") return !TOOLS.includes(id) || id !== "organizations";
   /* viewer */ return !TOOLS.includes(id);
 }

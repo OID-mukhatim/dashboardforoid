@@ -26,9 +26,8 @@ export const extractDocument = createServerFn({ method: "POST" })
 
 export const getDocumentExtractions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
       .from("document_extractions" as any)
       .select("*")
       .order("created_at", { ascending: false })

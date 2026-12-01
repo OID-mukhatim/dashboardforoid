@@ -44,7 +44,7 @@ export const listUsers = createServerFn({ method: "GET" })
       const p: any = byUser.get(u.id) ?? {};
       return {
         id: u.id, email: u.email ?? "", created_at: u.created_at, last_sign_in_at: u.last_sign_in_at ?? null,
-        role: p.role ?? null, org_id: p.org_id ?? null, display_name: p.display_name ?? null,
+        role: (ROLES.find(r => r === p.role) ?? null), org_id: p.org_id ?? null, display_name: p.display_name ?? null,
         is_active: p.is_active ?? false, expires_at: p.expires_at ?? null, preferred_lang: p.preferred_lang ?? "ar",
       };
     });
@@ -60,11 +60,12 @@ export const createUser = createServerFn({ method: "POST" })
     const password = tempPassword();
     const { data: created, error } = await supabaseAdmin.auth.admin.createUser({ email: data.email, password, email_confirm: true });
     if (error) throw new Error(error.message);
+    if (!created.user) throw new Error("account_creation_failed");
     const { error: rErr } = await context.supabase.from("user_roles").insert({
-      user_id: created.user!.id, ...data.profile, is_active: true, must_change_password: true, created_by: context.userId,
+      user_id: created.user.id, ...data.profile, is_active: true, must_change_password: true, created_by: context.userId,
     });
-    if (rErr) { await supabaseAdmin.auth.admin.deleteUser(created.user!.id); throw new Error(rErr.message); }
-    return { id: created.user!.id, password };
+    if (rErr) { await supabaseAdmin.auth.admin.deleteUser(created.user.id); throw new Error(rErr.message); }
+    return { id: created.user.id, password };
   });
 
 export const updateUserProfile = createServerFn({ method: "POST" })

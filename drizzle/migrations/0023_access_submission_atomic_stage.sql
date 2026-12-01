@@ -1,0 +1,21 @@
+CREATE OR REPLACE FUNCTION public.stage_submission_rows(p_org text,p_rows jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE r jsonb; i uuid; s uuid; BEGIN IF NOT private.can_stage(p_org) THEN RAISE EXCEPTION 'forbidden'; END IF; IF jsonb_typeof(p_rows)<>'array' OR jsonb_array_length(p_rows)>10 THEN RAISE EXCEPTION 'invalid_rows'; END IF; FOR r IN SELECT value FROM jsonb_array_elements(p_rows) LOOP i:=public.stage_submission_item(p_org,r->>'table',r->'row'); SELECT submission_id INTO s FROM public.submission_items WHERE id=i; END LOOP; RETURN s; END $$;
+REVOKE EXECUTE ON FUNCTION public.stage_submission_rows(text,jsonb) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.stage_submission_rows(text,jsonb) TO authenticated;
+REVOKE UPDATE ON public.notifications FROM authenticated;
+CREATE OR REPLACE FUNCTION public.user_roles_no_delete() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN RAISE EXCEPTION 'accounts_cannot_be_deleted'; END $$;
+CREATE TRIGGER user_roles_no_delete BEFORE DELETE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION public.user_roles_no_delete();
+CREATE OR REPLACE FUNCTION public.apply_submission(p_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NOT private.has_role(auth.uid(),'admin') THEN RAISE EXCEPTION 'forbidden'; END IF; RETURN public.approve_submission(p_id); END $$;
+REVOKE EXECUTE ON FUNCTION public.apply_submission(uuid) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.apply_submission(uuid) TO authenticated;
+-- secure reference for first-login change, never exposed to clients
+CREATE TABLE private.password_change_refs(user_id uuid PRIMARY KEY, password_hash text);
+REVOKE ALL ON private.password_change_refs FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION private.capture_password_ref() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NEW.must_change_password AND (TG_OP='INSERT' OR NOT OLD.must_change_password) THEN INSERT INTO private.password_change_refs(user_id,password_hash) SELECT NEW.user_id,encrypted_password FROM auth.users WHERE id=NEW.user_id ON CONFLICT(user_id) DO UPDATE SET password_hash=excluded.password_hash; END IF; RETURN NEW; END $$;
+CREATE TRIGGER capture_password_ref AFTER INSERT OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION private.capture_password_ref();
+CREATE OR REPLACE FUNCTION public.clear_password_change() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF NOT private.is_active_user() THEN RAISE EXCEPTION 'account_inactive'; END IF; IF EXISTS(SELECT 1 FROM private.password_change_refs r JOIN auth.users u ON u.id=r.user_id WHERE u.id=auth.uid() AND u.encrypted_password IS NOT DISTINCT FROM r.password_hash) THEN RAISE EXCEPTION 'password_not_changed'; END IF; UPDATE public.user_roles SET must_change_password=false WHERE user_id=auth.uid(); DELETE FROM private.password_change_refs WHERE user_id=auth.uid(); END $$;
+DROP POLICY acc_read ON public.document_extractions;
+CREATE POLICY acc_read ON public.document_extractions FOR SELECT TO authenticated USING(private.my_role() IN ('admin','developer') AND (private.my_role()='admin' OR entity_code='TESTORG'));
+DROP POLICY acc_write ON public.document_extractions;
+CREATE POLICY acc_write ON public.document_extractions FOR ALL TO authenticated USING(private.has_role(auth.uid(),'admin')) WITH CHECK(private.has_role(auth.uid(),'admin'));
+DROP POLICY acc_own ON public.notifications;
+CREATE POLICY acc_own ON public.notifications FOR SELECT TO authenticated USING(user_id=auth.uid() AND private.is_active_user());

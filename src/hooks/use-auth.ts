@@ -28,7 +28,7 @@ export function useAuth() {
       const { data, error } = await supabase
         .from("user_roles")
         .select("role, org_id, is_active, expires_at, must_change_password, display_name, preferred_lang")
-        .eq("user_id", user!.id)
+        .eq("user_id", user?.id ?? "")
         .maybeSingle();
       if (error) throw error;
       return (data as Profile | null) ?? null;
@@ -36,7 +36,7 @@ export function useAuth() {
   });
   const profile = profileQuery.data ?? null;
   const active = isProfileActive(profile);
-  const role: AppRole | null = active ? profile!.role : null;
+  const role: AppRole | null = active ? profile?.role ?? null : null;
   const roles: AppRole[] = role ? [role] : [];
 
   const hasRole = (r: AppRole) => role === r;

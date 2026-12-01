@@ -67,7 +67,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      await supabase.from("user_roles").update({ preferred_lang: newLang }).eq("user_id", user.id);
+      await supabase.rpc("set_my_language", { p_lang: newLang });
     })();
   }, []);
 
