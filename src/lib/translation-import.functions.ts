@@ -4,8 +4,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const input = z.object({ uploadId: z.string().uuid() });
 export const previewTranslationImport = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => input.parse(d)).handler(async ({ data, context }) => {
-  const { readTranslationWorkbook } = await import("./translation-import.server");
-  return readTranslationWorkbook(context.supabase, context.userId, data.uploadId);
+  const { readTranslationWorkbook, diffTranslations } = await import("./translation-import.server");
+  const r = await readTranslationWorkbook(context.supabase, context.userId, data.uploadId);
+  return { rows: await diffTranslations(context.supabase, r.rows), errors: r.errors };
 });
 export const confirmTranslationImport = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((d: unknown) => input.parse(d)).handler(async ({ data, context }) => {
   const { readTranslationWorkbook } = await import("./translation-import.server");

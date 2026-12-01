@@ -2,9 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
 export type TranslationRow = { key: string; ar: string; en: string; new: string };
+export type TranslationDiff = TranslationRow & { status: "new" | "changed" | "same"; oldAr: string | null; oldEn: string | null };
 export async function readTranslationWorkbook(sb: SupabaseClient<Database>, userId: string, uploadId: string) {
   const { data: role } = await sb.from("user_roles").select("role").eq("user_id", userId).maybeSingle();
-  if (!role || !["admin", "developer"].includes(role.role)) throw new Error("Forbidden");
+  if (!role || role.role !== "admin") throw new Error("Forbidden");
   const { data: upload, error } = await sb.from("uploads").select("file_path,file_size,data_type").eq("id", uploadId).single();
   if (error || !upload || upload.data_type !== "مفاتيح الترجمة") throw new Error("invalid_upload");
   if (Number(upload.file_size) > 5 * 1024 * 1024) throw new Error("file_too_large");
@@ -25,4 +26,14 @@ export async function readTranslationWorkbook(sb: SupabaseClient<Database>, user
   if (raw.length > 2000) errors.push("too_many_rows");
   if (!rows.length) errors.push("empty_file");
   return { rows, errors };
+}
+
+export async function diffTranslations(sb: SupabaseClient<Database>, rows: TranslationRow[]): Promise<TranslationDiff[]> {
+  const current = new Map<string, { ar: string; en: string }>();
+  for (let i = 0; i < rows.length; i += 500) {
+    const { data, error } = await sb.from("terminology").select("key,ar,en").in("key", rows.slice(i, i + 500).map(r => r.key));
+    if (error) throw new Error(error.message);
+    for (const t of data ?? []) current.set(t.key, { ar: t.ar ?? "", en: t.en ?? "" });
+  }
+  return rows.map(r => { const c = current.get(r.key); return { ...r, oldAr: c?.ar ?? null, oldEn: c?.en ?? null, status: !c ? "new" : c.ar === r.ar && c.en === r.en ? "same" : "changed" }; });
 }

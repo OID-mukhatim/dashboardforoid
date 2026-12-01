@@ -1,0 +1,24 @@
+// Local verification only: exports TESTORG's approved Q2 report in three formats and checks section order.
+import { createClient } from "@supabase/supabase-js";
+import { writeFileSync } from "node:fs";
+import { unzipSync, strFromU8 } from "fflate";
+import { buildComprehensiveDoc } from "../src/lib/export/reports/comprehensive";
+import { renderXlsx } from "../src/lib/export/render-xlsx";
+import { renderDocx } from "../src/lib/export/render-docx";
+import { renderPrintHtml } from "../src/lib/export/render-html";
+const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const { data: plan } = await sb.from("perf_plans").select("*").eq("org_id", "TESTORG").eq("plan_year", 2099).single();
+const { data: report } = await sb.from("perf_reports").select("*").eq("plan_id", plan!.id).eq("period", "Q2").single();
+if (report!.status !== "approved") throw new Error("not approved");
+const { data: u } = await sb.auth.admin.getUserById(report!.approved_by);
+const doc = buildComprehensiveDoc({ plan: plan as never, period: "Q2", report: report as never, live: report!.snapshot as never, org: { id: "TESTORG", nameAr: "مؤسسة تجريبية" }, yearLabel: "2099", users: { [report!.approved_by]: u.user?.email ?? "" } });
+const comment = report!.snapshot.officeComment as string;
+const out = "/mnt/documents/TESTORG-Q2-2099-تقرير-معتمد";
+const xlsx = await renderXlsx(doc), docx = await renderDocx(doc), html = renderPrintHtml(doc);
+writeFileSync(out + ".xlsx", xlsx); writeFileSync(out + ".docx", docx); writeFileSync(out + ".html", html);
+const check = (name: string, text: string) => { const e = text.indexOf("الملخص التنفيذي"), c = text.indexOf("تعليق المكتب"), v = text.indexOf(comment), k = text.indexOf("نتيجة مؤشرات الأداء"); const ok = e >= 0 && e < c && c < v && v < k; console.log(ok ? "PASS" : "FAIL", name, { e, c, v, k }); if (!ok) process.exitCode = 1; };
+const XLSX = await import("xlsx"); const wb = XLSX.read(xlsx, { type: "array" });
+const cells = wb.SheetNames.map(n => XLSX.utils.sheet_to_csv(wb.Sheets[n]!)).join("\n");
+check("xlsx", cells);
+check("docx", strFromU8(unzipSync(docx)["word/document.xml"]).replace(/<[^>]+>/g, ""));
+check("html", html.replace(/<[^>]+>/g, ""));

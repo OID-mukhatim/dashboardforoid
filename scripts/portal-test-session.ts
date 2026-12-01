@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 const action = process.argv[2];
-const emails = ["test-org-manager@oid-test.local", "test-staff@oid-test.local", "test-admin@oid-test.local"];
+const emails = ["test-admin@oid-test.local", "test-staff@oid-test.local", "test-viewer@oid-test.local", "test-developer@oid-test.local", "test-org-manager@oid-test.local", "test-org-entry@oid-test.local"];
 const sb = createClient(process.env.SUPABASE_URL ?? "", process.env.SUPABASE_SERVICE_ROLE_KEY ?? "", { auth: { persistSession: false } });
 const file = "/tmp/browser/portal-test-credentials.json";
 const { data } = await sb.auth.admin.listUsers({ perPage: 1000 });

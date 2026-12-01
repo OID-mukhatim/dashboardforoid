@@ -17,6 +17,7 @@ import {
 } from "./_shared";
 
 import { useLang } from "@/lib/lang-context";
+import { useAuth } from "@/hooks/use-auth";
 import { TranslatableText } from "@/components/oid/TranslatableText";
 import { Button } from "@/components/ui/button";
 import { ImportPanel } from "@/components/partnerships/ImportPanel";
@@ -74,6 +75,7 @@ const PERIODS = ["الكل", "Q1 2026", "Q2 2026", "Q3 2026", "Q4 2026", "سنو
 
 export function UploadSection() {
   const { t, tFormat, lang, dir } = useLang();
+  const { role } = useAuth();
   const u = (text: string) =>
     text === 'مفاتيح الترجمة' ? (lang === 'ar' ? text : 'Translation keys') : text === 'التقرير المالي الربعي' ? (lang === 'ar' ? text : 'Quarterly financial report') : text === 'تقارير المستشار المالي' ? (lang === 'ar' ? text : 'Financial advisor reports') :
     text === "ملفات الشراكات (النسخ السابقة)" ? (lang === "ar" ? text : "Partnership files (legacy versions)") : text === "نموذج الشراكات 2027" ? (lang === "ar" ? text : "Partnership template 2027") : text === "قالب متابعة الأداء"
@@ -302,7 +304,7 @@ export function UploadSection() {
             <FilterSelect
               value={dataType}
               onChange={setDataType}
-              options={DATA_TYPES.map((value) => ({ value, label: u(value) }))}
+              options={DATA_TYPES.filter((v) => v !== "مفاتيح الترجمة" || role === "admin").map((value) => ({ value, label: u(value) }))}
               label={u("نوع البيانات")}
             />
             <FilterSelect
@@ -352,7 +354,7 @@ export function UploadSection() {
             );
           })()}
 
-          {dataType === "مفاتيح الترجمة" ? <TranslationImportPanel/> : dataType === 'التقرير المالي الربعي' ? <FinanceImportPanel/> : dataType === "قالب متابعة الأداء" ? (
+          {dataType === "مفاتيح الترجمة" && role === "admin" ? <TranslationImportPanel/> : dataType === 'التقرير المالي الربعي' ? <FinanceImportPanel/> : dataType === "قالب متابعة الأداء" ? (
             <PerformanceImportPanel key={orgId} initialYear={activeYears[orgId] ?? uploadYear} />
           ) : ["ملفات الشراكات (النسخ السابقة)","نموذج الشراكات 2027"].includes(dataType) ? (
             <ImportPanel key={`${dataType}-${orgId}`} mode={dataType === "نموذج الشراكات 2027" ? "2027" : "legacy"} initialOrg={orgId === "الكل" ? "" : orgId} />

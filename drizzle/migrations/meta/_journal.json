@@ -253,6 +253,13 @@
       "when": 1796127683777,
       "tag": "0035_harden_dynamic_sql_and_upload_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796129171293,
+      "tag": "0036_translation_import_admin_only",
+      "breakpoints": true
     }
   ]
 }
