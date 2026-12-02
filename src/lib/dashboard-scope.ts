@@ -1,0 +1,1 @@
+export function activeInstitutionRows<T extends {id:string}>(rows:T[], activeIds:string[]):T[]{const active=new Set(activeIds);return rows.filter(r=>active.has(r.id));}

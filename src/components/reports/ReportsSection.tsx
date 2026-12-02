@@ -99,7 +99,7 @@ export function ReportsSection() {
             <div><span className="text-muted-foreground">{ar ? "المؤسسة: " : "Institution: "}</span><strong>{ar ? org?.nameAr : org?.nameEn}</strong></div>
             <div><span className="text-muted-foreground">{ar ? "الفترة: " : "Period: "}</span>{period === "annual" ? (ar ? "التقرير السنوي" : "Annual report") : period}</div>
             <div><span className="text-muted-foreground">{ar ? "السنة: " : "Year: "}</span>{sel.yearLabel(plan.plan_year)}</div>
-            <div><span className="text-muted-foreground">{ar ? "معدّ التقرير: " : "Prepared by: "}</span>{plan.prepared_by ?? "—"}</div>
+            <div><span className="text-muted-foreground">{ar ? "معدّ التقرير: " : "Prepared by: "}</span>{plan.prepared_by ? (data.users[plan.prepared_by] ?? plan.prepared_by) : "—"}</div>
             <div><span className="text-muted-foreground">{ar ? "الحالة: " : "Status: "}</span>
               <strong data-testid="report-status">{approved ? (ar ? "معتمد" : "Approved") : (ar ? "مسودة" : "Draft")}</strong></div>
             {approved && <div><span className="text-muted-foreground">{ar ? "اعتُمد: " : "Approved: "}</span>

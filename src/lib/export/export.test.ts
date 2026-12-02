@@ -77,8 +77,8 @@ describe("ReportDocument per report — ZF 2099", () => {
     expect(p.type === "table" && p.rows[1][3]).toBe("غير مقيّم");
   });
   it("file name follows OID-<ORG>-<year>-<period>-<name>", () => {
-    expect(exportFileName(comprehensive, "pdf")).toBe("OID-ZF-2099-Q2-Comprehensive-Report.pdf");
-    expect(exportFileName(govDoc, "xlsx")).toBe("OID-ALL-2099-2099-07-15-Governance-Report.xlsx");
+    expect(exportFileName(comprehensive, "pdf")).toBe("OID-ZF-2099-Q2-التقرير-الشامل.pdf");
+    expect(exportFileName(govDoc, "xlsx")).toBe("OID-ALL-2099-2099-07-15-تقرير-الحوكمة-والامتثال.xlsx");
   });
 });
 

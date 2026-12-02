@@ -1,6 +1,6 @@
 /** OID visual identity shared by every exported report. */
 export const OFFICE_AR = "مكتب الإشراف والتطوير المؤسسي (OID)";
-export const OFFICE_EN = "Oversight and Institutional Development";
+export const OFFICE_EN = "Oversight and Institutional Development (OID)";
 export const COLORS = {
   office: "137B79", // office name row only (white text)
   title: "4472C4", // report title, section headings, totals rows (white text)

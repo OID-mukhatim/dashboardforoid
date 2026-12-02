@@ -60,7 +60,7 @@ export function ActualsEntry({
                   )}
                 </td>
                 <td>
-                  <Input
+                  {editor ? <Input
                     aria-label={`${t("achieved")} ${k.code}`}
                     type="number"
                     step="any"
@@ -75,7 +75,7 @@ export function ActualsEntry({
                         [k.id as string]: e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
-                  />
+                  /> : <Value field="achieved" value={k[actualField]} />}
                 </td>
               </tr>
             ))}

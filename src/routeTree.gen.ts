@@ -14,7 +14,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
 import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
-import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as PrintReportRouteImport } from './routes/print.report'
 import { Route as AuthenticatedShellActivitiesRouteImport } from './routes/_authenticated/_shell/activities'
 import { Route as AuthenticatedShellAuditRouteImport } from './routes/_authenticated/_shell/audit'
@@ -34,6 +33,7 @@ import { Route as AuthenticatedShellReportsRouteImport } from './routes/_authent
 import { Route as AuthenticatedShellSubmissionsRouteImport } from './routes/_authenticated/_shell/submissions'
 import { Route as AuthenticatedShellTerminologyRouteImport } from './routes/_authenticated/_shell/terminology'
 import { Route as AuthenticatedShellUploadRouteImport } from './routes/_authenticated/_shell/upload'
+import { Route as AuthenticatedShellUsersRouteImport } from './routes/_authenticated/_shell/users'
 import { Route as AuthenticatedShellFinanceIndexRouteImport } from './routes/_authenticated/_shell/finance.index'
 import { Route as AuthenticatedShellFinanceAdvisorRouteImport } from './routes/_authenticated/_shell/finance.advisor'
 import { Route as AuthenticatedShellFinanceAuditRouteImport } from './routes/_authenticated/_shell/finance.audit'
@@ -62,11 +62,6 @@ const AuthenticatedShellRoute = AuthenticatedShellRouteImport.update({
 const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
   id: '/portal',
   path: '/portal',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedUsersRoute = AuthenticatedUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const PrintReportRoute = PrintReportRouteImport.update({
@@ -179,6 +174,11 @@ const AuthenticatedShellUploadRoute =
     path: '/upload',
     getParentRoute: () => AuthenticatedShellRoute,
   } as any)
+const AuthenticatedShellUsersRoute = AuthenticatedShellUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AuthenticatedShellRoute,
+} as any)
 const AuthenticatedShellFinanceIndexRoute =
   AuthenticatedShellFinanceIndexRouteImport.update({
     id: '/',
@@ -220,7 +220,6 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/portal': typeof AuthenticatedPortalRoute
-  '/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/activities': typeof AuthenticatedShellActivitiesRoute
   '/audit': typeof AuthenticatedShellAuditRoute
@@ -240,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/submissions': typeof AuthenticatedShellSubmissionsRouteWithChildren
   '/terminology': typeof AuthenticatedShellTerminologyRoute
   '/upload': typeof AuthenticatedShellUploadRoute
+  '/users': typeof AuthenticatedShellUsersRoute
   '/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
   '/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
   '/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
@@ -251,7 +251,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/': typeof AuthenticatedIndexRoute
   '/portal': typeof AuthenticatedPortalRoute
-  '/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/activities': typeof AuthenticatedShellActivitiesRoute
   '/audit': typeof AuthenticatedShellAuditRoute
@@ -269,6 +268,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AuthenticatedShellReportsRoute
   '/terminology': typeof AuthenticatedShellTerminologyRoute
   '/upload': typeof AuthenticatedShellUploadRoute
+  '/users': typeof AuthenticatedShellUsersRoute
   '/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
   '/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
   '/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
@@ -282,7 +282,6 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRoute
-  '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/print/report': typeof PrintReportRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/_shell/activities': typeof AuthenticatedShellActivitiesRoute
@@ -303,6 +302,7 @@ export interface FileRoutesById {
   '/_authenticated/_shell/submissions': typeof AuthenticatedShellSubmissionsRouteWithChildren
   '/_authenticated/_shell/terminology': typeof AuthenticatedShellTerminologyRoute
   '/_authenticated/_shell/upload': typeof AuthenticatedShellUploadRoute
+  '/_authenticated/_shell/users': typeof AuthenticatedShellUsersRoute
   '/_authenticated/_shell/finance/advisor': typeof AuthenticatedShellFinanceAdvisorRoute
   '/_authenticated/_shell/finance/audit': typeof AuthenticatedShellFinanceAuditRoute
   '/_authenticated/_shell/finance/reports': typeof AuthenticatedShellFinanceReportsRoute
@@ -316,7 +316,6 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/portal'
-    | '/users'
     | '/print/report'
     | '/activities'
     | '/audit'
@@ -336,6 +335,7 @@ export interface FileRouteTypes {
     | '/submissions'
     | '/terminology'
     | '/upload'
+    | '/users'
     | '/finance/advisor'
     | '/finance/audit'
     | '/finance/reports'
@@ -347,7 +347,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/'
     | '/portal'
-    | '/users'
     | '/print/report'
     | '/activities'
     | '/audit'
@@ -365,6 +364,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/terminology'
     | '/upload'
+    | '/users'
     | '/finance/advisor'
     | '/finance/audit'
     | '/finance/reports'
@@ -377,7 +377,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/_shell'
     | '/_authenticated/portal'
-    | '/_authenticated/users'
     | '/print/report'
     | '/_authenticated/'
     | '/_authenticated/_shell/activities'
@@ -398,6 +397,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_shell/submissions'
     | '/_authenticated/_shell/terminology'
     | '/_authenticated/_shell/upload'
+    | '/_authenticated/_shell/users'
     | '/_authenticated/_shell/finance/advisor'
     | '/_authenticated/_shell/finance/audit'
     | '/_authenticated/_shell/finance/reports'
@@ -447,13 +447,6 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof AuthenticatedPortalRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/users': {
-      id: '/_authenticated/users'
-      path: '/users'
-      fullPath: '/users'
-      preLoaderRoute: typeof AuthenticatedUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/print/report': {
@@ -589,6 +582,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShellUploadRouteImport
       parentRoute: typeof AuthenticatedShellRoute
     }
+    '/_authenticated/_shell/users': {
+      id: '/_authenticated/_shell/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof AuthenticatedShellUsersRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
     '/_authenticated/_shell/finance/': {
       id: '/_authenticated/_shell/finance/'
       path: '/'
@@ -692,6 +692,7 @@ interface AuthenticatedShellRouteChildren {
   AuthenticatedShellSubmissionsRoute: typeof AuthenticatedShellSubmissionsRouteWithChildren
   AuthenticatedShellTerminologyRoute: typeof AuthenticatedShellTerminologyRoute
   AuthenticatedShellUploadRoute: typeof AuthenticatedShellUploadRoute
+  AuthenticatedShellUsersRoute: typeof AuthenticatedShellUsersRoute
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
@@ -714,6 +715,7 @@ const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
     AuthenticatedShellSubmissionsRouteWithChildren,
   AuthenticatedShellTerminologyRoute: AuthenticatedShellTerminologyRoute,
   AuthenticatedShellUploadRoute: AuthenticatedShellUploadRoute,
+  AuthenticatedShellUsersRoute: AuthenticatedShellUsersRoute,
 }
 
 const AuthenticatedShellRouteWithChildren =
@@ -722,14 +724,12 @@ const AuthenticatedShellRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedShellRoute: typeof AuthenticatedShellRouteWithChildren
   AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
-  AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedShellRoute: AuthenticatedShellRouteWithChildren,
   AuthenticatedPortalRoute: AuthenticatedPortalRoute,
-  AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 

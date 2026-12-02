@@ -3032,6 +3032,10 @@ export type Database = {
         Args: { p_plan: string; p_revision: string; p_rows: Json }
         Returns: Json
       }
+      my_finance_alert_source: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       partner_other_orgs_count: { Args: { p_partner: string }; Returns: number }
       partnership_revision: {
         Args: Record<PropertyKey, never>

@@ -92,6 +92,7 @@ export function buildFinanceDoc(input: {
   snapshot: FinanceSnapshot;
   orgName: string;
   period: string;
+  users?: Record<string,string>;
   approvedBy?: string | null;
   approvedAt?: string | null;
 }) {
@@ -107,7 +108,7 @@ export function buildFinanceDoc(input: {
     orgCode: d.org_id,
     year: d.fiscal_type === "academic" ? `${d.fiscal_year}/${d.fiscal_year + 1}` : d.fiscal_year,
     period: input.period,
-    preparedBy: d.prepared_by,
+    preparedBy: d.prepared_by ? (input.users?.[d.prepared_by] ?? d.prepared_by) : null,
     approvedBy: input.approvedBy,
     approvedAt: input.approvedAt,
     status: input.approvedAt ? "approved" : "draft",

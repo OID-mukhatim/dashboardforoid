@@ -73,7 +73,7 @@ export function buildComprehensiveDoc(input: {
     titleAr: period === "annual" ? "التقرير السنوي الشامل" : "التقرير الربعي الشامل",
     titleEn: period === "annual" ? "Comprehensive Annual Report" : "Comprehensive Quarterly Report",
     slug: "Comprehensive-Report", org: org.nameAr, orgCode: org.id, year: input.yearLabel, period: periodLabel(period),
-    preparedBy: plan.prepared_by, approvedBy: approved && report?.approved_by ? (input.users[report.approved_by] ?? report.approved_by) : null,
+    preparedBy: plan.prepared_by ? (input.users[plan.prepared_by] ?? plan.prepared_by) : null, approvedBy: approved && report?.approved_by ? (input.users[report.approved_by] ?? report.approved_by) : null,
     approvedAt: approved ? report?.approved_at ?? null : null, status: approved ? "approved" : "draft", now: input.now, sections,
   });
 }

@@ -22,12 +22,12 @@ const make = (period: ReportPeriod) => {
 describe("Report export presentation", () => {
   it("Q2 exports S2 operands 1000 and 1080 alongside unchanged 108%", () => {
     const doc = make("Q2");
-    const t = doc.sections[1].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
+    const t = doc.sections[2].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
     if (t?.type !== "table") throw new Error("KPI table missing");
     expect(t.rows.find((r) => r[0] === "ZF-S2")?.slice(2, 5)).toEqual([1000, 1080, 108]);
   });
   it("annual exports the annual target and achieved, not just Q4 actual", () => {
-    const t = make("annual").sections[1].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
+    const t = make("annual").sections[2].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
     if (t?.type !== "table") throw new Error("KPI table missing");
     const s2 = fx.kpis.find((k) => k.code === "ZF-S2");
     expect(t.rows.find((r) => r[0] === "ZF-S2")?.[2]).toBe(s2?.annual_target);
@@ -61,7 +61,7 @@ describe("Report export presentation", () => {
     const xml = strFromU8(unzipSync(await renderDocx(d))["word/document.xml"]);
     expect(xml).toContain("86.63"); expect(xml).toContain("70.00");
     const wb = XLSX.read(await renderXlsx(d), { type: "array", cellNF: true });
-    const ws = wb.Sheets[wb.SheetNames[1]];
+    const ws = wb.Sheets[wb.SheetNames[2]];
     expect(ws.B7.v).toBeCloseTo(86.625, 6);
     expect(ws.B7.z).toBe("#,##0.00");
   });
@@ -71,7 +71,7 @@ describe("Report export presentation", () => {
     frozen.kpi?.kpis.forEach((k) => { delete k.planned; delete k.displayAchieved; });
     const before = JSON.stringify(frozen);
     const d = buildComprehensiveDoc({ plan, period: "Q2", report: { status: "approved", snapshot: frozen } as unknown as Report, live, org, yearLabel: "2099", users: {} });
-    const t = d.sections[1].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
+    const t = d.sections[2].blocks.find((b) => b.type === "table" && b.rows.some((r) => r[0] === "ZF-S2"));
     expect(t?.type === "table" && t.rows.find((r) => r[0] === "ZF-S2")?.slice(2, 4)).toEqual([null, null]);
     expect(JSON.stringify(frozen)).toBe(before);
   });

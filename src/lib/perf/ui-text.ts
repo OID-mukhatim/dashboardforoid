@@ -141,12 +141,18 @@ export function perfText(key: string, lang: "ar" | "en") {
   return (TEXT as Record<string, readonly string[]>)[key]?.[lang === "ar" ? 0 : 1] ?? key;
 }
 const EXTRA_TEXT: Record<string, readonly [string, string]> = {
+  goals_locked: ["الأهداف معتمدة والتعريف مقفل", "Goals are approved; definitions are locked"],
+  matrix_locked: ["المصفوفة معتمدة والحقل مقفل", "Matrix is approved; field is locked"],
+  import_state_locked: ["حالة الخطة لا تسمح بهذا القسم", "Plan status does not allow this section"],
+  matrix_not_approved: ["لم تُعتمد المصفوفة بعد", "The matrix has not been approved yet"],
   identity_missing: [
     "كود المؤشر الثابت غير موجود في الملف المعتمد",
     "Stable KPI code is missing from the approved file",
   ],
 };
 export function issueText(key: string, lang: "ar" | "en") {
+  const quarter = key.match(/^quarter_(approved|submitted):(Q[1-4])$/);
+  if (quarter) return lang === "ar" ? `تقرير الربع ${quarter[2]} ${quarter[1] === "approved" ? "معتمد" : "مرسل إلى المكتب"}` : `Quarter ${quarter[2]} report is ${quarter[1] === "approved" ? "approved" : "submitted to the office"}`;
   return EXTRA_TEXT[key]?.[lang === "ar" ? 0 : 1] ?? perfText(key, lang);
 }
 export const formatNumber = (v: unknown) =>
@@ -156,6 +162,16 @@ export const formatNumber = (v: unknown) =>
       ? "—"
       : String(v);
 export const FIELD_LABELS: Record<string, readonly [string, string]> = {
+  activities: ["البرامج والأنشطة", "Programs and activities"],
+  report: ["التقرير", "Report"],
+  identity: ["تعريف المؤشر", "KPI identity"],
+  annual_stats: ["الإحصاءات السنوية", "Annual statistics"],
+  achievements: ["الإنجازات", "Achievements"],
+  challenges: ["التحديات", "Challenges"],
+  proposals: ["المقترحات", "Proposals"],
+  office_comment: ["تعليق المكتب", "Office comment"],
+  planned_beneficiaries: ["المستفيدون المخطط لهم", "Planned beneficiaries"],
+  executive_summary: ["الملخص التنفيذي", "Executive summary"],
   objective: ["الهدف", "Objective"],
   name: ["مؤشر الأداء", "KPI"],
   code: ["الكود", "Code"],

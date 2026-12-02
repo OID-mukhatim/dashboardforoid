@@ -60,14 +60,11 @@ export const loadPerfData = createServerFn({ method: "GET" })
     ]);
     for (const r of [plans, kpis, activities, reports, active, events])
       if (r.error) throw new Error(r.error.message);
-    // بريد المعتمدين يُقرأ إدارياً لموظفي المكتب فقط؛ المؤسسة تتلقى أسماء المراجعين عبر الدالة المقيدة.
-    const { data: ownRole } = await sb.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
-    const emails: Record<string, string> = {};
-    if (ownRole?.role === "admin" || ownRole?.role === "staff") {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
-      for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
-    }
+    const { readActorNames } = await import("../actor-names.server");
+    const emails = await readActorNames([
+      context.userId, ...(plans.data ?? []).flatMap(p => [p.approved_by,p.prepared_by]),
+      ...(reports.data ?? []).map(r => r.approved_by), ...(events.data ?? []).map(e => e.changed_by),
+    ]);
     return {
       users: emails,
       plans: (plans.data ?? []) as Plan[],

@@ -19,11 +19,16 @@ export const loadAlerts = createServerFn({ method: "GET" })
     ]);
     if (institutions.error) throw institutions.error;
     if (gaps.error) throw gaps.error;
+    const { data: role, error: roleError } = await context.supabase.from("user_roles").select("role,org_id,is_active,expires_at").eq("user_id",context.userId).single();
+    if(roleError || !role.is_active || (role.expires_at && Date.parse(role.expires_at)<=Date.now())) throw new Error("account_inactive");
+    const ownOrg = ["org_manager","org_entry"].includes(role.role) ? role.org_id : null;
     const { activeOrgIds } = await import("./org-registry");
-    const active = new Set(activeOrgIds());
+    const active = new Set(ownOrg ? [ownOrg] : activeOrgIds());
     const { reportAlerts } = await import("./reports/integration");
     const { ORGS } = await import("./org-registry");
-    const names = new Map(ORGS.map((o) => [o.id, data.lang === "ar" ? o.nameAr : o.nameEn]));
+    const {data: ownOrganization} = ownOrg ? await context.supabase.from("organizations").select("id,name_ar,name_en,fiscal_type").eq("id",ownOrg).single() : {data:null};
+    const alertOrgs = ownOrganization ? [{id:ownOrganization.id,nameAr:ownOrganization.name_ar,nameEn:ownOrganization.name_en}] : ORGS;
+    const names = new Map(alertOrgs.map((o) => [o.id, data.lang === "ar" ? o.nameAr : o.nameEn]));
     const extra = reportAlertItems(reportAlerts({
       plans: plans.data ?? [], reports: (reports.data ?? []) as never, activeOrgIds: [...active], now: new Date(),
       activeYears: Object.fromEntries((years.data ?? []).map((r) => [r.org_id, r.active_year])),
@@ -34,7 +39,10 @@ export const loadAlerts = createServerFn({ method: "GET" })
     const {readFinance}=await import('./finance/data.server');
     const {financeAlerts}=await import('./finance/alerts');
     const {ORG_FISCAL_YEAR}=await import('./org-registry');
-    const finance=await readFinance(context.supabase);
+    const finance = ownOrg ? await (async()=>{
+      const r=await context.supabase.rpc("my_finance_alert_source");if(r.error)throw r.error;
+      return {reports:r.data as unknown as import("./finance/types").SavedReport[],activeYears:Object.fromEntries((years.data??[]).map(r=>[r.org_id,r.active_year]))};
+    })() : await readFinance(context.supabase);
     return [...buildLiveAlerts((institutions.data ?? []).filter((r) => active.has(r.id)), (gaps.data ?? []).filter((g) => active.has(g.org_id)), snapshot.matrix, data.lang, new Date().toISOString().slice(0, 10)), ...extra, ...partnershipItems,
-      ...financeAlerts(finance.reports,ORGS,finance.activeYears,ORG_FISCAL_YEAR,new Date().toISOString().slice(0,10),data.lang)];
+      ...financeAlerts(finance.reports,alertOrgs,finance.activeYears,ownOrganization ? {[ownOrganization.id]:ownOrganization.fiscal_type} : ORG_FISCAL_YEAR,new Date().toISOString().slice(0,10),data.lang)].filter(a=>active.has(a.org_id));
   });

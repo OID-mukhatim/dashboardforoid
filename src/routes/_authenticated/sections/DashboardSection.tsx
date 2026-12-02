@@ -46,6 +46,7 @@ import {
 } from "./_shared";
 import { useLang } from "@/lib/lang-context";
 import { useLiveAlerts } from "@/lib/use-live-alerts";
+import { activeInstitutionRows } from "@/lib/dashboard-scope";
 import { Button } from "@/components/ui/button";
 
 export function DashboardSection() {
@@ -115,7 +116,7 @@ export function DashboardSection() {
   });
 
   const stats = useMemo(() => {
-    const all = dbInstitutions ?? [];
+    const all = activeInstitutionRows(dbInstitutions ?? [], ORGS.map(o => o.id));
     const list = orgFilter === "all" ? all : all.filter((i) => i.id === orgFilter);
     const staff = list.reduce((sum, i) => sum + (i.staff_total ?? 0), 0);
     const budget = list.reduce((sum, i) => sum + (i.budget ?? 0), 0);
@@ -141,7 +142,7 @@ export function DashboardSection() {
 
     const activePartners = partnershipList.filter(
       (p) =>
-        ["active", "ongoing"].includes(p.status) &&
+        ORGS.some(o => o.id === p.org_id) && ["active", "ongoing"].includes(p.status) &&
         (orgFilter === "all" || p.org_id === orgFilter),
     ).length;
 

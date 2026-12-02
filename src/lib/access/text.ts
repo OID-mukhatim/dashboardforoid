@@ -49,6 +49,22 @@ const T = {
   "nav.portal": ["بوابة المؤسسة", "Institution portal"],
   "nav.submissions": ["الطلبات الواردة", "Incoming requests"],
   "nav.showTestOrg": ["إظهار المؤسسة التجريبية", "Show test institution"],
+  "notif.bell": ["الإشعارات والتنبيهات", "Notifications and alerts"],
+  "notif.alerts": ["التنبيهات", "Alerts"],
+  "portal.rating": ["التقييم", "Rating"],
+  "portal.perspectives": ["درجات المناظير", "Perspective scores"],
+  "import.acceptedActivities": ["أنشطة مقبولة", "Accepted activities"],
+  "import.quarterApproved": ["تقرير الربع {quarter} معتمد", "Quarter {quarter} report is approved"],
+  "import.quarterSubmitted": ["تقرير الربع {quarter} مرسل إلى المكتب", "Quarter {quarter} report is submitted to the office"],
+  "import.field.activities": ["البرامج والأنشطة", "Programs and activities"],
+  "import.field.report": ["التقرير", "Report"],
+  "import.field.identity": ["تعريف المؤشر", "KPI identity"],
+  "import.field.code": ["الكود", "Code"],
+  "sub.field.notes": ["ملاحظات", "Notes"],
+  "sub.record": ["سجل شراكة", "Partnership record"],
+  "sub.resolution.corrected": ["تم التصحيح", "Corrected"],
+  "sub.resolution.reopened": ["أُعيد الفتح", "Reopened"],
+  "sub.resolution.rejected": ["مرفوض", "Rejected"],
   "notif.title": ["الإشعارات", "Notifications"],
   "notif.markAll": ["تعليم الكل كمقروء", "Mark all as read"],
   "notif.empty": ["لا توجد إشعارات", "No notifications"],
@@ -144,6 +160,7 @@ const T = {
 export type AccessKey = keyof typeof T;
 export const ACCESS_TEXT_KEYS = Object.keys(T) as AccessKey[];
 export const ACCESS_TRANSLATIONS = T;
+export const REPAIR_ACCESS_KEYS = ["notif.bell","notif.alerts","portal.rating","portal.perspectives","import.acceptedActivities","import.quarterApproved","import.quarterSubmitted","import.field.activities","import.field.report","import.field.identity","import.field.code","sub.field.notes","sub.record","sub.resolution.corrected","sub.resolution.reopened","sub.resolution.rejected"] as const;
 export const PHASE2_ACCESS_KEYS = ["portal.home","portal.plan","portal.activities","portal.reports","portal.planSteps","portal.sendGoals","portal.sendMatrix","portal.submitReport","portal.requestCorrection","portal.officeComment","portal.reviewerChanges","portal.document","portal.correctionReason","portal.response","sub.module.kpi_goals","sub.module.kpi_matrix","sub.module.quarterly_report","sub.module.annual_report","sub.module.correction_request","notif.plan_approved","notif.correction_requested","notif.correction_resolved","notif.report_ready","notif.report_due"] as const;
 let accessOverrides: Record<string, { ar: string; en: string }> = {};
 export function setAccessTerminology(rows: Record<string, { ar: string; en: string }>) { accessOverrides = rows; }

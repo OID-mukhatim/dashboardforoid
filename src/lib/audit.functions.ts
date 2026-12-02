@@ -34,10 +34,7 @@ export const loadAuditLog = createServerFn({ method: "GET" })
     if (data.to) q = q.lte("changed_at", `${data.to}T23:59:59.999Z`);
     const { data: rows, error, count } = await q.range(data.page * PAGE, data.page * PAGE + PAGE - 1);
     if (error) throw new Error(error.message);
-    // البريد الإلكتروني للمستخدمين (بعد التحقق من صلاحية المسؤول)
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
-    const emails: Record<string, string> = {};
-    for (const u of users?.users ?? []) emails[u.id] = u.email ?? u.id;
+    const { readActorNames } = await import("./actor-names.server");
+    const emails = await readActorNames((rows ?? []).map((r: AuditRow) => r.changed_by));
     return { rows: (rows ?? []) as AuditRow[], total: count ?? 0, pageSize: PAGE, users: emails };
   });

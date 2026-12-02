@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Plus, Pencil, KeyRound, Ban, CheckCircle, Copy, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated/users")({
+export const Route = createFileRoute("/_authenticated/_shell/users")({
   head: () => ({ meta: [
     { title: "إدارة المستخدمين | OID" }, { name: "description", content: "حسابات مكتب الإشراف والتطوير المؤسسي وصلاحيات بوابة المؤسسات." },
     { property: "og:title", content: "إدارة المستخدمين | OID" }, { property: "og:description", content: "إدارة الحسابات والأدوار وتواريخ الانتهاء." },

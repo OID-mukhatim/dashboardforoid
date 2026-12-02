@@ -4,6 +4,8 @@ import { perfQueryOptions } from "@/components/perf/PerformanceSection";
 import { loadSubmissionData } from "@/lib/submissions/submissions.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/lang-context";
+import { optionLabel } from "@/lib/perf/dictionary";
+import { at, type AccessKey } from "@/lib/access/text";
 import type { ReportSnapshot } from "@/lib/reports/build";
 
 export function PortalHome({ orgId }: { orgId: string }) {
@@ -19,12 +21,12 @@ export function PortalHome({ orgId }: { orgId: string }) {
       <section className="grid sm:grid-cols-4 gap-4">
         <div className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{ar ? "آخر تقرير معتمد" : "Latest approved report"}</p><strong className="text-2xl">{latest.period}</strong></div>
         <div className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{ar ? "الدرجة الإجمالية" : "Overall score"}</p><strong className="text-2xl tabular-nums">{snap.kpi.overall?.toFixed(2) ?? "—"}%</strong></div>
-        <div className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{ar ? "التقييم" : "Rating"}</p><strong className="text-2xl">{snap.kpi.overallRating ?? "—"}</strong></div>
+        <div className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{ar ? "التقييم" : "Rating"}</p><strong className="text-2xl">{snap.kpi.overallRating ? optionLabel("rating", snap.kpi.overallRating, lang) : "—"}</strong></div>
         <div className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{ar ? "اكتمال البيانات" : "Data completeness"}</p><strong className="text-2xl tabular-nums">{snap.kpi.completeness === null ? "—" : `${(snap.kpi.completeness * 100).toFixed(2)}%`}</strong></div>
       </section>
-      <section><h2 className="font-semibold mb-3">{ar ? "درجات المناظير" : "Perspective scores"}</h2><div className="grid sm:grid-cols-4 gap-3">{snap.kpi.perspectives.map(p => <div key={p.id} className="border border-border rounded-md p-4"><strong>{p.id}</strong><p className="text-2xl tabular-nums">{p.pct?.toFixed(2) ?? "—"}%</p></div>)}</div></section>
+      <section><h2 className="font-semibold mb-3">{ar ? "درجات المناظير" : "Perspective scores"}</h2><div className="grid sm:grid-cols-4 gap-3">{snap.kpi.perspectives.map(p => <div key={p.id} className="border border-border rounded-md p-4"><strong>{optionLabel("perspective", p.id, lang)}</strong><p className="text-2xl tabular-nums">{p.pct?.toFixed(2) ?? "—"}%</p></div>)}</div></section>
       <section><h2 className="font-semibold mb-3">{ar ? "مسار الدرجة عبر الأرباع المعتمدة" : "Score across approved quarters"}</h2><table className="oid-table w-full"><thead><tr><th>{ar ? "الفترة" : "Period"}</th><th>{ar ? "الدرجة" : "Score"}</th><th>{ar ? "اكتمال البيانات" : "Completeness"}</th></tr></thead><tbody>{approved.filter(r => r.period !== "annual").reverse().map(r => { const k = (r.snapshot as ReportSnapshot).kpi; return <tr key={r.id}><td>{r.period}</td><td>{k?.overall?.toFixed(2) ?? "—"}%</td><td>{k?.completeness == null ? "—" : `${(k.completeness * 100).toFixed(2)}%`}</td></tr>; })}</tbody></table></section>
     </>}
-    <section><h2 className="font-semibold mb-3">{ar ? "الطلبات الجارية" : "Open requests"}</h2>{open.length ? <ul className="space-y-2">{open.map(s => <li key={s.id} className="border-b border-border py-2 flex justify-between gap-3"><span>{s.module}</span><span className="text-sm text-muted-foreground">{s.status} · {s.submitted_at ? new Date(s.submitted_at).toLocaleDateString(lang) : "—"}</span></li>)}</ul> : <p className="text-muted-foreground">{ar ? "لا توجد طلبات جارية" : "No open requests"}</p>}</section>
+    <section><h2 className="font-semibold mb-3">{ar ? "الطلبات الجارية" : "Open requests"}</h2>{open.length ? <ul className="space-y-2">{open.map(s => <li key={s.id} className="border-b border-border py-2 flex justify-between gap-3"><span>{at(lang, `sub.module.${s.module}` as AccessKey)}</span><span className="text-sm text-muted-foreground">{at(lang, `sub.status.${s.status}` as AccessKey)} · {s.submitted_at ? new Date(s.submitted_at).toLocaleDateString(lang) : "—"}</span></li>)}</ul> : <p className="text-muted-foreground">{ar ? "لا توجد طلبات جارية" : "No open requests"}</p>}</section>
   </div>;
 }

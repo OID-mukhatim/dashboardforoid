@@ -9,7 +9,32 @@ export const loadSubmissionData = createServerFn({ method: "GET" }).middleware([
     context.supabase.from("notifications").select("*").order("created_at", { ascending:false }).limit(100),
   ]);
   for (const r of [submissions, items, notifications]) if(r.error) throw new Error(r.error.message);
-  return { submissions: submissions.data ?? [], items: items.data ?? [], notifications: notifications.data ?? [] };
+  const [orgs, partnerships, partners, followups, results, assessments] = await Promise.all([
+    context.supabase.from("organizations").select("id,name_ar,name_en"),
+    context.supabase.from("partnerships").select("id,code,partner_id"),
+    context.supabase.from("partners").select("id,name_ar,name_en"),
+    context.supabase.from("partnership_followups").select("id,partnership_id,project"),
+    context.supabase.from("partnership_results").select("id,partnership_id,project"),
+    context.supabase.from("partnership_assessments").select("id,partnership_id,project"),
+  ]);
+  for (const r of [orgs, partnerships, partners, followups, results, assessments]) if(r.error) throw new Error(r.error.message);
+  const titles: Record<string,{ar:string;en:string}>={};
+  for(const i of items.data??[]) {
+    const payload=(i.payload??{}) as Record<string,unknown>;
+    const base=(i.base_values??{}) as Record<string,unknown>;
+    const records=i.table_name==="partnership_followups"?followups.data:i.table_name==="partnership_results"?results.data:assessments.data;
+    const child=records?.find(r=>r.id===i.record_id);
+    const pid=i.table_name==="partnerships"?i.record_id:payload['partnership_id']??base['partnership_id']??child?.partnership_id;
+    const p=partnerships.data?.find(p=>p.id===pid);
+    const partner=partners.data?.find(a=>a.id===(payload['partner_id']??base['partner_id']??p?.partner_id??(i.table_name==="partners"?i.record_id:null)));
+    const code=String(payload['code']??base['code']??p?.code??'');
+    const project=String(payload['project']??base['project']??child?.project??'');
+    titles[i.id]={ar:[code,partner?.name_ar??partner?.name_en??payload['name_ar']??'',project].filter(Boolean).join(' — '),en:[code,partner?.name_en??partner?.name_ar??payload['name_en']??'',project].filter(Boolean).join(' — ')};
+  }
+  const {readActorNames}=await import("../actor-names.server");
+  const users=await readActorNames((submissions.data??[]).flatMap(s=>[s.submitted_by,s.reviewed_by,s.approved_by]));
+  return { submissions: submissions.data ?? [], items: items.data ?? [], notifications: notifications.data ?? [], organizations:orgs.data??[], itemTitles:titles, users };
+
 });
 export const stageRows = createServerFn({ method:"POST" }).middleware([requireSupabaseAuth]).inputValidator((d:unknown) => z.object({orgId:z.string().min(1), rows:z.array(z.object({table:z.enum(TABLES), row:z.record(z.unknown())})).min(1).max(10)}).parse(d)).handler(async ({data,context}) => {
   // A single database transaction owns the whole editor action.

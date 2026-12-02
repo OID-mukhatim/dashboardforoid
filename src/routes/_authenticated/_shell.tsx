@@ -11,7 +11,6 @@ import { computeProfileFromLive, type InstitutionProfile } from "@/lib/oid-compo
 import { ORGS, GAP_AXES, type OrgId } from "@/lib/oid-data";
 import { useDashboardSnapshotQuery, getLiveGapValue } from "./sections/_shared";
 import { ScrollText, Building as BuildingIcon } from "lucide-react";
-import { NotificationsPanel } from "@/components/oid/NotificationsPanel";
 import { InstitutionProfileDrawer } from "@/components/oid/InstitutionProfileDrawer";
 import { useLiveTimeline } from "@/lib/timeline-live";
 import { useTaskRequest } from "@/lib/tasks-store";
@@ -32,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/_shell")({
 
 type SectionId =
   | "dashboard" | "kpis" | "reports" | "activities" | "gaps" | "governance"
-  | "financial" | "finance" | "partnerships" | "profiles" | "initiatives" | "office" | "upload" | "terminology" | "audit" | "organizations";
+  | "financial" | "finance" | "partnerships" | "profiles" | "initiatives" | "office" | "upload" | "terminology" | "audit" | "organizations" | "users";
 type FinanceSectionId = "finance/reports" | "finance/audit" | "finance/advisor";
 
 type NavItem = { id: SectionId | FinanceSectionId; label: string; icon: any; adminOnly?: boolean };
@@ -56,6 +55,7 @@ const buildNav = (t: (p: string) => string): { group: string; items: NavItem[] }
     { id: "office", label: t("nav.office"), icon: Building2 },
   ]},
   { group: t("nav.groupTools"), items: [
+    { id: "users", label: t("header.users"), icon: Shield, adminOnly: true },
     { id: "upload", label: t("nav.upload"), icon: Upload },
     { id: "terminology", label: t("nav.terminology"), icon: Languages, adminOnly: true },
     { id: "audit", label: t("nav.audit"), icon: ScrollText, adminOnly: true },
@@ -171,7 +171,6 @@ function Header({ onNavigate }: { onNavigate: (s: SectionId) => void }) {
             <FileBarChart size={16} />
             <span>{t("header.execReport")}</span>
           </button>
-          <NotificationsPanel onNavigate={(s) => onNavigate(s as SectionId)} />
           <NotificationBell />
           <button onClick={signOut} className="p-2 rounded-lg hover:bg-white/15 transition" title={t("header.signOut")}>
             <LogOut size={18} />
@@ -260,6 +259,7 @@ function Sidebar({ current, onChange }: { current: SectionId | FinanceSectionId;
       <div className="p-4 space-y-5">
         {nav.map((g, gi) => {
           const items = (layout[gi] ?? []).map((id) => itemsById.get(id)).filter((it):it is NavItem => !!it && canSeeSection(role, it.id));
+          if (!items.length) return null;
           const groupOver = dragOverGroup === gi && !dragOverId;
           return (
           <div

@@ -29,9 +29,12 @@ export async function readFinance(sb: SupabaseClient<Database>) {
     events,
   ])
     if (r.error) throw new Error(r.error.message);
+  const {readActorNames}=await import("../actor-names.server");
+  const users=await readActorNames((reports.data??[]).flatMap(r=>[r.approved_by,r.prepared_by,r.reviewed_by]));
   const clean = <T extends { id: string; report_id: string }>(rows: T[], rid: string) =>
     rows.filter((r) => r.report_id === rid).map(({ id, report_id, ...r }) => r);
   return {
+    users,
     reports: (reports.data ?? []).map((r) => ({
       ...r,
       lines: clean(lines.data ?? [], r.id),

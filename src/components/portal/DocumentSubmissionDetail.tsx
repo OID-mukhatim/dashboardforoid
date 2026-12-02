@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import type { Submission } from "./SubmissionDetail";
 import { displayValue } from "./SubmissionDetail";
-import { transitionSubmission } from "@/lib/submissions/submissions.functions";
+import { loadSubmissionData, transitionSubmission } from "@/lib/submissions/submissions.functions";
 import { approvePerfDocument, loadReviewerChanges, resolvePerfCorrection } from "@/lib/perf/documents.functions";
 import { loadPerfData } from "@/lib/perf/imports.functions";
 import { loadReportExtras } from "@/lib/reports/reports.functions";
@@ -28,14 +28,23 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
   const { lang } = useLang(); const ar = lang === "ar"; const t = (k: Parameters<typeof at>[1]) => at(lang, k);
   const { isAdmin, role } = useAuth(); const office = role === "admin" || role === "staff" || role === "developer";
   const qc = useQueryClient(); const transition = useServerFn(transitionSubmission), approve = useServerFn(approvePerfDocument), resolve = useServerFn(resolvePerfCorrection);
+  const actorFn = useServerFn(loadSubmissionData);
+  const {data:actors}=useQuery({queryKey:["submission-data"],queryFn:()=>actorFn()});
   const changesFn = useServerFn(loadReviewerChanges); const perfFn = useServerFn(loadPerfData); const extrasFn = useServerFn(loadReportExtras);
   const { data: changes = [] } = useQuery({ queryKey: ["reviewer-changes", s.id], queryFn: () => changesFn({ data: { id: s.id } }) });
+  const visibleChanges = changes.map(c => ({...c, changed_fields:(c.changed_fields??[]).filter(f=>!["snapshot","approved_at","approved_by","status","updated_at","submission_id","record_id","id","plan_id","created_at"].includes(f))})).filter(c=>c.changed_fields.length>0);
   const isReport = s.module === "quarterly_report" || s.module === "annual_report";
   const { data: perf } = useQuery({ queryKey: ["perf-data"], queryFn: () => perfFn(), enabled: isAdmin && isReport });
   const { data: extras } = useQuery({ queryKey: ["report-extras"], queryFn: () => extrasFn(), enabled: isAdmin && isReport });
   const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
   const moduleKey = `sub.module.${s.module}` as Parameters<typeof at>[1];
   const documentLink = isReport || s.module === "correction_request" ? "/reports" : "/kpis";
+  function renderChangeValue(value:unknown,field:string):React.ReactNode {
+    if(value==null)return "—";
+    if(typeof value==="string" && field.endsWith("_by"))return actors?.users[value]??"—";
+    if(Array.isArray(value))return <ul className="space-y-2">{value.map((row,i)=><li key={i}>{row && typeof row==="object" ? Object.entries(row).filter(([k])=>!["id","plan_id","kpi_id"].includes(k)).map(([k,v])=><p key={k}><strong>{fieldLabel(k,lang)}: </strong>{displayValue(v,k,lang)}</p>) : String(row)}</li>)}</ul>;
+    return displayValue(value,field,lang);
+  }
   async function refresh() { await Promise.all([qc.invalidateQueries({ queryKey: ["submission-data"] }), qc.invalidateQueries({ queryKey: ["perf-data"] }), qc.invalidateQueries({ queryKey: ["reviewer-changes", s.id] })]); }
   async function run(work: () => Promise<unknown>) { setBusy(true); try { await work(); await refresh(); toast.success(t("sub.done")); } catch (e) { toast.error(e instanceof Error ? e.message : "error"); } finally { setBusy(false); } }
   async function approveDocument() {
@@ -54,8 +63,8 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
     <div className="flex flex-wrap items-center gap-3"><strong>{t(moduleKey)}</strong><span>{t(`sub.status.${s.status as "submitted"}`)}</span><Link to={documentLink} className="text-primary underline">{t("portal.document")}</Link></div>
     {s.return_note && <p className="border-s-4 border-warning bg-muted p-3 whitespace-pre-wrap">{s.return_note}</p>}
     {s.request_note && <section><h2 className="font-semibold">{t("portal.correctionReason")}</h2><p className="whitespace-pre-wrap">{s.request_note}</p></section>}
-    {s.response_note && <section><h2 className="font-semibold">{t("portal.response")}</h2><p className="whitespace-pre-wrap">{s.response_note}</p><p className="text-sm text-muted-foreground">{s.resolution}</p></section>}
-    <section className="space-y-3"><h2 className="font-semibold">{t("portal.reviewerChanges")}</h2>{!changes.length ? <p className="text-sm text-muted-foreground">{ar ? "لا توجد تعديلات مراجعة" : "No reviewer changes"}</p> : changes.map((c, i) => <div key={`${c.record_id}-${i}`} className="border-b border-border pb-3"><p className="text-sm text-muted-foreground">{c.changed_by_name} · {new Date(c.changed_at).toLocaleString(lang)}</p><table className="oid-table w-full mt-2"><thead><tr><th>{ar ? "الحقل" : "Field"}</th><th>{t("sub.before")}</th><th>{t("sub.after")}</th></tr></thead><tbody>{(c.changed_fields ?? []).map(field => <tr key={field}><td>{fieldLabel(field, lang)}</td><td>{displayValue(jsonRecord(c.old_data)[field], field, lang)}</td><td>{displayValue(jsonRecord(c.new_data)[field], field, lang)}</td></tr>)}</tbody></table></div>)}</section>
+    {s.response_note && <section><h2 className="font-semibold">{t("portal.response")}</h2><p className="whitespace-pre-wrap">{s.response_note}</p><p className="text-sm text-muted-foreground">{s.resolution ? t(`sub.resolution.${s.resolution}` as Parameters<typeof at>[1]) : "—"}</p></section>}
+    <section className="space-y-3"><h2 className="font-semibold">{t("portal.reviewerChanges")}</h2>{!visibleChanges.length ? <p className="text-sm text-muted-foreground">{ar ? "لا توجد تعديلات مراجعة" : "No reviewer changes"}</p> : visibleChanges.map((c, i) => <div key={`${c.record_id}-${i}`} className="border-b border-border pb-3"><p className="text-sm text-muted-foreground">{c.changed_by_name} · {new Date(c.changed_at).toLocaleString(lang)}</p><table className="oid-table w-full mt-2"><thead><tr><th>{ar ? "الحقل" : "Field"}</th><th>{t("sub.before")}</th><th>{t("sub.after")}</th></tr></thead><tbody>{(c.changed_fields ?? []).map(field => <tr key={field}><td>{fieldLabel(field, lang)}</td><td>{renderChangeValue(jsonRecord(c.old_data)[field],field)}</td><td>{renderChangeValue(jsonRecord(c.new_data)[field],field)}</td></tr>)}</tbody></table></div>)}</section>
     {!readOnly && office && ["submitted", "reviewed"].includes(s.status) && s.module !== "correction_request" && <div className="space-y-3"><label className="grid gap-1 text-sm">{t("sub.returnNote")}<Textarea value={note} onChange={e => setNote(e.target.value)}/></label><div className="flex flex-wrap gap-2">{(s.status === "submitted" || isAdmin) && <Button variant="outline" disabled={busy || !note.trim()} onClick={() => run(() => transition({ data: { id: s.id, action: "return", note, itemNotes: {}, resolutions: {} } }))}>{t("sub.return")}</Button>}{s.status === "submitted" && <Button variant="secondary" disabled={busy} onClick={() => run(() => transition({ data: { id: s.id, action: "review", note: "", itemNotes: {}, resolutions: {} } }))}>{t("sub.markReviewed")}</Button>}{isAdmin && <Button disabled={busy || (isReport && (!perf || !extras))} onClick={approveDocument}>{t("sub.approve")}</Button>}</div></div>}
     {!readOnly && isAdmin && s.module === "correction_request" && ["submitted", "reviewed"].includes(s.status) && <div className="space-y-3"><label className="grid gap-1 text-sm">{t("portal.response")}<Textarea value={note} onChange={e => setNote(e.target.value)}/></label><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy || !note.trim()} onClick={() => run(() => resolve({ data: { id: s.id, decision: "rejected", note } }))}>{ar ? "رفض الطلب" : "Reject request"}</Button><Button variant="secondary" disabled={busy || !note.trim()} onClick={() => run(() => resolve({ data: { id: s.id, decision: "corrected", note } }))}>{ar ? "إغلاق بعد التصحيح" : "Close after correction"}</Button><Button disabled={busy || !note.trim()} onClick={() => run(() => resolve({ data: { id: s.id, decision: "reopened", note } }))}>{ar ? "إغلاق بعد إعادة الفتح" : "Close after reopening"}</Button></div></div>}
   </section>;

@@ -51,7 +51,7 @@ export function PlanApproval({
       <div className="flex flex-wrap items-center gap-3">
         <strong>{t(plan.status)}</strong>
         <span className="text-xs text-muted-foreground">
-          {t("prepared")}: {plan.prepared_by || "—"}
+          {t("prepared")}: {who(plan.prepared_by)}
         </span>
         <span className="text-xs text-muted-foreground">
           {t("approvedBy")}: {who(plan.approved_by)} ·{" "}

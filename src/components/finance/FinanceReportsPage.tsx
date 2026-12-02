@@ -87,7 +87,8 @@ export function FinanceReportsPage() {
                   snapshot: selected,
                   orgName: org?.nameAr ?? orgId,
                   period,
-                  approvedBy: current?.approved_by === user?.id ? (user?.email ?? null) : null,
+                  users: data.users,
+                  approvedBy: current?.approved_by ? (data.users[current.approved_by] ?? null) : null,
                   approvedAt: current?.approved_at ?? null,
                 })
               }
@@ -310,7 +311,7 @@ export function FinanceReportsPage() {
                     if (!r.ok) throw new Error("template_unavailable");
                     downloadBytes(
                       exportFinanceTemplate(new Uint8Array(await r.arrayBuffer()), selected.data),
-                      `OID-${orgId}-Finance-${year}-${period}.xlsx`,
+                      `OID-${orgId}-${year}-${period}-التقرير-المالي.xlsx`,
                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     );
                   })
@@ -329,7 +330,7 @@ export function FinanceReportsPage() {
                   : ar
                     ? "مسودة"
                     : "Draft"}
-                {current.approved_by === user?.id && <> · {user?.email}</>}
+                {current.approved_by && <> · {data.users[current.approved_by] ?? "—"}</>}
               </span>
             )}
           </div>
@@ -351,7 +352,7 @@ export function FinanceReportsPage() {
                     className="w-full h-10 rounded-md border border-input bg-background px-2"
                     type={key === "annual_budget" ? "number" : "text"}
                     readOnly={!canEdit || busy}
-                    value={editData[key] ?? ""}
+                    value={key !== "annual_budget" && !canEdit ? (data.users[String(editData[key])] ?? editData[key] ?? "") : editData[key] ?? ""}
                     onChange={(e) =>
                       setDraft({
                         ...editData,

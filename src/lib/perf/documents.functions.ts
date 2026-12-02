@@ -56,7 +56,9 @@ export const loadReviewerChanges = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     const r = await context.supabase.rpc("submission_reviewer_changes", { p_id: data.id });
     if (r.error) throw new Error(r.error.message);
-    return r.data ?? [];
+    const {readActorNames}=await import("../actor-names.server");
+    const names=await readActorNames((r.data??[]).map(c=>c.changed_by));
+    return (r.data??[]).map(c=>({...c,changed_by_name:names[c.changed_by]??c.changed_by_name}));
   });
 
 export const generatePerfReminders = createServerFn({ method: "POST" })

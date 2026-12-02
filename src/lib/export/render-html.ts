@@ -15,7 +15,7 @@ export function renderPrintHtml(doc: ReportDocument): string {
       const rows = b.rows.length ? b.rows.map((r) => `<tr>${b.columns.map((c, j) => `<td class="${c.computed ? "calc" : ""} ${typeof r[j] === "number" ? "num" : ""}">${fmt(r[j] ?? null)}</td>`).join("")}</tr>`).join("")
         : `<tr><td colspan="${b.columns.length}">${EMPTY_SECTION}</td></tr>`;
       const tot = b.totalsRow ? `<tr class="total">${b.columns.map((_, j) => `<td>${fmt(b.totalsRow?.[j] ?? null)}</td>`).join("")}</tr>` : "";
-      return `<table><thead><tr>${b.columns.map((c) => `<th>${bi(c.ar, c.en)}</th>`).join("")}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
+      return `<table${b.columns.length > 14 ? ' class="wide-table"' : ''}><thead><tr>${b.columns.map((c) => `<th>${bi(c.ar, c.en)}</th>`).join("")}</tr></thead><tbody>${rows}${tot}</tbody></table>`;
     }).join("") : `<p class="text">${EMPTY_SECTION}</p>`;
     const head = i === 0 ? `<div class="office">${esc(OFFICE_AR)}<br><span class="en">${esc(OFFICE_EN)}</span></div>
       <div class="title">${bi(doc.titleAr, doc.titleEn)}</div><div class="meta">${esc(metaLine(doc))}</div>` : "";
@@ -35,6 +35,7 @@ h2{background:#${COLORS.title};color:#fff;font-size:14pt;padding:6px 10px;margin
 .sub{background:#${COLORS.header};font-weight:700;padding:5px 10px;margin:6px 0;font-size:12pt}
 .en{font-size:.82em;opacity:.85;font-weight:400}
 table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:10pt} th,td{border:1px solid #bfbfbf;padding:4px 6px;text-align:right;vertical-align:middle}
+.wide-table{table-layout:fixed;font-size:7pt}.wide-table th,.wide-table td{font-size:7pt;padding:3px 2px;overflow-wrap:anywhere}.wide-table .en{font-size:6pt}
 thead{display:table-header-group} tr{break-inside:avoid}
 th{background:#${COLORS.header};font-weight:700;text-align:center;font-size:10.5pt} td.num{text-align:center;font-variant-numeric:tabular-nums}
 td.calc{background:#${COLORS.computed}} tr.total td{background:#${COLORS.title};color:#fff;font-weight:700;font-size:10pt}

@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { previewPerfImport, approvePerfImport, YEAR_CLOSED_MESSAGE } from "@/lib/perf/imports.functions";
+import { at } from "@/lib/access/text";
 import { useLang } from "@/lib/lang-context";
 import { perfText, issueText, fieldLabel, formatNumber } from "@/lib/perf/ui-text";
 import { Button } from "@/components/ui/button";
@@ -225,11 +226,12 @@ export function PerformanceImportPanel({ initialYear, initialOrgId }: { initialY
           {preview.rejected.length > 0 && (
             <div className="space-y-2" data-testid="import-rejected-rows">
               <h4 className="font-semibold">{lang === "ar" ? `سطور مرفوضة (${preview.rejected.length})` : `Rejected rows (${preview.rejected.length})`}</h4>
-              <table className="oid-table w-full"><thead><tr><th>{t("code")}</th><th>{t("field")}</th><th>{t("before")}</th><th>{t("after")}</th><th>{lang === "ar" ? "السبب" : "Reason"}</th></tr></thead><tbody>
-                {preview.rejected.map((r, i) => <tr key={i}><td dir="ltr">{r.code}</td><td>{fieldLabel(r.field, lang)}</td><td><Value field={r.field} value={r.before} /></td><td><Value field={r.field} value={r.after} /></td><td>{lang === "ar" ? ({ goals_locked: "الأهداف معتمدة والتعريف مقفل", matrix_locked: "المصفوفة معتمدة والحقل مقفل", quarter_locked: "الربع مرسل أو معتمد", identity_missing: "المؤشر غير موجود في الخطة", import_state_locked: "حالة الخطة لا تسمح بهذا القسم" } as Record<string, string>)[r.reason] ?? r.reason : r.reason}</td></tr>)}
+              <table className="oid-table w-full"><thead><tr><th>{fieldLabel("code", lang)}</th><th>{t("field")}</th><th>{t("before")}</th><th>{t("after")}</th><th>{lang === "ar" ? "السبب" : "Reason"}</th></tr></thead><tbody>
+                {preview.rejected.map((r, i) => <tr key={i}><td dir="ltr">{r.code}</td><td>{fieldLabel(r.field, lang)}</td><td><Value field={r.field} value={r.before} /></td><td><Value field={r.field} value={r.after} /></td><td>{issueText(r.reason, lang)}</td></tr>)}
               </tbody></table>
             </div>
           )}
+          {preview.parsed.activities.length > 0 && <section data-testid="import-accepted-activities" className="space-y-2"><h4 className="font-semibold">{at(lang,"import.acceptedActivities")} ({preview.parsed.activities.length})</h4><table className="oid-table w-full"><thead><tr><th>{fieldLabel("title",lang)}</th><th>{fieldLabel("quarter",lang)}</th><th>{fieldLabel("activity_type",lang)}</th></tr></thead><tbody>{preview.parsed.activities.map((a,i)=><tr key={i}><td>{a.title}</td><td>{a.quarter}</td><td><Value field="activity_type" value={a.activity_type}/></td></tr>)}</tbody></table></section>}
           {preview.kept.length > 0 && <p className="text-sm text-muted-foreground">{lang === "ar" ? `${preview.kept.length} مؤشرات غير موجودة في الملف بقيت دون حذف.` : `${preview.kept.length} indicators missing from the file were kept.`}</p>}
           {preview.annualStatsDiff && (
             <div className="space-y-2" data-testid="annual-stats-diff">

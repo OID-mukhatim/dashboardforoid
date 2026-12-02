@@ -1,10 +1,38 @@
-import { useQuery,useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { loadSubmissionData,markNotifications } from "@/lib/submissions/submissions.functions";
+import { loadSubmissionData, markNotifications } from "@/lib/submissions/submissions.functions";
 import { useLang } from "@/lib/lang-context";
-import { at,ACCESS_TEXT_KEYS,type AccessKey } from "@/lib/access/text";
+import { at, ACCESS_TEXT_KEYS, type AccessKey } from "@/lib/access/text";
 import { Button } from "@/components/ui/button";
-import { Popover,PopoverContent,PopoverTrigger } from "@/components/ui/popover";
-import { Bell } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Bell, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-export function NotificationBell(){const {lang,dir}=useLang();const {active,user}=useAuth();const load=useServerFn(loadSubmissionData),mark=useServerFn(markNotifications),qc=useQueryClient();const {data}=useQuery({queryKey:["submission-data",user?.id],queryFn:()=>load(),enabled:active});const list=data?.notifications??[],count=list.filter(n=>!n.read_at).length;return <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" className="relative" title={at(lang,"notif.title")} aria-label={at(lang,"notif.title")}><Bell size={18}/>{count>0&&<span className="absolute -top-1 -end-1 bg-destructive text-destructive-foreground rounded-full text-xs w-5 h-5 flex justify-center items-center">{count}</span>}</Button></PopoverTrigger><PopoverContent dir={dir} className="w-80"><div className="flex justify-between items-center mb-3"><h3 className="font-semibold">{at(lang,"notif.title")}</h3><Button size="sm" variant="ghost" disabled={!count} onClick={async()=>{await mark();await qc.invalidateQueries({queryKey:["submission-data"]});}}>{at(lang,"notif.markAll")}</Button></div><div className="max-h-96 overflow-y-auto space-y-2">{!list.length&&<p className="text-muted-foreground text-sm">{at(lang,"notif.empty")}</p>}{list.map(n=>{const key=`notif.${n.type}` as AccessKey;return <a key={n.id} href={n.link??"/"} className={`block p-2 border-b border-border text-sm ${!n.read_at?"bg-muted":""}`}><strong>{ACCESS_TEXT_KEYS.includes(key)?at(lang,key):n.title}</strong><span className="block text-xs text-muted-foreground">{n.body} · {new Date(n.created_at).toLocaleString(lang)}</span></a>;})}</div></PopoverContent></Popover>;}
+import { useLiveAlerts } from "@/lib/use-live-alerts";
+
+export function NotificationBell() {
+  const { lang, dir, t } = useLang(); const { active, user, profile } = useAuth();
+  const load = useServerFn(loadSubmissionData), mark = useServerFn(markNotifications), qc = useQueryClient();
+  const { data } = useQuery({ queryKey: ["submission-data", user?.id], queryFn: () => load(), enabled: active });
+  const { data: allAlerts = [], isError, isPending } = useLiveAlerts();
+  const orgId = profile?.org_id;
+  const list = data?.notifications ?? [];
+  const alerts = orgId ? allAlerts.filter(a => a.org_id === orgId) : allAlerts;
+  const unread = list.filter(n => !n.read_at).length;
+  const count = unread + alerts.length;
+  const readable = (text: string | null) => {
+    let out = text ?? "";
+    for (const org of data?.organizations ?? []) out = out.split(/([\s·،:]+)/).map(token => token === org.id ? (lang === "ar" ? org.name_ar : org.name_en) : token).join("");
+    for (const key of ACCESS_TEXT_KEYS) {
+      if (key.startsWith("sub.module.") || key.startsWith("sub.status.")) out = out.split(/([\s·،:]+)/).map(token => token === key || token === key.slice(key.lastIndexOf(".") + 1) ? at(lang, key) : token).join("");
+    }
+    return out;
+  };
+  return <Popover><PopoverTrigger asChild><Button variant="ghost" size="icon" className="relative" title={at(lang, "notif.bell")} aria-label={at(lang, "notif.bell")}><Bell size={18}/>{count > 0 && <span className="absolute -top-1 -end-1 bg-destructive text-destructive-foreground rounded-full text-xs min-w-5 h-5 px-1 flex justify-center items-center">{count}</span>}</Button></PopoverTrigger>
+    <PopoverContent dir={dir} align="end" className="w-96 max-w-[calc(100vw-2rem)]">
+      <Tabs defaultValue="notifications" dir={dir}><TabsList className="w-full"><TabsTrigger value="notifications" className="flex-1">{at(lang, "notif.title")} ({unread})</TabsTrigger><TabsTrigger value="alerts" className="flex-1">{at(lang, "notif.alerts")} ({alerts.length})</TabsTrigger></TabsList>
+        <TabsContent value="notifications"><div className="flex justify-end mb-2"><Button size="sm" variant="ghost" disabled={!unread} onClick={async () => { await mark(); await qc.invalidateQueries({ queryKey: ["submission-data"] }); }}>{at(lang, "notif.markAll")}</Button></div><div className="max-h-96 overflow-y-auto space-y-2">{!list.length && <p className="text-muted-foreground text-sm">{at(lang, "notif.empty")}</p>}{list.map(n => { const key = `notif.${n.type}` as AccessKey; return <a key={n.id} href={n.link ?? "/"} className={`block p-2 border-b border-border text-sm ${!n.read_at ? "bg-muted" : ""}`}><strong>{ACCESS_TEXT_KEYS.includes(key) ? at(lang, key) : readable(n.title)}</strong><span className="block text-xs text-muted-foreground break-words">{readable(n.body)} · {new Date(n.created_at).toLocaleString(lang)}</span></a>; })}</div></TabsContent>
+        <TabsContent value="alerts"><div className="max-h-96 overflow-y-auto space-y-2">{!alerts.length && <p className="text-muted-foreground text-sm">{isError ? t("notifications.loadError") : isPending ? t("dashboard.loading") : t("dashboard.noAlerts")}</p>}{alerts.map(a => <a key={a.id} href={orgId ? "/portal" : `/${a.section}`} className="flex gap-2 border-b border-border py-3 text-sm"><AlertTriangle size={16} className={a.severity === "critical" ? "text-destructive shrink-0" : "text-warning shrink-0"}/><span><strong>{readable(a.title)}</strong><span className="block text-xs text-muted-foreground break-words">{readable(a.message)}</span></span></a>)}</div></TabsContent>
+      </Tabs>
+    </PopoverContent></Popover>;
+}

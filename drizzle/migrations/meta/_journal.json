@@ -260,6 +260,20 @@
       "when": 1796129171293,
       "tag": "0036_translation_import_admin_only",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796198696799,
+      "tag": "0037_portal_repairs_scopes_and_safe_correction",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796198855116,
+      "tag": "0038_organization_alert_finance_source",
+      "breakpoints": true
     }
   ]
 }

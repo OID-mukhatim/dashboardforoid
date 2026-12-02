@@ -24,3 +24,8 @@
 - Partnership changes by non-admins go only through submissions/submission_items and SECURITY DEFINER transition RPCs (stage, submit, review, return, approve); approval applies items atomically with field-level conflict detection and records submission_id in the audit log.
 - The test institution (organizations.is_test) is excluded from the shared org registry's active lists so dashboards, comparisons and network totals never include it.
 - Performance goals, matrices and reports use submissions.record_id as document workflow records; organization edits are draft-only, reviewer edits inherit submission_id in the audit trigger, and approval RPCs call the existing plan/report approval functions so frozen snapshots and engine results remain unchanged.
+
+- Actor display names are resolved only for identifiers obtained through caller-scoped rows; privileged lookups return names/email fallback, never account credentials, so frozen snapshots remain unchanged.
+- Quarter activity import eligibility is shared by a pure preview helper and guarded again inside the transactional import; this keeps open quarters editable without weakening submitted/approved locks.
+- One notification bell renders both existing alert rules and submission events; organization scoping is enforced by authenticated sources, not only client filtering.
+- perf_correct uses fixed statements for whitelisted tables/actions/quarter fields, with active-admin validation first; eliminating dynamic commands preserves outcomes while closing the injection surface.

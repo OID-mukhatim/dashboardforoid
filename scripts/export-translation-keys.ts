@@ -1,7 +1,8 @@
 import ExcelJS from "exceljs";
-import { ACCESS_TRANSLATIONS, PHASE2_ACCESS_KEYS } from "../src/lib/access/text";
+import { ACCESS_TRANSLATIONS, PHASE2_ACCESS_KEYS, REPAIR_ACCESS_KEYS } from "../src/lib/access/text";
 
 const output = process.argv[2] ?? "public/downloads/OID-Translation-Keys-Phases-1-2.xlsx";
+const repairs = new Set<string>(REPAIR_ACCESS_KEYS);
 const phase2 = new Set<string>(PHASE2_ACCESS_KEYS);
 const workbook = new ExcelJS.Workbook();
 const sheet = workbook.addWorksheet("مفاتيح الترجمة", { views: [{ rightToLeft: true }] });
@@ -12,7 +13,7 @@ sheet.columns = [
   { header: "جديد", key: "new", width: 16 },
 ];
 for (const [key, values] of Object.entries(ACCESS_TRANSLATIONS)) {
-  sheet.addRow({ key, ar: values[0], en: values[1], new: phase2.has(key) ? "المرحلة 2" : "المرحلة 1" });
+  sheet.addRow({ key, ar: values[0], en: values[1], new: repairs.has(key) ? "إصلاحات" : phase2.has(key) ? "المرحلة 2" : "المرحلة 1" });
 }
 sheet.getRow(1).font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } };
 sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF173F35" } };

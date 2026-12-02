@@ -4,6 +4,7 @@ import { parseTemplate } from "./parser";
 import { normalize } from "./dictionary";
 import { DEFINITION_FIELDS, definitionDiffs, validateMatrix, mergeActuals, type DefinitionDiff } from "./validation";
 import { scorePlan } from "./engine";
+import { partitionImportActivities, type QuarterState } from "./import-quarter-rules";
 import type { KPI, ReportValue } from "./types";
 
 const OPTIONAL_FIELDS = ["description", "department", "calculation_formula", "data_sources", "related_kpis", "enablers", "notes"] as const;
@@ -61,6 +62,7 @@ export async function buildPreview(
   const kept: { code: string; name: string }[] = [];
   let diffs: DefinitionDiff[] = [];
   let lockedQuarters = new Set<string>();
+  const quarterStates = new Map<string, QuarterState>();
 
   if (plan) {
     const [{ data: rows, error: e }, { data: reports, error: re }] = await Promise.all([
@@ -78,6 +80,11 @@ export async function buildPreview(
     if (documents?.some((s) => s.record_id === plan.id && s.module === planModule)) throw new Error("document_at_office");
     const currentReport = reports?.find((r) => r.period === parsed.period);
     if (currentReport && documents?.some((s) => s.record_id === currentReport.id && s.module === "quarterly_report")) throw new Error("document_at_office");
+    if (reports?.some(r => r.period === "annual" && r.status === "approved")) quarterStates.set("all", "approved");
+    for (const r of reports ?? []) {
+      if (r.status === "approved") quarterStates.set(r.period, "approved");
+      else if (documents?.some(s => s.record_id === r.id && ["quarterly_report", "annual_report"].includes(s.module))) quarterStates.set(r.period, "submitted");
+    }
     lockedQuarters = new Set((reports ?? []).filter((r) => r.status === "approved" && r.period === "annual").map(() => "all"));
     for (const r of reports ?? []) {
       if (r.period !== "annual" && (r.status === "approved" || documents?.some((s) => s.record_id === r.id && s.module === "quarterly_report"))) lockedQuarters.add(r.period);
@@ -129,7 +136,7 @@ export async function buildPreview(
         for (const [index, field] of ACTUAL_FIELDS.entries()) {
           const q = index + 1;
           if ((lockedQuarters.has("all") || lockedQuarters.has(`Q${q}`)) && !same(old[field], k[field])) {
-            rejected.push({ code: k.code, field, reason: "quarter_locked", before: old[field], after: k[field] });
+            rejected.push({ code: k.code, field, reason: `quarter_${quarterStates.get(`Q${q}`) ?? quarterStates.get("all") ?? "approved"}:Q${q}`,  before: old[field], after: k[field] });
             k[field] = old[field];
           }
         }
@@ -142,7 +149,9 @@ export async function buildPreview(
     }
     parsed.kpis = accepted;
     for (const old of existing) if (!originalKpis.some((k) => (matched.get(k.code)?.code ?? k.code) === old.code)) kept.push({ code: old.code, name: old.name });
-    for (const a of parsed.activities) rejected.push({ code: a.title, field: "activities", reason: "import_state_locked", before: null, after: a.title });
+    const activityRows = partitionImportActivities(parsed.activities, plan.status, quarterStates);
+    parsed.activities = activityRows.accepted;
+    rejected.push(...activityRows.rejected);
     if (parsed.report.executive_summary || parsed.report.achievements.length || parsed.report.challenges.length || parsed.report.proposals.length || parsed.report.annual_stats.length)
       rejected.push({ code: parsed.period, field: "report", reason: "import_state_locked", before: null, after: parsed.period });
   }

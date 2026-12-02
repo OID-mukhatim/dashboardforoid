@@ -40,10 +40,11 @@ export function accountStatus(p: Pick<Profile, "is_active" | "expires_at">, now 
 }
 
 /** Sidebar section ids visible per role. */
-const TOOLS = ["upload", "terminology", "audit", "organizations"];
+const TOOLS = ["upload", "terminology", "audit", "organizations", "users"];
 export function canSeeSection(role: AppRole | null, id: string): boolean {
   if (!role) return false;
   if (role === "admin") return true;
+  if (id === "users") return false;
   if (isOrgRole(role)) return false;
   if (role === "staff") return !TOOLS.includes(id);
   if (role === "developer") return !TOOLS.includes(id) || id !== "organizations";

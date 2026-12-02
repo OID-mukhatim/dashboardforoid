@@ -41,10 +41,15 @@
 - [x] Accounts phase 1: 42-check real-session matrix passed; test accounts disabled.
 - [ ] Import batches/undo for non-partnership upload types (audit-trigger reversal) — now explicitly requested for performance-template imports in accounts/portal phase 2.
 - [ ] Explicit "show test institution" filter for admin/developer.
-- [ ] Accounts/portal phase 2: document submissions, reviewer edits, role transitions and notifications for goals, matrix and reports.
-- [ ] Accounts/portal phase 2: two-stage organization plan flow and atomic admin direct plan approval.
-- [ ] Accounts/portal phase 2: organization activity/report editing, office comment, correction requests and approved-only portal dashboard.
-- [ ] Accounts/portal phase 2: state-aware performance import preview, batch undo and organization restrictions without changing the engine or exporters.
-- [ ] Accounts/portal phase 2: due-date reminders, five portal tabs and inbox document detail/actions.
-- [ ] Accounts/portal phase 1 completion: account-state confirmations, development-only test runner, locked-write tests and translation workbook/import type.
-- [ ] Accounts/portal phase 2: real-session test matrix with the newly uploaded قالب-اختبار-ZF-Q2-4.xlsx, expected score values, screenshots and translation deliverable.
+- [x] Accounts/portal phase 2: document submissions, reviewer edits, role transitions and notifications for goals, matrix and reports.
+- [x] Accounts/portal phase 2: two-stage organization plan flow and atomic admin direct plan approval.
+- [x] Accounts/portal phase 2: organization activity/report editing, office comment, correction requests and approved-only portal dashboard.
+- [x] Accounts/portal phase 2: state-aware performance import preview, batch undo and organization restrictions without changing the engine or exporters.
+- [x] Accounts/portal phase 2: due-date reminders, five portal tabs and inbox document detail/actions.
+- [x] Accounts/portal phase 1 completion: account-state confirmations, development-only test runner, locked-write tests and translation workbook/import type.
+- [x] Accounts/portal phase 2: real-session test matrix with the newly uploaded قالب-اختبار-ZF-Q2-4.xlsx, expected score values, screenshots and translation deliverable.
+- [x] Post-phase-2 repairs: simultaneous office dashboard comparison and consistent source visibility, excluding test organization.
+- [x] Unified scoped bell; office identity/login selection; read-only submitted/approved portal reports; readable labels/users and names/export filenames.
+- [x] Specific quarter activity import acceptance/rejection with regression tests.
+- [x] Harden perf_correct preserving correction outcomes; before/after tests and security rescan.
+- [x] Full acceptance matrices, updated translation workbook, requested screenshots and disabled test accounts.
