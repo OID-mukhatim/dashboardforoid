@@ -29,3 +29,5 @@
 - Quarter activity import eligibility is shared by a pure preview helper and guarded again inside the transactional import; this keeps open quarters editable without weakening submitted/approved locks.
 - One notification bell renders both existing alert rules and submission events; organization scoping is enforced by authenticated sources, not only client filtering.
 - perf_correct uses fixed statements for whitelisted tables/actions/quarter fields, with active-admin validation first; eliminating dynamic commands preserves outcomes while closing the injection surface.
+- Dashboard and composite inputs are read by readDashboardSnapshot with the server client and approved-only filters (extractions approval_status, financial_reports status); permissions decide who sees the dashboard, never what enters it, so every office role gets identical numbers.
+- Extraction approval is set by a BEFORE INSERT trigger from the uploader's role and changed only through the admin-only set_extraction_approval RPC (guarded by a session flag), so the rule holds in the database, not just the UI.

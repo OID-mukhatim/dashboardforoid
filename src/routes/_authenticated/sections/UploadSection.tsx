@@ -18,6 +18,7 @@ import {
 
 import { useLang } from "@/lib/lang-context";
 import { useAuth } from "@/hooks/use-auth";
+import { ExtractionApprovalPanel } from "@/components/uploads/ExtractionApprovalPanel";
 import { TranslatableText } from "@/components/oid/TranslatableText";
 import { Button } from "@/components/ui/button";
 import { ImportPanel } from "@/components/partnerships/ImportPanel";
@@ -292,6 +293,7 @@ export function UploadSection() {
 
   return (
     <div className="space-y-6" dir={dir}>
+      {(role === "admin" || role === "staff" || role === "developer") && <ExtractionApprovalPanel />}
       <SectionTitle
         title={u("رفع البيانات وتحديثها")}
         subtitle={u("ملفات Excel / Word / PowerPoint / PDF — يُستخرج النص والأرقام تلقائياً")}

@@ -1,7 +1,9 @@
 /* Development-only acceptance. No application import or server endpoint. */
+import { cleanupTestNotifications } from './test-cleanup';
 import { createClient } from '@supabase/supabase-js';
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
+const RUN_STARTED_AT = new Date().toISOString();
 const url=process.env['SUPABASE_URL']??'',key=process.env['SUPABASE_PUBLISHABLE_KEY']??process.env['VITE_SUPABASE_PUBLISHABLE_KEY']??'';
 const service=createClient(url,process.env['SUPABASE_SERVICE_ROLE_KEY']??'',{auth:{persistSession:false}});
 const roles=['admin','staff','developer','viewer','org_manager','org_entry'] as const;
@@ -36,6 +38,7 @@ try{
  const approveStaff=await staff.rpc('approve_submission',{p_id:sub,p_resolutions:{}});assert('staff cannot approve',!!approveStaff.error);
  ok(await admin.rpc('approve_submission',{p_id:sub,p_resolutions:{}}));assert('admin atomically approves and institution reads back',ok(await manager.from('partnerships').select('notes').eq('id',partnership).single()).notes==='ملاحظة قبول المرحلة الأولى');
 }finally{
+ await cleanupTestNotifications(service as never, RUN_STARTED_AT);
  if(partnership)await service.from('partnerships').update({notes:oldNotes,updated_at:original?.['updated_at']}).eq('id',partnership);
  if(sub)await service.from('submissions').delete().eq('id',sub).eq('org_id','TESTORG');
  for(const id of Object.values(ids)){await service.from('user_roles').update({is_active:false}).eq('user_id',id);await service.auth.admin.updateUserById(id,{ban_duration:'876000h'});}

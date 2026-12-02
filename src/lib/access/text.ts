@@ -154,6 +154,10 @@ const T = {
   "notif.correction_requested": ["طلب تصحيح جديد", "New correction request"],
   "notif.correction_resolved": ["تم الرد على طلب التصحيح", "Correction request answered"],
   "notif.report_ready": ["تقرير الربع جاهز للإدخال", "Quarterly report is ready for entry"],
+  "notif.extraction_pending": ["استخراج مستند بانتظار اعتمادك", "A document extraction awaits your approval"],
+  "notif.extraction_approved": ["اعتُمد استخراج مستندك", "Your document extraction was approved"],
+  "notif.extraction_rejected": ["رُفض استخراج مستندك", "Your document extraction was rejected"],
+  "notif.extraction_revoked": ["سُحب اعتماد استخراج مستندك", "Approval of your document extraction was withdrawn"],
   "notif.report_due": ["اقترب موعد إرسال التقرير", "The report deadline is approaching"],
 } as const;
 

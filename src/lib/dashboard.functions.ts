@@ -35,6 +35,10 @@ export type LiveKpiEntry = {
 export type DashboardSnapshot = {
   matrix: Record<string, LiveMatrixEntry>;
   kpi: Record<string, LiveKpiEntry> | null;
+  header?: {
+    institutions: { id: string; staff_total: number | null; budget: number | null; branches: string | null }[];
+    partnerships: { org_id: string; status: string }[];
+  };
   totals: {
     kpisCount: number;
     orgsWithKpis: number;
@@ -48,8 +52,11 @@ export type DashboardSnapshot = {
 export const loadDashboardSnapshot = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // الصلاحية تحدد من يرى اللوحة (مكتب نشط)، لا ما يدخل حسابها
+    const { data: role } = await context.supabase.from("user_roles").select("role,is_active,expires_at").eq("user_id", context.userId).maybeSingle();
+    if (!role || !role.is_active || (role.expires_at && Date.parse(role.expires_at) <= Date.now()) || !["admin", "staff", "developer", "viewer"].includes(role.role)) throw new Error("forbidden");
     const { readDashboardSnapshot } = await import("./dashboard-snapshot.server");
-    return readDashboardSnapshot(context.supabase);
+    return readDashboardSnapshot();
   });
 
 export type InstitutionalProfileEntry = {

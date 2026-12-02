@@ -95,6 +95,7 @@ export function CompositeScoreCard({
                   )}
                 </span>
               </div>
+              {c.score === null && <p className="text-[11px] text-muted-foreground" data-testid="no-approved-data">{t("dashboard.noApprovedData")}</p>}
               <SourceLine source={sources?.[c.source]} />
             </div>
           );

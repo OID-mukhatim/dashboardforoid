@@ -1,10 +1,12 @@
 /* Development-only acceptance runner. No application route imports or exposes it. */
+import { cleanupTestNotifications } from './test-cleanup';
 import { createClient } from "@supabase/supabase-js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import * as XLSX from "xlsx";
 import { buildPreview } from "../src/lib/perf/import-core.server";
 import { buildReportSections } from "../src/lib/reports/build";
+const RUN_STARTED_AT = new Date().toISOString();
 
 const url = process.env.SUPABASE_URL ?? "";
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
@@ -207,6 +209,7 @@ try {
 } catch (e) {
   if (!results.some(r => r.status === "FAIL")) record("acceptance runner", "FAIL", e instanceof Error ? e.message : String(e));
 } finally {
+ await cleanupTestNotifications(service as never, RUN_STARTED_AT);
   if (clients.admin) {
     const fins = await service.from("fin_reports").select("id,status").eq("org_id", "TESTORG").eq("fiscal_year", 2099);
     for (const fin of fins.data ?? []) {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { loadPerfData } from "@/lib/perf/imports.functions";
-import { ORGS } from "@/lib/org-registry";
+import { ORGS, ALL_ORGS } from "@/lib/org-registry";
 import { useLang } from "@/lib/lang-context";
 import { perfText } from "@/lib/perf/ui-text";
 import { scorePlan } from "@/lib/perf/engine";
@@ -55,7 +55,7 @@ export function PerformanceSection() {
         <ExportMenu
           periods={{ value: period, options: ["Q1", "Q2", "Q3", "Q4"].map((q) => ({ value: q, label: q })) }}
           build={({ period: q }) => buildKpiDoc({ plan, kpis, period: q as Quarter, yearLabel: labelYear,
-            org: { id: orgId, nameAr: ORGS.find((o) => o.id === orgId)?.nameAr ?? orgId },
+            org: { id: orgId, nameAr: ALL_ORGS.find((o) => o.id === orgId)?.nameAr ?? orgId },
             approvedBy: plan.matrix_approved_by ? (data.users[plan.matrix_approved_by] ?? null) : null })}
         />) : undefined} />
       <div className="flex flex-wrap gap-3">
@@ -126,8 +126,8 @@ export function PerformanceSection() {
           <ExportTemplateButton
             input={{
               plan,
-              orgName: ORGS.find((o) => o.id === orgId)?.nameAr ?? orgId,
-              orgAbbr: ORGS.find((o) => o.id === orgId)?.abbr ?? orgId,
+              orgName: ALL_ORGS.find((o) => o.id === orgId)?.nameAr ?? orgId,
+              orgAbbr: ALL_ORGS.find((o) => o.id === orgId)?.abbr ?? orgId,
               period,
               kpis,
               activities,

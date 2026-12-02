@@ -21,9 +21,17 @@ function emptyMatrix(): LiveMatrixEntry {
     sources: {},
   };
 }
+/**
+ * «المعتمد فقط»: الحساب يُقرأ بعميل الخادم لا بصلاحيات المتصل، فيخرج الرقم نفسه لكل الأدوار.
+ * المصادر: استخراجات approval_status='approved'، التقارير المالية status='approved'،
+ * تقارير الأداء المعتمدة، والسجلات المباشرة للمكتب (gap_scores, governance_policies, institutions, partnerships).
+ * المعامل caller يُستخدم فقط لإبقاء التوقيع؛ الصلاحية على رؤية اللوحة تُفحص في الدالة المصادقة.
+ */
 export async function readDashboardSnapshot(
-  sb: SupabaseClient<Database>,
+  _caller?: SupabaseClient<Database>,
 ): Promise<DashboardSnapshot> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const sb = supabaseAdmin as SupabaseClient<Database>;
   await loadOrgRegistry(sb);
   const VALID_ORGS: OrgCode[] = activeOrgIds();
 
@@ -32,6 +40,7 @@ export async function readDashboardSnapshot(
     .from("document_extractions")
     .select("kind, entity_code, payload, created_at, file_name")
     .eq("kind", "institutional_matrix")
+    .eq("approval_status", "approved")
     .order("created_at", { ascending: false });
   if (exErr) throw exErr;
 
@@ -129,7 +138,8 @@ export async function readDashboardSnapshot(
     .order("period_order", { ascending: true });
   const { data: finRows } = await sb
     .from("financial_reports")
-    .select("org_id, approved_budget, actual_spending, updated_at");
+    .select("org_id, approved_budget, actual_spending, updated_at")
+    .eq("status", "approved");
   for (const code of VALID_ORGS) {
     let wSum = 0,
       wxSum = 0,
@@ -222,9 +232,18 @@ export async function readDashboardSnapshot(
     matrix[code].sources.kpi = { label: `تقرير ${label} المعتمد — ${c.approvedAt?.slice(0, 10) ?? ""}`, updatedAt: c.approvedAt };
   }
 
+  // رأس اللوحة: من السجلات المباشرة للمكتب، بالخادم نفسه
+  const [instRes, partRes] = await Promise.all([
+    sb.from("institutions").select("id, staff_total, budget, branches"),
+    sb.from("partnerships").select("org_id, status").not("org_id", "is", null),
+  ]);
   const snap: DashboardSnapshot = {
     matrix,
     kpi,
+    header: {
+      institutions: (instRes.data ?? []).filter((i) => VALID_ORGS.includes(i.id)),
+      partnerships: (partRes.data ?? []).filter((p) => VALID_ORGS.includes(String(p.org_id))) as { org_id: string; status: string }[],
+    },
     totals: {
       kpisCount: 0,
       orgsWithKpis: 0,

@@ -1,10 +1,12 @@
 /* Sandbox-only diagnostics. Never imported by application code. */
+import { cleanupTestNotifications } from './test-cleanup';
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { readDashboardSnapshot } from '../src/lib/dashboard-snapshot.server';
 import { computeProfileFromLive } from '../src/lib/oid-composite';
 import { ORGS } from '../src/lib/org-registry';
 import { scorePlan } from '../src/lib/perf/engine';
+const RUN_STARTED_AT = new Date().toISOString();
 const phase = process.argv[2] ?? 'before';
 const url = process.env['SUPABASE_URL'] ?? '';
 const key = process.env['SUPABASE_PUBLISHABLE_KEY'] ?? process.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ?? '';
@@ -52,3 +54,4 @@ if(phase==='after') {
  const office=comparison.filter(r=>r.role!=='viewer');if(office.some(r=>JSON.stringify(r.composites)!==JSON.stringify(office[0]?.composites)))throw new Error('office dashboard mismatch');
 }
 console.log(`${phase}: dashboard captured; valid correction, unchanged snapshot and invalid table/field/staff rejection verified`);
+await cleanupTestNotifications(service as never, RUN_STARTED_AT);

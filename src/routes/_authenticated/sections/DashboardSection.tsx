@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   Building2,
   Users,
@@ -88,32 +87,9 @@ export function DashboardSection() {
     return row;
   });
 
-  const { data: partnershipRows } = useQuery({
-    queryKey: ["partnership-registry-count"],
-    queryFn: async () => {
-      const {data,error} = await supabase.from("partnerships").select("org_id,status").not("org_id","is",null);
-      if(error) throw error;
-      return data ?? [];
-    },
-  });
-  const partnershipList = partnershipRows ?? [];
-
-  // بيانات المؤسسات (الموظفون/الموازنة/الفروع) من قاعدة البيانات فقط
-  const { data: dbInstitutions } = useQuery({
-    queryKey: ["institutions"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("institutions")
-        .select("id, staff_total, budget, branches");
-      return (data ?? []) as {
-        id: string;
-        staff_total: number | null;
-        budget: number | null;
-        branches: string | null;
-      }[];
-    },
-    staleTime: 60 * 1000,
-  });
+  // رأس اللوحة من لقطة الخادم نفسها، فيتطابق لكل الأدوار
+  const partnershipList = snap?.header?.partnerships ?? [];
+  const dbInstitutions = snap?.header?.institutions;
 
   const stats = useMemo(() => {
     const all = activeInstitutionRows(dbInstitutions ?? [], ORGS.map(o => o.id));

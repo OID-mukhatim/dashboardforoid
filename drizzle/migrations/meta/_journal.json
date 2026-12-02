@@ -274,6 +274,13 @@
       "when": 1796198855116,
       "tag": "0038_organization_alert_finance_source",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796202770082,
+      "tag": "0039_extraction_approval",
+      "breakpoints": true
     }
   ]
 }

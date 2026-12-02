@@ -110,6 +110,10 @@ export type Database = {
       }
       document_extractions: {
         Row: {
+          approval_reason: string | null
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           entities: Json | null
           entity_code: string | null
@@ -127,6 +131,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          approval_reason?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           entities?: Json | null
           entity_code?: string | null
@@ -143,6 +151,10 @@ export type Database = {
           upload_id?: string | null
         }
         Update: {
+          approval_reason?: string | null
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           entities?: Json | null
           entity_code?: string | null
@@ -3098,6 +3110,10 @@ export type Database = {
           name_ar: string
           name_en: string
         }[]
+      }
+      set_extraction_approval: {
+        Args: { p_decision: string; p_reason: string; p_upload: string }
+        Returns: number
       }
       set_fin_advisor_archive: {
         Args: { p_archived: boolean; p_reason?: string }

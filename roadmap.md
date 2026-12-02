@@ -54,5 +54,5 @@
 - [x] Harden perf_correct preserving correction outcomes; before/after tests and security rescan.
 - [x] Full acceptance matrices, updated translation workbook, requested screenshots and disabled test accounts.
 - [x] Approved-only dashboard request: document current calculation and inspect live source states; confirmed no extraction/upload approval state, so stopped as explicitly requested.
-- [ ] Approved-only sources, uniform office snapshot, derived signals and source permissions — awaiting owner's decision on adding extraction approval; do not change calculation weights or methods.
+- [x] Extraction approval path (admin-only, auto for admin uploads, backfill logged), approved-only sources in one server snapshot identical for all office roles, portal org names, test-notification cleanup.
 - [ ] Portal institution-name header, test notification cleanup/finally safeguards, four-role comparison and acceptance deliverables — held at the request's explicit stop pending that decision.
