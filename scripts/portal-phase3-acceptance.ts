@@ -101,6 +101,8 @@ try {
   if(firstRevenue) firstRevenue.partner_id=partner.id;
   ok(await clients.staff.rpc('save_fin_report',{p_data:reviewedData,p_revision:staffRevision})); changed=true;
   ok(await clients.staff.rpc('review_submission',{p_id:finSub}));
+  const reviewTimeChanges = ok(await clients.staff.rpc('submission_reviewer_changes',{p_id:finSub}));
+  record('reviewer changes visible to staff at review time',reviewTimeChanges.length>0&&reviewTimeChanges.some((c:any)=>c.changed_fields?.includes('partner_id')),reviewTimeChanges.map((c:any)=>c.changed_fields));
   capture('staff',`/submissions/${finSub}`,'/mnt/documents/OID-Phase3-Finance-Review.png');
   const currentForApproval = ok(await clients.admin.from('fin_reports').select('*').eq('id',q1Id).single());
   const clean:FinanceData={org_id:currentForApproval.org_id,fiscal_year:currentForApproval.fiscal_year,quarter:currentForApproval.quarter,fiscal_type:currentForApproval.fiscal_type,prepared_by:currentForApproval.prepared_by,reviewed_by:currentForApproval.reviewed_by,institution_approved_by:currentForApproval.institution_approved_by,annual_budget:currentForApproval.annual_budget,lines:reviewedData.lines,cash:reviewedData.cash,receivables:reviewedData.receivables,payables:reviewedData.payables,notes:reviewedData.notes};
@@ -171,8 +173,11 @@ try {
   ok(await clients.entry.rpc('stage_institution_profile',{p_org:'TESTORG',p_rows:[{table:'org_licenses',action:'insert',row:{id:licenseId,attachment_path:attachmentPath}}]}));
   ok(await clients.manager.rpc('submit_submission',{p_id:profileSub}));
   ok(await clients.staff.rpc('review_submission',{p_id:profileSub}));
+  capture('staff',`/submissions/${profileSub}`,'/mnt/documents/OID-Phase3-Profile-Review.png');
   await rejected('staff cannot approve institution profile request',()=>clients.staff.rpc('approve_submission',{p_id:profileSub,p_resolutions:{}}));
   const approvedProfile=ok(await clients.admin.rpc('approve_submission',{p_id:profileSub,p_resolutions:{}})); record('admin applies institution profile request',approvedProfile.status==='approved',approvedProfile);
+  capture('manager','/portal','/mnt/documents/OID-Phase3-Profile-Approved.png','البيانات المؤسسية');
+  capture('manager','/portal','/mnt/documents/OID-Phase3-Profile-Lists.png','البيانات المؤسسية','القدرات الاستراتيجية والتنافسية');
   const updatedInstitution=ok(await clients.manager.from('institutions').select('*').eq('id','TESTORG').single());
   const savedLicense=ok(await clients.manager.from('org_licenses').select('*').eq('id',licenseId).single());
   const savedMembership=ok(await clients.manager.from('org_memberships').select('*').eq('id',membershipId).single());
@@ -201,6 +206,10 @@ try {
   const header = dash.header?.institutions??[];
   record('dashboard active KPI total equals approved matrix sum',dash.totals.kpisCount===header.reduce((s,i)=>s+i.kpis_count,0)&&!header.some(i=>i.id==='TESTORG'),{total:dash.totals.kpisCount,header:header.map(i=>[i.id,i.kpis_count])});
   record('dashboard beneficiaries and budgets use typed approved sources',header.every(i=>i.beneficiaries===null||typeof i.beneficiaries==='number')&&header.every(i=>i.budget_source===null||i.budget_source==='q1'||i.budget_source==='profile'),header);
+  const roleHeaders = [] as {role:Role;header:unknown}[];
+  for (const role of ['admin','staff','developer','viewer'] as const) roleHeaders.push({role,header:(await readDashboardSnapshot(clients[role] as never)).header});
+  record('dashboard header identical for all four office roles',roleHeaders.every(r=>JSON.stringify(r.header)===JSON.stringify(roleHeaders[0]?.header)),roleHeaders.map(r=>r.role));
+  capture('admin','/dashboard','/mnt/documents/OID-Phase3-Dashboard-Header.png');
 } catch(e) {
   if(!results.some(r=>!r.passed)) results.push({check:'runner',passed:false,detail:e instanceof Error?e.message:String(e)});
   console.error(e);

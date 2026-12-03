@@ -56,9 +56,9 @@
 - [x] Approved-only dashboard request: document current calculation and inspect live source states; confirmed no extraction/upload approval state, so stopped as explicitly requested.
 - [x] Extraction approval path (admin-only, auto for admin uploads, backfill logged), approved-only sources in one server snapshot identical for all office roles, portal org names, test-notification cleanup.
 - [x] Portal institution-name header, test notification cleanup/finally safeguards, four-role comparison and acceptance deliverables.
-- [ ] Portal phase 3: document current institution fields and migration map before changing data.
-- [ ] Portal phase 3: remove organization-role imports in UI, server and database; preserve office/developer rules.
-- [ ] Portal phase 3: quarterly finance document workflow, Q1 budget lock, annual approval state and organization reminders.
-- [ ] Portal phase 3: expanded institution profile, staged approvals, private attachments, privacy and reminders.
-- [ ] Portal phase 3: approved-only dashboard header sources and active-KPI totals without changing composite scoring.
-- [ ] Portal phase 3: real-session acceptance matrices, regression checks, screenshots, exports and translation workbook; clean and disable test data/accounts.
+- [x] Portal phase 3: document current institution fields and migration map before changing data.
+- [x] Portal phase 3: remove organization-role imports in UI, server and database; preserve office/developer rules.
+- [x] Portal phase 3: quarterly finance document workflow, Q1 budget lock, annual approval state and organization reminders.
+- [x] Portal phase 3: expanded institution profile, staged approvals, private attachments, privacy and reminders.
+- [x] Portal phase 3: approved-only dashboard header sources and active-KPI totals without changing composite scoring.
+- [x] Portal phase 3: real-session acceptance matrices, regression checks, screenshots, exports and translation workbook; clean and disable test data/accounts.
