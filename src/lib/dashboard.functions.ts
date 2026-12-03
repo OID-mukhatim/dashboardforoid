@@ -36,7 +36,7 @@ export type DashboardSnapshot = {
   matrix: Record<string, LiveMatrixEntry>;
   kpi: Record<string, LiveKpiEntry> | null;
   header?: {
-    institutions: { id: string; staff_total: number | null; budget: number | null; branches: string | null }[];
+    institutions: { id: string; staff_total: number | null; budget: number | null; budget_source: "q1" | "profile" | null; beneficiaries: number | null; kpis_count: number; active_year: number | null }[];
     partnerships: { org_id: string; status: string }[];
   };
   totals: {

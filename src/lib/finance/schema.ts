@@ -11,6 +11,7 @@ export const financeSchema = z.object({
   fiscal_type: z.enum(["calendar", "academic"]),
   prepared_by: text,
   reviewed_by: text,
+  institution_approved_by: text,
   annual_budget: positive,
   lines: z
     .array(

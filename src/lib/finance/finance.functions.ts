@@ -93,7 +93,9 @@ async function preview(
   data: z.infer<typeof importInput>,
 ) {
   const { assertEditor } = await import("../uploads.functions");
-  await assertEditor(context);
+  const { data: importAccount } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+  if (importAccount?.role === "org_manager" || importAccount?.role === "org_entry") throw new Error("organization_import_forbidden");
+  await assertEditor(context, ["admin", "staff", "developer"]);
   const { readFinance } = await import("./data.server");
   const all = await readFinance(context.supabase);
   const u = await context.supabase.from("uploads").select("*").eq("id", data.uploadId).single();
@@ -105,6 +107,11 @@ async function preview(
   const p = parseFinance(new Uint8Array(await file.data.arrayBuffer()), data.year);
   const { ORG_FISCAL_YEAR } = await import("../org-registry");
   p.data.fiscal_type = ORG_FISCAL_YEAR[p.data.org_id] ?? "calendar";
+  const approvedQ1 = all.reports.find((r) => r.org_id === p.data.org_id && r.fiscal_year === p.data.fiscal_year && r.quarter === "Q1" && r.status === "approved");
+  if (p.data.quarter !== "Q1" && approvedQ1?.annual_budget !== null && approvedQ1) {
+    if (p.data.annual_budget !== approvedQ1.annual_budget) p.warnings.push("annual_budget_q1_locked");
+    p.data.annual_budget = approvedQ1.annual_budget;
+  }
   const candidates = partnerSuggestions(p.data, all.partners);
   for (const candidate of candidates) {
     const choice = data.decisions[candidate.key];
@@ -151,5 +158,10 @@ export const commitFinanceImport = createServerFn({ method: "POST" })
       p_revision: p.revision as string,
     });
     if (r.error) throw new Error(r.error.message);
+    const { data: account } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+    if (account?.role === "staff") {
+      const submitted = await context.supabase.rpc("submit_office_fin_report", { p_record: r.data });
+      if (submitted.error) throw new Error(submitted.error.message);
+    }
     return { id: r.data };
   });

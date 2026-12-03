@@ -51,6 +51,7 @@ export type FinanceData = {
   fiscal_type: "calendar" | "academic";
   prepared_by: string | null;
   reviewed_by: string | null;
+  institution_approved_by: string | null;
   annual_budget: Amount;
   lines: Line[];
   cash: Cash[];
@@ -132,6 +133,7 @@ export function emptyReport(
     fiscal_type,
     prepared_by: null,
     reviewed_by: null,
+    institution_approved_by: null,
     annual_budget: null,
     lines: Object.entries(STANDARD).map(([standard_key, label], i) => ({
       seq: i + 1,

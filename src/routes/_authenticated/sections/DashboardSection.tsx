@@ -36,7 +36,6 @@ import {
   EmptyData,
   Progress,
   MATURITY_OF_LEVEL,
-  extractBeneficiaries,
   fmtBudget,
   fmtNum,
   useDashboardSnapshotQuery,
@@ -96,7 +95,11 @@ export function DashboardSection() {
     const list = orgFilter === "all" ? all : all.filter((i) => i.id === orgFilter);
     const staff = list.reduce((sum, i) => sum + (i.staff_total ?? 0), 0);
     const budget = list.reduce((sum, i) => sum + (i.budget ?? 0), 0);
-    const beneficiaries = list.reduce((sum, i) => sum + extractBeneficiaries(i.branches), 0);
+    const beneficiaries = list.length > 0 && list.every((i) => typeof i.beneficiaries === "number")
+      ? list.reduce((sum, i) => sum + (i.beneficiaries ?? 0), 0)
+      : null;
+    const budgetFromProfile = list.some((i) => i.budget_source === "profile");
+    const activeYears = [...new Set(list.map((i) => i.active_year).filter((y): y is number => typeof y === "number"))];
 
     // Composite scores: live profiles for selected orgs.
     const targetOrgs = orgFilter === "all" ? ORGS : ORGS.filter((o) => o.id === orgFilter);
@@ -113,8 +116,7 @@ export function DashboardSection() {
       ? Math.round(maturities.reduce((a, b) => a + b, 0) / maturities.length)
       : null;
 
-    const kpisLive =
-      orgFilter === "all" ? (snap?.totals?.kpisCount ?? 0) : (snap?.kpi?.[orgFilter]?.count ?? 0);
+    const kpisLive = list.reduce((sum, inst) => sum + inst.kpis_count, 0);
 
     const activePartners = partnershipList.filter(
       (p) =>
@@ -131,6 +133,8 @@ export function DashboardSection() {
       staff,
       budget,
       beneficiaries,
+      budgetFromProfile,
+      activeYears,
       avgScore,
       avgMaturity,
       kpisLive,
@@ -175,15 +179,15 @@ export function DashboardSection() {
         />
         <StatCard
           label={t("dashboard.totalBeneficiaries")}
-          value={stats.beneficiaries ? `${fmtNum(stats.beneficiaries)}+` : "—"}
-          sub={t("dashboard.directBeneficiary")}
+          value={stats.beneficiaries !== null ? fmtNum(stats.beneficiaries) : "—"}
+          sub={stats.beneficiaries === null ? t("dashboard.noApprovedData") : t("dashboard.directBeneficiary")}
           icon={Heart}
           accent="#10b986"
         />
         <StatCard
           label={t("dashboard.totalBudget")}
           value={fmtBudget(stats.budget)}
-          sub={tFormat("dashboard.totalYear", { year: 2026 })}
+          sub={`${tFormat("dashboard.totalYear", { year: stats.activeYears.join(" / ") || "—" })}${stats.budgetFromProfile ? ` · ${t("dashboard.fromProfile")}` : ""}`}
           icon={Coins}
           accent="#7c3aed"
         />

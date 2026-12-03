@@ -483,6 +483,7 @@ export type Database = {
           fiscal_type: string
           fiscal_year: number
           id: string
+          institution_approved_by: string | null
           org_id: string
           prepared_by: string | null
           quarter: string
@@ -501,6 +502,7 @@ export type Database = {
           fiscal_type: string
           fiscal_year: number
           id?: string
+          institution_approved_by?: string | null
           org_id: string
           prepared_by?: string | null
           quarter: string
@@ -518,6 +520,7 @@ export type Database = {
           fiscal_type?: string
           fiscal_year?: number
           id?: string
+          institution_approved_by?: string | null
           org_id?: string
           prepared_by?: string | null
           quarter?: string
@@ -804,77 +807,128 @@ export type Database = {
       institutions: {
         Row: {
           address: string | null
+          branch_staff_total: number | null
           branches: string | null
+          branches_summary: string | null
           budget: number | null
           deputy_email: string | null
           deputy_name_ar: string | null
+          deputy_name_en: string | null
           deputy_phone: string | null
+          distinction_area: string | null
           excellence: string | null
           exec_email: string | null
           exec_name_ar: string | null
+          exec_name_en: string | null
           exec_phone: string | null
+          fields_of_work: string[]
+          fields_of_work_other: string | null
           founded: string | null
+          founded_on: string | null
+          headquarters_address: string | null
+          hq_staff_female: number | null
+          hq_staff_male: number | null
           id: string
           license_expiry: string | null
           license_number: string | null
           logo_url: string | null
           name_ar: string
           name_en: string | null
+          official_name_ar: string | null
+          official_name_en: string | null
+          operating_budget_3yr: number | null
+          org_structure_attachment: string | null
+          org_structure_status: string
           sector: string | null
           staff_female: number | null
           staff_male: number | null
           staff_total: number | null
+          staff_updated_at: string | null
           updated_at: string | null
           website: string | null
         }
         ComputedFields: never
         Insert: {
           address?: string | null
+          branch_staff_total?: number | null
           branches?: string | null
+          branches_summary?: string | null
           budget?: number | null
           deputy_email?: string | null
           deputy_name_ar?: string | null
+          deputy_name_en?: string | null
           deputy_phone?: string | null
+          distinction_area?: string | null
           excellence?: string | null
           exec_email?: string | null
           exec_name_ar?: string | null
+          exec_name_en?: string | null
           exec_phone?: string | null
+          fields_of_work?: string[]
+          fields_of_work_other?: string | null
           founded?: string | null
+          founded_on?: string | null
+          headquarters_address?: string | null
+          hq_staff_female?: number | null
+          hq_staff_male?: number | null
           id: string
           license_expiry?: string | null
           license_number?: string | null
           logo_url?: string | null
           name_ar: string
           name_en?: string | null
+          official_name_ar?: string | null
+          official_name_en?: string | null
+          operating_budget_3yr?: number | null
+          org_structure_attachment?: string | null
+          org_structure_status?: string
           sector?: string | null
           staff_female?: number | null
           staff_male?: number | null
           staff_total?: number | null
+          staff_updated_at?: string | null
           updated_at?: string | null
           website?: string | null
         }
         Update: {
           address?: string | null
+          branch_staff_total?: number | null
           branches?: string | null
+          branches_summary?: string | null
           budget?: number | null
           deputy_email?: string | null
           deputy_name_ar?: string | null
+          deputy_name_en?: string | null
           deputy_phone?: string | null
+          distinction_area?: string | null
           excellence?: string | null
           exec_email?: string | null
           exec_name_ar?: string | null
+          exec_name_en?: string | null
           exec_phone?: string | null
+          fields_of_work?: string[]
+          fields_of_work_other?: string | null
           founded?: string | null
+          founded_on?: string | null
+          headquarters_address?: string | null
+          hq_staff_female?: number | null
+          hq_staff_male?: number | null
           id?: string
           license_expiry?: string | null
           license_number?: string | null
           logo_url?: string | null
           name_ar?: string
           name_en?: string | null
+          official_name_ar?: string | null
+          official_name_en?: string | null
+          operating_budget_3yr?: number | null
+          org_structure_attachment?: string | null
+          org_structure_status?: string
           sector?: string | null
           staff_female?: number | null
           staff_male?: number | null
           staff_total?: number | null
+          staff_updated_at?: string | null
           updated_at?: string | null
           website?: string | null
         }
@@ -1364,6 +1418,57 @@ export type Database = {
         }
         Relationships: []
       }
+      org_accreditations: {
+        Row: {
+          attachment_path: string | null
+          created_at: string
+          deactivation_reason: string | null
+          expires_on: string | null
+          id: string
+          is_active: boolean
+          issued_on: string | null
+          issuing_authority: string | null
+          name: string
+          org_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          created_at?: string
+          deactivation_reason?: string | null
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          issued_on?: string | null
+          issuing_authority?: string | null
+          name: string
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          attachment_path?: string | null
+          created_at?: string
+          deactivation_reason?: string | null
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          issued_on?: string | null
+          issuing_authority?: string | null
+          name?: string
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_accreditations_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       org_active_years: {
         Row: {
           active_year: number
@@ -1385,6 +1490,244 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      org_branches: {
+        Row: {
+          created_at: string
+          deactivation_reason: string | null
+          id: string
+          is_active: boolean
+          kind: string
+          location: string | null
+          name: string
+          notes: string | null
+          org_id: string
+          staff_count: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          kind: string
+          location?: string | null
+          name: string
+          notes?: string | null
+          org_id: string
+          staff_count?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          kind?: string
+          location?: string | null
+          name?: string
+          notes?: string | null
+          org_id?: string
+          staff_count?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_branches_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_licenses: {
+        Row: {
+          attachment_path: string | null
+          created_at: string
+          deactivation_reason: string | null
+          expires_on: string | null
+          id: string
+          is_active: boolean
+          issued_on: string | null
+          issuing_authority: string | null
+          license_number: string | null
+          org_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachment_path?: string | null
+          created_at?: string
+          deactivation_reason?: string | null
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          issued_on?: string | null
+          issuing_authority?: string | null
+          license_number?: string | null
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          attachment_path?: string | null
+          created_at?: string
+          deactivation_reason?: string | null
+          expires_on?: string | null
+          id?: string
+          is_active?: boolean
+          issued_on?: string | null
+          issuing_authority?: string | null
+          license_number?: string | null
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_licenses_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_memberships: {
+        Row: {
+          created_at: string
+          deactivation_reason: string | null
+          id: string
+          is_active: boolean
+          joined_year: number | null
+          kind: string
+          name: string
+          org_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          joined_year?: number | null
+          kind: string
+          name: string
+          org_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          joined_year?: number | null
+          kind?: string
+          name?: string
+          org_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_memberships_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_profile_attachments: {
+        Row: {
+          approved: boolean
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          org_id: string
+          submission_id: string | null
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved?: boolean
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          org_id: string
+          submission_id?: string | null
+          uploaded_by?: string
+        }
+        Update: {
+          approved?: boolean
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          org_id?: string
+          submission_id?: string | null
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_profile_attachments_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "org_profile_attachments_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_social_links: {
+        Row: {
+          created_at: string
+          deactivation_reason: string | null
+          id: string
+          is_active: boolean
+          org_id: string
+          platform: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          org_id: string
+          platform: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          deactivation_reason?: string | null
+          id?: string
+          is_active?: boolean
+          org_id?: string
+          platform?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_social_links_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       organizations: {
         Row: {
@@ -2995,6 +3338,10 @@ export type Database = {
     Functions: {
       admin_approve_perf_plan: { Args: { p_plan: string }; Returns: undefined }
       apply_submission: { Args: { p_id: string }; Returns: Json }
+      approve_institution_profile: {
+        Args: { p_id: string; p_resolutions?: Json }
+        Returns: Json
+      }
       approve_perf_document: {
         Args: { p_id: string; p_snapshot?: Json }
         Returns: string
@@ -3026,8 +3373,13 @@ export type Database = {
         }
         Returns: string
       }
+      correct_fin_report: {
+        Args: { p_reason: string; p_report: string; p_value: number }
+        Returns: undefined
+      }
       discard_submission_item: { Args: { p_item: string }; Returns: undefined }
       generate_perf_reminders: { Args: { p_today?: string }; Returns: number }
+      generate_phase3_reminders: { Args: { p_today?: string }; Returns: number }
       import_translation_keys: {
         Args: { p_rows: Json; p_upload: string }
         Returns: string
@@ -3120,6 +3472,10 @@ export type Database = {
         Returns: undefined
       }
       set_my_language: { Args: { p_lang: string }; Returns: undefined }
+      stage_institution_profile: {
+        Args: { p_org: string; p_rows: Json }
+        Returns: string
+      }
       stage_submission_item: {
         Args: { p_batch?: string; p_org: string; p_row: Json; p_table: string }
         Returns: string
@@ -3141,6 +3497,7 @@ export type Database = {
           table_name: string
         }[]
       }
+      submit_office_fin_report: { Args: { p_record: string }; Returns: string }
       submit_perf_document: {
         Args: { p_module: string; p_record: string }
         Returns: string

@@ -50,6 +50,8 @@ export function FinanceReportsPage() {
         ])
       : base;
   const canEdit = isEditor && period !== "annual" && current?.status !== "approved";
+  const approvedQ1 = data.reports.find((r) => r.org_id === orgId && r.fiscal_year === year && r.quarter === "Q1" && r.status === "approved");
+  const budgetLocked = period !== "Q1" && period !== "annual" && !!approvedQ1;
   const org = ORGS.find((o) => o.id === orgId),
     fiscal = ORG_FISCAL_YEAR[orgId] ?? "calendar";
   const reset = () => {
@@ -335,23 +337,23 @@ export function FinanceReportsPage() {
             )}
           </div>
           {editData && (
-            <div className="grid gap-3 sm:grid-cols-3 border-y border-border py-4">
-              {(["prepared_by", "reviewed_by", "annual_budget"] as const).map((key, i) => (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 border-y border-border py-4">
+              {(["prepared_by", "reviewed_by", "institution_approved_by", "annual_budget"] as const).map((key, i) => (
                 <label className="grid gap-1 text-sm" key={key}>
                   {
                     (ar
-                      ? ["معدّ التقرير", "المراجع", "الموازنة السنوية ($)"]
-                      : ["Prepared by", "Reviewed by", "Annual budget ($)"])[i]
+                      ? ["معدّ التقرير", "مراجعه في المؤسسة", "معتمده في المؤسسة", "الموازنة السنوية ($)"]
+                      : ["Prepared by", "Institution reviewer", "Institution approver", "Annual budget ($)"])[i]
                   }
                   <input
                     aria-label={
                       (ar
-                        ? ["معدّ التقرير", "المراجع", "الموازنة السنوية ($)"]
-                        : ["Prepared by", "Reviewed by", "Annual budget ($)"])[i]
+                        ? ["معدّ التقرير", "مراجعه في المؤسسة", "معتمده في المؤسسة", "الموازنة السنوية ($)"]
+                        : ["Prepared by", "Institution reviewer", "Institution approver", "Annual budget ($)"])[i]
                     }
                     className="w-full h-10 rounded-md border border-input bg-background px-2"
                     type={key === "annual_budget" ? "number" : "text"}
-                    readOnly={!canEdit || busy}
+                    readOnly={!canEdit || busy || (key === "annual_budget" && budgetLocked)}
                     value={key !== "annual_budget" && !canEdit ? (data.users[String(editData[key])] ?? editData[key] ?? "") : editData[key] ?? ""}
                     onChange={(e) =>
                       setDraft({

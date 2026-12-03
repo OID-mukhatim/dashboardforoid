@@ -3,9 +3,10 @@ import type { Lang } from "./i18n";
 
 export type LiveAlert = { id: string; severity: "critical" | "warning"; org_id: string; title: string; message: string; section: "profiles" | "governance" | "gaps" | "reports" | "partnerships" | "finance/reports" };
 type Institution = { id: string; name_ar: string; name_en: string | null; license_expiry: string | null };
+type Accreditation = { id: string; org_id: string; name: string; expires_on: string | null };
 const AXES_EN = ["Strategy", "Leadership and competencies", "Performance and results", "Processes and systems", "Financial resources", "Infrastructure", "Governance and compliance"];
 
-export function buildLiveAlerts(institutions: Institution[], gaps: GapRow[], matrix: Record<string, { govPct: number | null }>, lang: Lang, today: string): LiveAlert[] {
+export function buildLiveAlerts(institutions: Institution[], gaps: GapRow[], matrix: Record<string, { govPct: number | null }>, lang: Lang, today: string, accreditations: Accreditation[] = []): LiveAlert[] {
   const alerts: LiveAlert[] = [];
   const names = new Map(institutions.map((r) => [r.id, lang === "ar" ? r.name_ar : r.name_en ?? r.id]));
   const ar = lang === "ar";
@@ -16,6 +17,13 @@ export function buildLiveAlerts(institutions: Institution[], gaps: GapRow[], mat
       if (days < 0) alerts.push({ id: `license-expired-${inst.id}-${inst.license_expiry}`, severity: "critical", org_id: inst.id, section: "profiles", title: ar ? `ترخيص ${name} منتهٍ` : `${name}: expired license`, message: ar ? `انتهى الترخيص في ${inst.license_expiry} منذ ${-days} يوم؛ يحتاج تجديداً فورياً.` : `License expired on ${inst.license_expiry}, ${-days} days ago; immediate renewal is required.` });
       else if (days <= 60) alerts.push({ id: `license-expiring-${inst.id}-${inst.license_expiry}`, severity: "warning", org_id: inst.id, section: "profiles", title: ar ? `ترخيص ${name} ينتهي قريباً` : `${name}: license expiring soon`, message: ar ? `يتبقى ${days} يوم على انتهاء الترخيص في ${inst.license_expiry}.` : `License expires in ${days} days, on ${inst.license_expiry}.` });
     }
+  }
+  for (const accreditation of accreditations) {
+    if (!accreditation.expires_on) continue;
+    const name = names.get(accreditation.org_id) ?? accreditation.org_id;
+    const days = Math.round((Date.parse(accreditation.expires_on) - Date.parse(today)) / 86400000);
+    if (days < 0) alerts.push({ id: `accreditation-expired-${accreditation.id}`, severity: "critical", org_id: accreditation.org_id, section: "profiles", title: ar ? `اعتماد ${accreditation.name} منتهٍ — ${name}` : `${name}: expired accreditation`, message: ar ? `انتهى الاعتماد في ${accreditation.expires_on}.` : `Accreditation expired on ${accreditation.expires_on}.` });
+    else if (days <= 60) alerts.push({ id: `accreditation-expiring-${accreditation.id}`, severity: "warning", org_id: accreditation.org_id, section: "profiles", title: ar ? `اعتماد ${accreditation.name} ينتهي قريباً — ${name}` : `${name}: accreditation expiring soon`, message: ar ? `يتبقى ${days} يوم على انتهاء الاعتماد.` : `${days} days remain before accreditation expiry.` });
   }
   for (const [id, entry] of Object.entries(matrix)) {
     const pct = entry.govPct;

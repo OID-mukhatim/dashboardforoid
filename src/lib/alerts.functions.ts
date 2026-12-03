@@ -9,15 +9,18 @@ export const loadAlerts = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     await (await import("./org-registry.server")).loadOrgRegistry(context.supabase);
     const { readDashboardSnapshot } = await import("./dashboard-snapshot.server");
-    const [snapshot, institutions, gaps, plans, reports, years] = await Promise.all([
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [snapshot, institutions, accreditations, gaps, plans, reports, years] = await Promise.all([
       readDashboardSnapshot(context.supabase),
-      context.supabase.from("institutions").select("id, name_ar, name_en, license_expiry"),
+      supabaseAdmin.from("institutions").select("id, name_ar, name_en, license_expiry"),
+      supabaseAdmin.from("org_accreditations").select("id,org_id,name,expires_on").eq("is_active", true),
       context.supabase.from("gap_scores").select("org_id, domain_index, domain_name, score, period, updated_at"),
       context.supabase.from("perf_plans").select("id, org_id, plan_year, fiscal_type"),
       context.supabase.from("perf_reports").select("plan_id, period, status, approved_at, snapshot"),
       context.supabase.from("org_active_years").select("org_id, active_year"),
     ]);
     if (institutions.error) throw institutions.error;
+    if (accreditations.error) throw accreditations.error;
     if (gaps.error) throw gaps.error;
     const { data: role, error: roleError } = await context.supabase.from("user_roles").select("role,org_id,is_active,expires_at").eq("user_id",context.userId).single();
     if(roleError || !role.is_active || (role.expires_at && Date.parse(role.expires_at)<=Date.now())) throw new Error("account_inactive");
@@ -43,6 +46,7 @@ export const loadAlerts = createServerFn({ method: "GET" })
       const r=await context.supabase.rpc("my_finance_alert_source");if(r.error)throw r.error;
       return {reports:r.data as unknown as import("./finance/types").SavedReport[],activeYears:Object.fromEntries((years.data??[]).map(r=>[r.org_id,r.active_year]))};
     })() : await readFinance(context.supabase);
-    return [...buildLiveAlerts((institutions.data ?? []).filter((r) => active.has(r.id)), (gaps.data ?? []).filter((g) => active.has(g.org_id)), snapshot.matrix, data.lang, new Date().toISOString().slice(0, 10)), ...extra, ...partnershipItems,
-      ...financeAlerts(finance.reports,alertOrgs,finance.activeYears,ownOrganization ? {[ownOrganization.id]:ownOrganization.fiscal_type} : ORG_FISCAL_YEAR,new Date().toISOString().slice(0,10),data.lang)].filter(a=>active.has(a.org_id));
+    const financeItems = financeAlerts(finance.reports,alertOrgs,finance.activeYears,ownOrganization ? {[ownOrganization.id]:ownOrganization.fiscal_type} : ORG_FISCAL_YEAR,new Date().toISOString().slice(0,10),data.lang);
+    return [...buildLiveAlerts((institutions.data ?? []).filter((r) => active.has(r.id)), (gaps.data ?? []).filter((g) => active.has(g.org_id)), snapshot.matrix, data.lang, new Date().toISOString().slice(0, 10), (accreditations.data ?? []).filter((a) => active.has(a.org_id))), ...extra, ...partnershipItems,
+      ...financeItems.filter((a) => !ownOrg || !a.id.startsWith("finance-overdue-"))].filter(a=>active.has(a.org_id));
   });

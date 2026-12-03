@@ -67,9 +67,11 @@ try {
   const org = ok(await service.from("organizations").select("name_ar,name_en").eq("id", "TESTORG").single());
   const base = workbook(wb => { wb.Sheets["KPI Tracking"]!.F3 = { t: "s", v: `${org.name_ar} ${org.name_en}` }; });
   let basePreview: any;
-  await must("org_entry imports Q2 template: 11 KPIs and 5 activities", async () => {
-    const { uploadId, preview } = await uploadPreview(clients.entry, base, 2099); basePreview = preview;
-    planId = await commit(clients.entry, uploadId, preview, 2099);
+  await rejected("org_entry performance import is rejected at preview", () => uploadPreview(clients.entry, base, 2099));
+  await rejected("org_manager performance import is rejected at preview", () => uploadPreview(clients.manager, base, 2099));
+  await must("staff imports Q2 template: 11 KPIs and 5 activities", async () => {
+    const { uploadId, preview } = await uploadPreview(clients.staff, base, 2099); basePreview = preview;
+    planId = await commit(clients.staff, uploadId, preview, 2099);
     const kpis = ok(await clients.entry.from("perf_kpis").select("id").eq("plan_id", planId));
     const activities = ok(await clients.entry.from("perf_activities").select("id").eq("plan_id", planId));
     if (kpis.length !== 11 || activities.length !== 5) throw new Error(`${kpis.length}/${activities.length}`);
@@ -99,28 +101,28 @@ try {
   await must("goals-approved import rejects a changed indicator name", async () => {
     const changed = workbook(wb => { wb.Sheets["KPI Tracking"]!.F3 = { t: "s", v: `${org.name_ar} ${org.name_en}` }; wb.Sheets["KPI Tracking"]!.C6 = { t: "s", v: "اسم مؤشر مغيّر" }; });
     // Reproduce the goals-approved state in a separate year.
-    const up = await uploadPreview(clients.entry, base, 2098); const p2098 = await commit(clients.entry, up.uploadId, up.preview, 2098);
+    const up = await uploadPreview(clients.staff, base, 2098); const p2098 = await commit(clients.staff, up.uploadId, up.preview, 2098);
     const gs = ok(await clients.manager.rpc("submit_perf_document", { p_module: "kpi_goals", p_record: p2098 }));
     ok(await clients.admin.rpc("approve_perf_document", { p_id: gs, p_snapshot: null }));
-    const denied = await uploadPreview(clients.entry, changed, 2098);
+    const denied = await uploadPreview(clients.staff, changed, 2098);
     if (!denied.preview.rejected.some((r: any) => r.reason === "goals_locked")) throw new Error("missing rejected row");
-    const direct = await clients.entry.rpc("commit_perf_import", { p_org: "TESTORG", p_year: 2098, p_upload: denied.uploadId, p_payload: denied.preview.parsed, p_allow_definitions: false, p_revision: denied.preview.revision });
+    const direct = await clients.staff.rpc("commit_perf_import", { p_org: "TESTORG", p_year: 2098, p_upload: denied.uploadId, p_payload: denied.preview.parsed, p_allow_definitions: false, p_revision: denied.preview.revision });
     if (direct.error) throw direct.error;
   });
   await must("matrix-approved import rejects target change, accepts open actuals, and undo restores batch", async () => {
     const changed = workbook(wb => { wb.Sheets["KPI Tracking"]!.F3 = { t: "s", v: `${org.name_ar} ${org.name_en}` }; const c = wb.Sheets["KPI Tracking"]!.L6; if (c) c.v = Number(c.v) + 1; });
-    const up = await uploadPreview(clients.entry, changed, 2099);
+    const up = await uploadPreview(clients.staff, changed, 2099);
     if (!up.preview.rejected.some((r: any) => r.reason === "matrix_locked")) throw new Error("target was not rejected");
-    await commit(clients.entry, up.uploadId, up.preview, 2099);
+    await commit(clients.staff, up.uploadId, up.preview, 2099);
     const upload = ok(await clients.entry.from("uploads").select("extracted_summary").eq("id", up.uploadId).single());
     const batch = upload.extracted_summary.import_batch_id;
     ok(await clients.entry.rpc("revert_import_batch", { p_batch: batch }));
   });
   await must("missing indicator is retained and its batch can be reverted", async () => {
     const missing = workbook(wb => { wb.Sheets["KPI Tracking"]!.F3 = { t: "s", v: `${org.name_ar} ${org.name_en}` }; delete wb.Sheets["KPI Tracking"]!.C6; });
-    const up = await uploadPreview(clients.entry, missing, 2099);
+    const up = await uploadPreview(clients.staff, missing, 2099);
     if (!up.preview.kept.length) throw new Error("kept indicator not shown");
-    await commit(clients.entry, up.uploadId, up.preview, 2099);
+    await commit(clients.staff, up.uploadId, up.preview, 2099);
     const countResponse = await clients.entry.from("perf_kpis").select("id", { count: "exact", head: true }).eq("plan_id", planId);
     if (countResponse.error) throw countResponse.error;
     if (countResponse.count !== 11) throw new Error(`count=${countResponse.count}`);
@@ -128,6 +130,7 @@ try {
     ok(await clients.entry.rpc("revert_import_batch", { p_batch: uploaded.extracted_summary.import_batch_id }));
   });
   await rejected("org_manager cannot import another institution file", () => uploadPreview(clients.manager, fixture, 2099));
+  await rejected("org_entry cannot commit a performance import directly", () => clients.entry.rpc("commit_perf_import", { p_org: "TESTORG", p_year: 2099, p_upload: null, p_payload: {}, p_allow_definitions: false, p_revision: null }));
   await rejected("staff cannot use direct whole-plan approval", () => clients.staff.rpc("admin_approve_perf_plan", { p_plan: planId }));
   await must("admin direct import approves goals and matrix in one transaction with two events", async () => {
     const up = await uploadPreview(clients.admin, base, 2097); const p = await commit(clients.admin, up.uploadId, up.preview, 2097);

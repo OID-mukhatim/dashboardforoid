@@ -25,7 +25,7 @@ export async function buildPreview(
     .select("role,org_id")
     .eq("user_id", userId)
     .maybeSingle();
-  if (profileError || !profile || !["admin", "staff", "developer", "org_manager", "org_entry"].includes(profile.role))
+  if (profileError || !profile || !["admin", "staff", "developer"].includes(profile.role))
     throw new Error("Forbidden");
   const { data: upload, error } = await sb
     .from("uploads")

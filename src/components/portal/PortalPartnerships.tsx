@@ -8,7 +8,6 @@ import { issueLabel } from "@/lib/partnerships/ui-text";
 import { TABLES, type Dataset, type Row, type TableName } from "@/lib/partnerships/types";
 import { RecordTable, fieldTitle } from "@/components/partnerships/RecordTable";
 import { EditorDialog } from "@/components/partnerships/EditorDialog";
-import { ImportPanel } from "@/components/partnerships/ImportPanel";
 import { SubmissionDetail } from "./SubmissionDetail";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/lang-context";
@@ -28,7 +27,6 @@ export function PortalPartnerships({ orgId }: { orgId: string }) {
   const { data: subs } = useQuery({ queryKey: ["submission-data", user?.id], queryFn: () => loadS(), enabled: active });
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("partnerships");
   const [edit, setEdit] = useState<{ table: TableName; row: Row | null } | null>(null);
-  const [importing, setImporting] = useState(false);
   const open = subs?.submissions.find(s => s.module === "partnerships" && s.origin === "org" && s.status !== "approved");
   const items = subs?.items.filter(i => i.submission_id === open?.id) ?? [];
   const locked = open && (open.status === "submitted" || open.status === "reviewed");
@@ -53,9 +51,8 @@ export function PortalPartnerships({ orgId }: { orgId: string }) {
   return <section className="space-y-6">
     <div className="grid sm:grid-cols-3 gap-4">{[["portal.active", data?.partnerships.filter(p => ["active","ongoing"].includes(p.status)).length ?? 0],["portal.expiring", due.filter(d => d.kind === "expiry").length],["portal.dueAssessments", due.filter(d => d.kind === "assessment").length]].map(([k,v]) => <div key={k as string} className="border-b-2 border-primary py-3"><p className="text-sm text-muted-foreground">{t(k as Parameters<typeof at>[1])}</p><strong className="text-3xl tabular-nums">{v as number}</strong></div>)}</div>
     <div className="flex flex-wrap items-center gap-3 border-y border-border py-4"><strong>{t("sub.current_request")}:</strong><span>{t(statusKey as Parameters<typeof at>[1])}</span>{open?.return_note && <span className="text-warning whitespace-pre-wrap">{open.return_note}</span>}<span className="text-sm text-muted-foreground">{items.length} {t("sub.items")}</span>{role === "org_manager" && open && !locked && <Button disabled={!items.length} onClick={async () => { try { await transition({ data: { id: open.id, action: "submit", note: "", itemNotes: {}, resolutions: {} } }); await refresh(); toast.success(t("sub.done")); } catch (e) { err(e); } }}>{t("sub.send")}</Button>}</div>
-    <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!!locked} onClick={() => setImporting(v => !v)}>{t("portal.upload")}</Button>{!locked && TABLES.includes(tab as TableName) && <Button onClick={() => setEdit({ table: tab as TableName, row: null })}><Plus size={16}/>{tab === "partnerships" ? t("portal.addPartnership") : t("portal.add")}</Button>}</div>
+    <div className="flex flex-wrap gap-2">{!locked && TABLES.includes(tab as TableName) && <Button onClick={() => setEdit({ table: tab as TableName, row: null })}><Plus size={16}/>{tab === "partnerships" ? t("portal.addPartnership") : t("portal.add")}</Button>}</div>
     {locked && <p role="status" className="text-warning">{t("sub.atOffice")}</p>}
-    {importing && !locked && <ImportPanel mode="2027" initialOrg={orgId} lockedOrg/>}
     <nav role="tablist" aria-label={t("portal.partnerships")} className="flex gap-1 overflow-x-auto border-b border-border pb-2">{TABS.map(([k,l]) => <Button key={k} role="tab" aria-selected={tab === k} size="sm" variant={tab === k ? "secondary" : "ghost"} onClick={() => setTab(k)}>{t(l)}</Button>)}</nav>
     {data && TABLES.includes(tab as TableName) && <><RecordTable table={tab as TableName} rows={rows} data={data} {...(!locked ? { onEdit: (r: Row) => setEdit({ table: tab as TableName, row: r }) } : {})}/>{rows.some(r => r["__pending"]) && <p className="text-sm text-warning">{t("sub.pendingBadge")}: {rows.filter(r => r["__pending"]).length}</p>}</>}
     {tab === "review" && <ul className="space-y-2">{!flagged.length && <li className="text-muted-foreground">{t("portal.noFlags")}</li>}{flagged.map(({ tn, r, f }, i) => <li key={`${r.id}-${i}`} className="border-b border-border py-2"><strong>{fieldTitle(f.field, lang)}</strong>: {issueLabel(f.issue, lang)} — <span className="text-muted-foreground">{tn.replace("partnership_","")} · {String(r["code"] ?? r["name_ar"] ?? r["project"] ?? "")}</span></li>)}</ul>}

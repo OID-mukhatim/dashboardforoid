@@ -39,7 +39,7 @@
 - [x] Accounts phase 1: submission portal/inbox, conflict review and notifications; protect existing calculations and templates.
 - [x] Accounts phase 1: audit all RLS/definer paths and enforce approval/admin/import restrictions.
 - [x] Accounts phase 1: 42-check real-session matrix passed; test accounts disabled.
-- [ ] Import batches/undo for non-partnership upload types (audit-trigger reversal) — now explicitly requested for performance-template imports in accounts/portal phase 2.
+- [x] Import batches/undo for non-partnership upload types (audit-trigger reversal) — performance-template imports in accounts/portal phase 2.
 - [ ] Explicit "show test institution" filter for admin/developer.
 - [x] Accounts/portal phase 2: document submissions, reviewer edits, role transitions and notifications for goals, matrix and reports.
 - [x] Accounts/portal phase 2: two-stage organization plan flow and atomic admin direct plan approval.
@@ -55,4 +55,10 @@
 - [x] Full acceptance matrices, updated translation workbook, requested screenshots and disabled test accounts.
 - [x] Approved-only dashboard request: document current calculation and inspect live source states; confirmed no extraction/upload approval state, so stopped as explicitly requested.
 - [x] Extraction approval path (admin-only, auto for admin uploads, backfill logged), approved-only sources in one server snapshot identical for all office roles, portal org names, test-notification cleanup.
-- [ ] Portal institution-name header, test notification cleanup/finally safeguards, four-role comparison and acceptance deliverables — held at the request's explicit stop pending that decision.
+- [x] Portal institution-name header, test notification cleanup/finally safeguards, four-role comparison and acceptance deliverables.
+- [ ] Portal phase 3: document current institution fields and migration map before changing data.
+- [ ] Portal phase 3: remove organization-role imports in UI, server and database; preserve office/developer rules.
+- [ ] Portal phase 3: quarterly finance document workflow, Q1 budget lock, annual approval state and organization reminders.
+- [ ] Portal phase 3: expanded institution profile, staged approvals, private attachments, privacy and reminders.
+- [ ] Portal phase 3: approved-only dashboard header sources and active-KPI totals without changing composite scoring.
+- [ ] Portal phase 3: real-session acceptance matrices, regression checks, screenshots, exports and translation workbook; clean and disable test data/accounts.

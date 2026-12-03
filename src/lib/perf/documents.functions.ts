@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const id = z.string().uuid();
-const documentType = z.enum(["kpi_goals", "kpi_matrix", "quarterly_report", "annual_report"]);
+const documentType = z.enum(["kpi_goals", "kpi_matrix", "quarterly_report", "annual_report", "fin_report"]);
 
 export const submitPerfDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -67,5 +67,7 @@ export const generatePerfReminders = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const r = await context.supabase.rpc("generate_perf_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
     if (r.error) throw new Error(r.error.message);
-    return { generated: r.data ?? 0 };
+    const phase3 = await context.supabase.rpc("generate_phase3_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
+    if (phase3.error) throw new Error(phase3.error.message);
+    return { generated: (r.data ?? 0) + (phase3.data ?? 0) };
   });

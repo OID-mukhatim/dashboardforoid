@@ -135,6 +135,17 @@ const T = {
   "portal.plan": ["خطة المؤشرات", "KPI plan"],
   "portal.activities": ["سجل البرامج والأنشطة", "Programs and activities"],
   "portal.reports": ["التقارير", "Reports"],
+  "portal.finance": ["التقارير المالية", "Financial reports"],
+  "portal.profile": ["البيانات المؤسسية", "Institutional profile"],
+  "portal.incompleteApproval": ["غير مكتمل الاعتماد", "Approval incomplete"],
+  "sub.module.fin_report": ["تقرير مالي ربعي", "Quarterly financial report"],
+  "sub.module.institution_profile": ["تحديث البيانات المؤسسية", "Institution profile update"],
+  "notif.finance_report_ready": ["التقرير المالي للربع جاهز للإدخال", "The quarterly financial report is ready for entry"],
+  "notif.finance_report_due": ["اقترب موعد إرسال التقرير المالي", "The financial report deadline is approaching"],
+  "notif.profile_expiring": ["ترخيص أو اعتماد تقترب صلاحيته من الانتهاء", "A license or accreditation expires soon"],
+  "notif.profile_expired": ["انتهت صلاحية ترخيص أو اعتماد", "A license or accreditation has expired"],
+  "notif.profile_structure_updating": ["الهيكل التنظيمي قيد التحديث", "The organization structure is being updated"],
+  "notif.profile_staff_stale": ["مضت سنة على تحديث بيانات الموظفين", "Staff data has not been updated for a year"],
   "portal.planSteps": ["خطوات الخطة", "Plan steps"],
   "portal.sendGoals": ["إرسال الأهداف", "Submit goals"],
   "portal.sendMatrix": ["إرسال المصفوفة", "Submit matrix"],
@@ -165,6 +176,7 @@ export type AccessKey = keyof typeof T;
 export const ACCESS_TEXT_KEYS = Object.keys(T) as AccessKey[];
 export const ACCESS_TRANSLATIONS = T;
 export const REPAIR_ACCESS_KEYS = ["notif.bell","notif.alerts","portal.rating","portal.perspectives","import.acceptedActivities","import.quarterApproved","import.quarterSubmitted","import.field.activities","import.field.report","import.field.identity","import.field.code","sub.field.notes","sub.record","sub.resolution.corrected","sub.resolution.reopened","sub.resolution.rejected"] as const;
+export const PHASE3_ACCESS_KEYS = ["portal.finance","portal.profile","portal.incompleteApproval","sub.module.fin_report","sub.module.institution_profile","notif.finance_report_ready","notif.finance_report_due","notif.profile_expiring","notif.profile_expired","notif.profile_structure_updating","notif.profile_staff_stale"] as const;
 export const PHASE2_ACCESS_KEYS = ["portal.home","portal.plan","portal.activities","portal.reports","portal.planSteps","portal.sendGoals","portal.sendMatrix","portal.submitReport","portal.requestCorrection","portal.officeComment","portal.reviewerChanges","portal.document","portal.correctionReason","portal.response","sub.module.kpi_goals","sub.module.kpi_matrix","sub.module.quarterly_report","sub.module.annual_report","sub.module.correction_request","notif.plan_approved","notif.correction_requested","notif.correction_resolved","notif.report_ready","notif.report_due"] as const;
 let accessOverrides: Record<string, { ar: string; en: string }> = {};
 export function setAccessTerminology(rows: Record<string, { ar: string; en: string }>) { accessOverrides = rows; }

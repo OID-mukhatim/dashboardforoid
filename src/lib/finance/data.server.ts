@@ -57,6 +57,7 @@ export function cleanFinance(data: FinanceData) {
     fiscal_type: data.fiscal_type,
     prepared_by: data.prepared_by,
     reviewed_by: data.reviewed_by,
+    institution_approved_by: data.institution_approved_by,
     annual_budget: data.annual_budget,
     lines: data.lines,
     cash: data.cash,

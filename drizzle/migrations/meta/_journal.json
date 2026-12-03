@@ -281,6 +281,90 @@
       "when": 1796202770082,
       "tag": "0039_extraction_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796289841684,
+      "tag": "0040_portal_phase3_profiles_finance_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1796289895264,
+      "tag": "0041_portal_phase3_reminders_staff_totals",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1796289905014,
+      "tag": "0042_phase3_reminder_conflict_target",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796289960298,
+      "tag": "0043_phase3_profile_attachment_item_upsert",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1796290201359,
+      "tag": "0044_phase3_office_finance_import_submission",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796290338803,
+      "tag": "0045_phase3_finance_first_report_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796290444759,
+      "tag": "0046_phase3_finance_guard_row_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796290526812,
+      "tag": "0047_phase3_finance_guard_service_cleanup",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796290552343,
+      "tag": "0048_phase3_finance_reviewer_change_fields",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796290579842,
+      "tag": "0049_phase3_finance_reviewer_fields_exact",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796290606097,
+      "tag": "0050_phase3_finance_correction_guard_flag",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796290653455,
+      "tag": "0051_phase3_profile_key_aliases",
+      "breakpoints": true
     }
   ]
 }

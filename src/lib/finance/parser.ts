@@ -63,6 +63,7 @@ export function parseFinance(bytes: Uint8Array, year?: number) {
     fiscal_type: "calendar",
     prepared_by: text(get("D4")),
     reviewed_by: text(get("E4")),
+    institution_approved_by: null,
     annual_budget: num(get("F4"), "F4"),
     lines: [],
     cash: [],

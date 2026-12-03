@@ -36,6 +36,10 @@ export function FinanceImportPanel() {
       ? ar
         ? "التقرير معتمد؛ أعد فتحه قبل الاستيراد"
         : "Report approved; reopen before importing"
+      : s === "annual_budget_q1_locked"
+        ? ar
+          ? "موازنة الملف مختلفة؛ ستبقى موازنة Q1 المعتمدة دون تغيير"
+          : "The file budget differs; the approved Q1 budget is retained"
       : s === "missing_year"
         ? ar
           ? "السنة غير موجودة في الملف؛ حددها أدناه"
@@ -76,8 +80,8 @@ export function FinanceImportPanel() {
     return (
       <p className="text-muted-foreground">
         {ar
-          ? "الاستيراد للمسؤول والمطور فقط"
-          : "Import is available to administrators and developers only"}
+          ? "الاستيراد لموظفي المكتب والمطوّر فقط، وللمؤسسات تنزيل النماذج دون استيراد"
+          : "Import is for office staff and developers; institutions can download templates without importing"}
       </p>
     );
   return (

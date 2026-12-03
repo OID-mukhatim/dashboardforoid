@@ -216,37 +216,62 @@ export async function readDashboardSnapshot(
 
   // 4) KPI component: snapshot of the latest approved report in each org's active year
   const { kpiComponent } = await import("./reports/integration");
-  const [plansRes, reportsRes, activeRes] = await Promise.all([
-    sb.from("perf_plans").select("id, org_id, plan_year, fiscal_type"),
+  const [plansRes, reportsRes, activeRes, matrixKpisRes, finQ1Res] = await Promise.all([
+    sb.from("perf_plans").select("id, org_id, plan_year, fiscal_type, status"),
     sb.from("perf_reports").select("plan_id, period, status, approved_at, snapshot").eq("status", "approved"),
     sb.from("org_active_years").select("org_id, active_year"),
+    sb.from("perf_kpis").select("plan_id"),
+    sb.from("fin_reports").select("org_id, fiscal_year, annual_budget").eq("quarter", "Q1").eq("status", "approved"),
   ]);
   const activeYear = Object.fromEntries((activeRes.data ?? []).map((r) => [r.org_id, r.active_year]));
   const kpi: Record<string, LiveKpiEntry> = {};
   for (const code of VALID_ORGS) {
     const plan = (plansRes.data ?? []).find((p) => p.org_id === code && p.plan_year === activeYear[code]);
+    const approvedMatrixCount = (matrixKpisRes.data ?? []).filter((k) => k.plan_id === plan?.id && plan?.status === "matrix_approved").length;
     const c = kpiComponent((reportsRes.data ?? []) as never, plan);
-    if (!c) continue;
-    kpi[code] = { weightedAvgPct: c.score * 20, weightedAvgScore: c.score, count: 1 };
-    const label = c.period === "annual" ? "السنوي" : c.period;
-    matrix[code].sources.kpi = { label: `تقرير ${label} المعتمد — ${c.approvedAt?.slice(0, 10) ?? ""}`, updatedAt: c.approvedAt };
+    kpi[code] = c
+      ? { weightedAvgPct: c.score * 20, weightedAvgScore: c.score, count: approvedMatrixCount }
+      : { weightedAvgPct: null, weightedAvgScore: null, count: approvedMatrixCount };
+    if (c) {
+      const label = c.period === "annual" ? "السنوي" : c.period;
+      matrix[code].sources.kpi = { label: `تقرير ${label} المعتمد — ${c.approvedAt?.slice(0, 10) ?? ""}`, updatedAt: c.approvedAt };
+    }
   }
 
   // رأس اللوحة: من السجلات المباشرة للمكتب، بالخادم نفسه
   const [instRes, partRes] = await Promise.all([
-    sb.from("institutions").select("id, staff_total, budget, branches"),
+    sb.from("institutions").select("id, staff_total, operating_budget_3yr"),
     sb.from("partnerships").select("org_id, status").not("org_id", "is", null),
   ]);
+  const headerInstitutions = (instRes.data ?? []).filter((i) => VALID_ORGS.includes(i.id)).map((inst) => {
+    const year = activeYear[inst.id] ?? null;
+    const q1 = (finQ1Res.data ?? []).find((r) => r.org_id === inst.id && r.fiscal_year === year);
+    const plan = (plansRes.data ?? []).find((p) => p.org_id === inst.id && p.plan_year === year);
+    const approvedReports = (reportsRes.data ?? []).filter((r) => r.plan_id === plan?.id);
+    const latest = approvedReports.find((r) => r.period === "annual") ?? [...approvedReports].sort((a, b) => String(b.approved_at).localeCompare(String(a.approved_at)))[0];
+    const operational = (latest?.snapshot as { operational?: { beneficiaries?: { achieved?: unknown } } } | null)?.operational;
+    const achieved = operational?.beneficiaries?.achieved;
+    const kpisCount = (matrixKpisRes.data ?? []).filter((k) => k.plan_id === plan?.id && plan?.status === "matrix_approved").length;
+    return {
+      id: inst.id,
+      staff_total: inst.staff_total,
+      budget: q1?.annual_budget ?? inst.operating_budget_3yr,
+      budget_source: q1 ? "q1" as const : inst.operating_budget_3yr !== null ? "profile" as const : null,
+      beneficiaries: typeof achieved === "number" && Number.isFinite(achieved) ? achieved : null,
+      kpis_count: kpisCount,
+      active_year: year,
+    };
+  });
   const snap: DashboardSnapshot = {
     matrix,
     kpi,
     header: {
-      institutions: (instRes.data ?? []).filter((i) => VALID_ORGS.includes(i.id)),
+      institutions: headerInstitutions,
       partnerships: (partRes.data ?? []).filter((p) => VALID_ORGS.includes(String(p.org_id))) as { org_id: string; status: string }[],
     },
     totals: {
-      kpisCount: 0,
-      orgsWithKpis: 0,
+      kpisCount: headerInstitutions.reduce((sum, inst) => sum + inst.kpis_count, 0),
+      orgsWithKpis: headerInstitutions.filter((inst) => inst.kpis_count > 0).length,
       extractionsCount: (extractions ?? []).length,
       initiativesCount: initiativesCount ?? 0,
       lastUploadAt: lastUpload?.[0]?.created_at ?? null,

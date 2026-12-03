@@ -5,7 +5,6 @@ import { perfQueryOptions } from "@/components/perf/PerformanceSection";
 import { EditableMatrix } from "@/components/perf/EditableMatrix";
 import { IndicatorCard } from "@/components/perf/IndicatorCard";
 import { ExportTemplateButton } from "@/components/perf/ExportTemplateButton";
-import { PerformanceImportPanel } from "@/components/perf/PerformanceImportPanel";
 import { createPerfPlan } from "@/lib/perf/editor.functions";
 import { submitPerfDocument } from "@/lib/perf/documents.functions";
 import { loadSubmissionData } from "@/lib/submissions/submissions.functions";
@@ -43,7 +42,7 @@ export function PortalPlan({ orgId }: { orgId: string }) {
       {locked && <p role="status" className="text-warning">{ar ? "الوثيقة لدى المكتب؛ التعديل متاح للمراجع فقط" : "The document is at the office; only the reviewer can edit"}</p>}
       <EditableMatrix key={plan.id} plan={plan} kpis={kpis} period="Q2" editor={editor} onCard={setCard}/>
       {card && kpis.find(k => k.id === card) && <IndicatorCard key={card} kpi={kpis.find(k => k.id === card)!} plan={plan} editor={(role === "org_manager" || role === "org_entry") && !locked} close={() => setCard(null)} users={data.users}/>} 
-      <details className="border-t border-border pt-4" open={!kpis.length}><summary className="cursor-pointer font-semibold mb-4">{ar ? "تنزيل القالب ورفعه" : "Download and upload the template"}</summary><PerformanceImportPanel initialYear={plan.plan_year} initialOrgId={orgId}/></details>
+      <details className="border-t border-border pt-4" open={!kpis.length}><summary className="cursor-pointer font-semibold mb-4">{ar ? "تنزيل القالب" : "Download the template"}</summary><p className="text-sm text-muted-foreground mb-3">{ar ? "عبّئ القالب وأرسله إلى المكتب؛ الاستيراد متاح للمكتب فقط." : "Fill in the template and send it to the office; importing is office-only."}</p></details>
     </>}
   </div>;
 }
