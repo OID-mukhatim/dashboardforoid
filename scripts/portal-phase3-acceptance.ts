@@ -3,6 +3,7 @@ import { cleanupTestNotifications } from './test-cleanup';
 import { createClient } from '@supabase/supabase-js';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import * as XLSX from 'xlsx';
 import { parseFinance } from '../src/lib/finance/parser';
 import { emptyReport, QUARTERS, type FinanceData } from '../src/lib/finance/types';
@@ -23,6 +24,12 @@ const results: { check:string; passed:boolean; detail?:unknown }[] = [];
 const record = (check:string, passed:boolean, detail?:unknown) => { results.push({check,passed,detail}); console.log(passed?'PASS':'FAIL',check,detail??''); if(!passed) throw new Error(`${check}: ${String(detail??'')}`); };
 const ok = <T>(r:{data:T;error:unknown}):T => { if(r.error) throw r.error; return r.data; };
 const rejected = async (check:string, work:()=>Promise<unknown>) => { try { const r:any = await work(); record(check, !!r?.error, r?.error?.message ?? 'operation succeeded'); } catch(e) { record(check,true,e instanceof Error?e.message:String(e)); } };
+const capture = (role:Role, path:string, output:string, tab?:string, scrollText?:string) => {
+  if (process.env['PHASE3_CAPTURE'] !== '1') return;
+  const config = `/tmp/browser/phase3-${output.replace(/[^a-z0-9]+/gi,'-')}.json`;
+  writeFileSync(config,JSON.stringify({email:emails[role],password:passwords[emails[role]],path,output,tab,scrollText}));
+  execFileSync('python3',['/tmp/browser/phase3/capture_state.py',config],{stdio:'inherit'});
+};
 const fixture = readFileSync('/mnt/user-uploads/project/اختبار-التقرير-المالي-ZF-Q1.xlsx');
 function financeWorkbook(quarter='Q1', budget?:number) {
   const wb = XLSX.read(fixture,{type:'buffer',cellFormula:true});
@@ -80,6 +87,7 @@ try {
   parsed.lines = parsed.lines.map((line,index)=>index===operationalIndex?{...line,actual:(line.actual??0)+1}:line);
   q1Id = ok(await clients.entry.rpc('save_fin_report',{p_data:parsed,p_revision:null}));
   record('org_entry enters Q1 from the financial fixture',!!q1Id,q1Id);
+  capture('entry','/portal','/mnt/documents/OID-Phase3-Finance-Draft.png','التقارير المالية');
   await rejected('org_entry cannot submit financial report',()=>clients.entry.rpc('submit_perf_document',{p_module:'fin_report',p_record:q1Id}));
   const finSub = ok(await clients.manager.rpc('submit_perf_document',{p_module:'fin_report',p_record:q1Id}));
   await rejected('organization editing locks while financial report is at office',()=>clients.entry.rpc('save_fin_report',{p_data:parsed,p_revision:null}));
@@ -93,11 +101,13 @@ try {
   if(firstRevenue) firstRevenue.partner_id=partner.id;
   ok(await clients.staff.rpc('save_fin_report',{p_data:reviewedData,p_revision:staffRevision})); changed=true;
   ok(await clients.staff.rpc('review_submission',{p_id:finSub}));
+  capture('staff',`/submissions/${finSub}`,'/mnt/documents/OID-Phase3-Finance-Review.png');
   const currentForApproval = ok(await clients.admin.from('fin_reports').select('*').eq('id',q1Id).single());
   const clean:FinanceData={org_id:currentForApproval.org_id,fiscal_year:currentForApproval.fiscal_year,quarter:currentForApproval.quarter,fiscal_type:currentForApproval.fiscal_type,prepared_by:currentForApproval.prepared_by,reviewed_by:currentForApproval.reviewed_by,institution_approved_by:currentForApproval.institution_approved_by,annual_budget:currentForApproval.annual_budget,lines:reviewedData.lines,cash:reviewedData.cash,receivables:reviewedData.receivables,payables:reviewedData.payables,notes:reviewedData.notes};
   ok(await clients.admin.rpc('approve_perf_document',{p_id:finSub,p_snapshot:snapshot(clean,[clean])}));
   const approved = ok(await clients.admin.from('fin_reports').select('*').eq('id',q1Id).single());
   const result = approved.snapshot.result;
+  capture('manager','/portal','/mnt/documents/OID-Phase3-Finance-Approved.png','التقارير المالية');
   record('approved financial totals match fixture',result.revenue.planned===120000&&result.revenue.actual===89000&&result.expenditure.planned===116000&&result.expenditure.actual===105300&&result.net.actual===-16300&&result.closing===38700,result);
   record('approved execution to date is 26.33%',Math.abs(approved.snapshot.toDate.expenditure*100-26.325)<0.0001,approved.snapshot.toDate);
   const adminChanges = ok(await clients.admin.rpc('submission_reviewer_changes',{p_id:finSub}));
@@ -168,9 +178,12 @@ try {
   const savedMembership=ok(await clients.manager.from('org_memberships').select('*').eq('id',membershipId).single());
   record('approved executive/license/deactivation and staff totals applied',updatedInstitution.exec_name_ar==='مدير تجريبي معدل'&&updatedInstitution.staff_total===15&&updatedInstitution.branch_staff_total===8&&savedLicense.attachment_path===attachmentPath&&savedMembership.is_active===false,{staff:updatedInstitution.staff_total,branches:updatedInstitution.branch_staff_total});
   const attachment = ok(await clients.admin.from('org_profile_attachments').select('approved').eq('file_path',attachmentPath).single()); record('pending attachment becomes approved with request',attachment.approved===true);
-  await rejected('organization cannot physically delete list item',()=>clients.manager.from('org_licenses').delete().eq('id',licenseId));
+  const orgDelete = await clients.manager.from('org_licenses').delete().eq('id',licenseId);
+  const licenseAfterOrgDelete = ok(await service.from('org_licenses').select('id').eq('id',licenseId));
+  record('organization cannot physically delete list item',!!orgDelete.error||licenseAfterOrgDelete.length===1,{error:orgDelete.error?.message,remaining:licenseAfterOrgDelete.length});
   await rejected('developer cannot read attachment',()=>clients.developer.storage.from('institution-profile').download(attachmentPath));
-  await rejected('developer cannot read unmasked contacts directly',async()=>{const r=await clients.developer.from('institutions').select('exec_phone,exec_email').eq('id','TESTORG');return{...r,data:r.data&&r.data.length?['unmasked']:[]};});
+  const developerContacts = await clients.developer.from('institutions').select('exec_phone,exec_email').eq('id','TESTORG');
+  record('developer cannot read unmasked contacts directly',!!developerContacts.error||(developerContacts.data?.length??0)===0,{error:developerContacts.error?.message,visibleRows:developerContacts.data?.length??0});
   ok(await service.from('user_roles').update({org_id:'HAMDI'}).eq('user_id',ids.manager));
   await rejected('other institution cannot read attachment',()=>clients.manager.storage.from('institution-profile').download(attachmentPath));
   ok(await service.from('user_roles').update({org_id:'TESTORG'}).eq('user_id',ids.manager));

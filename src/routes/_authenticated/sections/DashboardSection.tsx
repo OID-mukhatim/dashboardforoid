@@ -207,7 +207,7 @@ export function DashboardSection() {
         />
         <StatCard
           label={t("dashboard.activeKPIs")}
-          value={stats.kpisLive ? `${fmtNum(stats.kpisLive)}` : "—"}
+          value={fmtNum(stats.kpisLive)}
           sub={t("dashboard.fromDatabase")}
           icon={Target}
           accent="#15803d"

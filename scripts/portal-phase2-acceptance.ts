@@ -114,9 +114,9 @@ try {
     const up = await uploadPreview(clients.staff, changed, 2099);
     if (!up.preview.rejected.some((r: any) => r.reason === "matrix_locked")) throw new Error("target was not rejected");
     await commit(clients.staff, up.uploadId, up.preview, 2099);
-    const upload = ok(await clients.entry.from("uploads").select("extracted_summary").eq("id", up.uploadId).single());
+    const upload = ok(await clients.staff.from("uploads").select("extracted_summary").eq("id", up.uploadId).single());
     const batch = upload.extracted_summary.import_batch_id;
-    ok(await clients.entry.rpc("revert_import_batch", { p_batch: batch }));
+    ok(await clients.staff.rpc("revert_import_batch", { p_batch: batch }));
   });
   await must("missing indicator is retained and its batch can be reverted", async () => {
     const missing = workbook(wb => { wb.Sheets["KPI Tracking"]!.F3 = { t: "s", v: `${org.name_ar} ${org.name_en}` }; delete wb.Sheets["KPI Tracking"]!.C6; });
@@ -126,8 +126,8 @@ try {
     const countResponse = await clients.entry.from("perf_kpis").select("id", { count: "exact", head: true }).eq("plan_id", planId);
     if (countResponse.error) throw countResponse.error;
     if (countResponse.count !== 11) throw new Error(`count=${countResponse.count}`);
-    const uploaded = ok(await clients.entry.from("uploads").select("extracted_summary").eq("id", up.uploadId).single());
-    ok(await clients.entry.rpc("revert_import_batch", { p_batch: uploaded.extracted_summary.import_batch_id }));
+    const uploaded = ok(await clients.staff.from("uploads").select("extracted_summary").eq("id", up.uploadId).single());
+    ok(await clients.staff.rpc("revert_import_batch", { p_batch: uploaded.extracted_summary.import_batch_id }));
   });
   await rejected("org_manager cannot import another institution file", () => uploadPreview(clients.manager, fixture, 2099));
   await rejected("org_entry cannot commit a performance import directly", () => clients.entry.rpc("commit_perf_import", { p_org: "TESTORG", p_year: 2099, p_upload: null, p_payload: {}, p_allow_definitions: false, p_revision: null }));
