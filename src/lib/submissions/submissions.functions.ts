@@ -3,12 +3,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { TABLES } from "@/lib/partnerships/types";
 export const loadSubmissionData = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const [submissions, items, notifications] = await Promise.all([
+  const [submissions, items, notifications, unreadNotifications] = await Promise.all([
     context.supabase.from("submissions").select("*").order("created_at", { ascending:false }),
     context.supabase.from("submission_items").select("*").order("created_at"),
-    context.supabase.from("notifications").select("*").order("created_at", { ascending:false }).limit(100),
+    context.supabase.from("notifications").select("*").order("created_at", { ascending:false }).limit(20),
+    context.supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
   ]);
-  for (const r of [submissions, items, notifications]) if(r.error) throw new Error(r.error.message);
+  for (const r of [submissions, items, notifications, unreadNotifications]) if(r.error) throw new Error(r.error.message);
   const [orgs, partnerships, partners, followups, results, assessments] = await Promise.all([
     context.supabase.from("organizations").select("id,name_ar,name_en"),
     context.supabase.from("partnerships").select("id,code,partner_id"),
@@ -33,7 +34,7 @@ export const loadSubmissionData = createServerFn({ method: "GET" }).middleware([
   }
   const {readActorNames}=await import("../actor-names.server");
   const users=await readActorNames((submissions.data??[]).flatMap(s=>[s.submitted_by,s.reviewed_by,s.approved_by]));
-  return { submissions: submissions.data ?? [], items: items.data ?? [], notifications: notifications.data ?? [], organizations:orgs.data??[], itemTitles:titles, users };
+  return { submissions: submissions.data ?? [], items: items.data ?? [], notifications: notifications.data ?? [], unreadCount: unreadNotifications.count ?? 0, organizations:orgs.data??[], itemTitles:titles, users };
 
 });
 export const stageRows = createServerFn({ method:"POST" }).middleware([requireSupabaseAuth]).inputValidator((d:unknown) => z.object({orgId:z.string().min(1), rows:z.array(z.object({table:z.enum(TABLES), row:z.record(z.unknown())})).min(1).max(10)}).parse(d)).handler(async ({data,context}) => {

@@ -68,6 +68,26 @@ const T = {
   "notif.title": ["الإشعارات", "Notifications"],
   "notif.markAll": ["تعليم الكل كمقروء", "Mark all as read"],
   "notif.empty": ["لا توجد إشعارات", "No notifications"],
+  "notif.viewAll": ["عرض الكل", "View all"],
+  "notif.filters": ["تصفية الإشعارات", "Notification filters"],
+  "notif.type": ["النوع", "Type"],
+  "notif.org": ["المؤسسة", "Institution"],
+  "notif.status": ["الحالة", "Status"],
+  "notif.allTypes": ["كل الأنواع", "All types"],
+  "notif.allOrgs": ["كل المؤسسات", "All institutions"],
+  "notif.allStatus": ["كل الحالات", "All statuses"],
+  "notif.unread": ["غير مقروء", "Unread"],
+  "notif.read": ["مقروء", "Read"],
+  "notif.fromDate": ["من تاريخ", "From date"],
+  "notif.toDate": ["إلى تاريخ", "To date"],
+  "notif.total": ["إجمالي الإشعارات", "Total notifications"],
+  "notif.pagination": ["صفحات الإشعارات", "Notification pages"],
+  "notif.previous": ["السابق", "Previous"],
+  "notif.next": ["التالي", "Next"],
+  "notif.unavailable": ["لم يعد متاحاً أو لا تملك صلاحية فتحه", "No longer available or you no longer have access"],
+  "notif.kind.license": ["ترخيص", "License"],
+  "notif.kind.accreditation": ["اعتماد", "Accreditation"],
+  "notif.annual_report_ready": ["التقرير السنوي جاهز للإدخال", "The annual report is ready for entry"],
   "notif.submission_submitted": ["طلب جديد مُرسل من المؤسسة", "New request submitted by an institution"],
   "notif.submission_reviewed": ["طلب تمت مراجعته بانتظار الاعتماد", "Reviewed request awaiting approval"],
   "notif.submission_returned": ["أُعيد الطلب مع ملاحظات", "Request returned with notes"],
@@ -253,6 +273,7 @@ export const ACCESS_TRANSLATIONS = T;
 export const REPAIR_ACCESS_KEYS = ["notif.bell","notif.alerts","portal.rating","portal.perspectives","import.acceptedActivities","import.quarterApproved","import.quarterSubmitted","import.field.activities","import.field.report","import.field.identity","import.field.code","sub.field.notes","sub.record","sub.resolution.corrected","sub.resolution.reopened","sub.resolution.rejected"] as const;
 export const PHASE3_ACCESS_KEYS = ["portal.finance","portal.profile","portal.incompleteApproval","sub.module.fin_report","sub.module.institution_profile","notif.finance_report_ready","notif.finance_report_due","notif.profile_expiring","notif.profile_expired","notif.profile_structure_updating","notif.profile_staff_stale"] as const;
 export const REPAIR3_ACCESS_KEYS = Object.keys(T).filter((key) => key === "sub.rowAdded" || key === "sub.rowDeleted" || key.startsWith("profile.value.") || key.startsWith("finance.field.") || key.startsWith("finance.section.") || key.startsWith("finance.value.")) as AccessKey[];
+export const PHASE4_ACCESS_KEYS = ["notif.viewAll","notif.filters","notif.type","notif.org","notif.status","notif.allTypes","notif.allOrgs","notif.allStatus","notif.unread","notif.read","notif.fromDate","notif.toDate","notif.total","notif.pagination","notif.previous","notif.next","notif.unavailable","notif.kind.license","notif.kind.accreditation","notif.annual_report_ready"] as const;
 export const PHASE2_ACCESS_KEYS = ["portal.home","portal.plan","portal.activities","portal.reports","portal.planSteps","portal.sendGoals","portal.sendMatrix","portal.submitReport","portal.requestCorrection","portal.officeComment","portal.reviewerChanges","portal.document","portal.correctionReason","portal.response","sub.module.kpi_goals","sub.module.kpi_matrix","sub.module.quarterly_report","sub.module.annual_report","sub.module.correction_request","notif.plan_approved","notif.correction_requested","notif.correction_resolved","notif.report_ready","notif.report_due"] as const;
 let accessOverrides: Record<string, { ar: string; en: string }> = {};
 export function setAccessTerminology(rows: Record<string, { ar: string; en: string }>) { accessOverrides = rows; }

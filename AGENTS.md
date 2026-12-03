@@ -32,3 +32,4 @@
 - Dashboard and composite inputs are read by readDashboardSnapshot with the server client and approved-only filters (extractions approval_status, financial_reports status); permissions decide who sees the dashboard, never what enters it, so every office role gets identical numbers.
 - Extraction approval is set by a BEFORE INSERT trigger from the uploader's role and changed only through the admin-only set_extraction_approval RPC (guarded by a session flag), so the rule holds in the database, not just the UI.
 - Institution profile and quarterly finance changes reuse submissions and approval snapshots; organization roles never import, and dashboard header inputs are approved typed sources without changing composite scoring.
+- Notifications use transactional database helpers with translation keys/parameters, recipient activity and test isolation, stable dedupe keys, and guarded open-and-read links; periodic reminders run on page entry because pg_cron is unavailable.

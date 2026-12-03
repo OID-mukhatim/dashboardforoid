@@ -1299,6 +1299,8 @@ export type Database = {
           dedupe_key: string | null
           id: string
           link: string | null
+          org_id: string | null
+          params: NonNullable<Json>
           read_at: string | null
           title: string
           type: string
@@ -1311,6 +1313,8 @@ export type Database = {
           dedupe_key?: string | null
           id?: string
           link?: string | null
+          org_id?: string | null
+          params?: NonNullable<Json>
           read_at?: string | null
           title: string
           type: string
@@ -1322,6 +1326,8 @@ export type Database = {
           dedupe_key?: string | null
           id?: string
           link?: string | null
+          org_id?: string | null
+          params?: NonNullable<Json>
           read_at?: string | null
           title?: string
           type?: string
@@ -3383,6 +3389,7 @@ export type Database = {
       discard_submission_item: { Args: { p_item: string }; Returns: undefined }
       generate_perf_reminders: { Args: { p_today?: string }; Returns: number }
       generate_phase3_reminders: { Args: { p_today?: string }; Returns: number }
+      generate_phase4_reminders: { Args: { p_today?: string }; Returns: number }
       import_translation_keys: {
         Args: { p_rows: Json; p_upload: string }
         Returns: string
@@ -3403,6 +3410,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      open_notification: { Args: { p_id: string }; Returns: Json }
       partner_other_orgs_count: { Args: { p_partner: string }; Returns: number }
       partnership_revision: {
         Args: Record<PropertyKey, never>

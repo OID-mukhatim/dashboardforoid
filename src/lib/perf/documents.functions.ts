@@ -69,5 +69,7 @@ export const generatePerfReminders = createServerFn({ method: "POST" })
     if (r.error) throw new Error(r.error.message);
     const phase3 = await context.supabase.rpc("generate_phase3_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
     if (phase3.error) throw new Error(phase3.error.message);
-    return { generated: (r.data ?? 0) + (phase3.data ?? 0) };
+    const phase4 = await context.supabase.rpc("generate_phase4_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
+    if (phase4.error) throw new Error(phase4.error.message);
+    return { generated: (r.data ?? 0) + (phase3.data ?? 0) + (phase4.data ?? 0) };
   });

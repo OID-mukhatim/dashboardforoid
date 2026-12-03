@@ -25,6 +25,8 @@ export const loadAlerts = createServerFn({ method: "GET" })
     const { data: role, error: roleError } = await context.supabase.from("user_roles").select("role,org_id,is_active,expires_at").eq("user_id",context.userId).single();
     if(roleError || !role.is_active || (role.expires_at && Date.parse(role.expires_at)<=Date.now())) throw new Error("account_inactive");
     const ownOrg = ["org_manager","org_entry"].includes(role.role) ? role.org_id : null;
+    // Institution users receive their scoped stored reminders; every live alert below is office-internal.
+    if (ownOrg) return [];
     const { activeOrgIds } = await import("./org-registry");
     const active = new Set(ownOrg ? [ownOrg] : activeOrgIds());
     const { reportAlerts } = await import("./reports/integration");

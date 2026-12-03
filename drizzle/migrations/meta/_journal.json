@@ -407,6 +407,27 @@
       "when": 1796294561204,
       "tag": "0057_match_finance_rows_by_stable_key",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796295686413,
+      "tag": "0058_portal_phase4_transactional_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796295716809,
+      "tag": "0059_portal_phase4_reminder_matrix",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796295935785,
+      "tag": "0060_portal_phase4_test_org_only_isolation",
+      "breakpoints": true
     }
   ]
 }

@@ -27,19 +27,6 @@ export const listUsers = createServerFn({ method: "GET" })
     if (error) throw error;
     const { data: profiles } = await supabaseAdmin.from("user_roles").select("*");
     const byUser = new Map((profiles ?? []).map((p: any) => [p.user_id, p]));
-    // developer accounts expiring within 7 days: one notice per account and expiry date
-    const soon = (profiles ?? []).filter((p: any) => p.role === "developer" && p.is_active && p.expires_at
-      && new Date(p.expires_at).getTime() - Date.now() < 7 * 864e5 && new Date(p.expires_at).getTime() > Date.now());
-    if (soon.length) {
-      const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").eq("is_active", true);
-      for (const p of soon) {
-        const body = `${p.display_name ?? p.user_id}|${p.expires_at}`;
-        for (const a of admins ?? []) {
-          const { data: exists } = await supabaseAdmin.from("notifications").select("id").eq("user_id", a.user_id).eq("type", "developer_expiring").eq("body", body).maybeSingle();
-          if (!exists) await supabaseAdmin.from("notifications").insert({ user_id: a.user_id, type: "developer_expiring", title: "developer_expiring", body, link: "/users" });
-        }
-      }
-    }
     return users.users.map((u) => {
       const p: any = byUser.get(u.id) ?? {};
       return {
