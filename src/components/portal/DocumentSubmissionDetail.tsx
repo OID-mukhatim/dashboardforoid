@@ -20,7 +20,7 @@ import type { SavedReport } from "@/lib/finance/types";
 import { useAuth } from "@/hooks/use-auth";
 import { useLang } from "@/lib/lang-context";
 import { at } from "@/lib/access/text";
-import { fieldLabel } from "@/lib/perf/ui-text";
+import { financeReviewerValue, reviewerAction, reviewerFieldLabel, reviewerGroupTitle, visibleReviewerChanges } from "@/lib/submissions/reviewer-changes";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -35,11 +35,11 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
   const {data:actors}=useQuery({queryKey:["submission-data"],queryFn:()=>actorFn()});
   const changesFn = useServerFn(loadReviewerChanges); const perfFn = useServerFn(loadPerfData); const extrasFn = useServerFn(loadReportExtras);
   const { data: changes = [] } = useQuery({ queryKey: ["reviewer-changes", s.id], queryFn: () => changesFn({ data: { id: s.id } }) });
-  const visibleChanges = changes.map(c => ({...c, changed_fields:(c.changed_fields??[]).filter(f=>!["snapshot","approved_at","approved_by","status","updated_at","submission_id","record_id","id","plan_id","created_at"].includes(f))})).filter(c=>c.changed_fields.length>0);
+  const visibleChanges = visibleReviewerChanges(changes);
   const isReport = s.module === "quarterly_report" || s.module === "annual_report";
   const isFinance = s.module === "fin_report";
   const financeFn = useServerFn(loadFinance);
-  const { data: finance } = useQuery({ queryKey: ["finance-data"], queryFn: async () => JSON.parse(await financeFn()) as import("@/lib/finance/query").FinanceWorkspace, enabled: isAdmin && (isFinance || s.module === "correction_request") });
+  const { data: finance } = useQuery({ queryKey: ["finance-data"], queryFn: async () => JSON.parse(await financeFn()) as import("@/lib/finance/query").FinanceWorkspace, enabled: office && (isFinance || s.module === "correction_request") });
   const finCorrection = s.module === "correction_request" ? finance?.reports.find(r => r.id === s.record_id) : undefined;
   const correctBudget = useServerFn(correctFinanceBudget); const transitionFin = useServerFn(transitionFinance);
   const [budgetCorrection, setBudgetCorrection] = useState("");
@@ -48,11 +48,13 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
   const [note, setNote] = useState(""); const [busy, setBusy] = useState(false);
   const moduleKey = `sub.module.${s.module}` as Parameters<typeof at>[1];
   const documentLink = isFinance || finCorrection ? "/finance" : isReport || s.module === "correction_request" ? "/reports" : "/kpis";
-  function renderChangeValue(value:unknown,field:string):React.ReactNode {
-    if(value==null)return "—";
-    if(typeof value==="string" && field.endsWith("_by"))return actors?.users[value]??"—";
-    if(Array.isArray(value))return <ul className="space-y-2">{value.map((row,i)=><li key={i}>{row && typeof row==="object" ? Object.entries(row).filter(([k])=>!["id","plan_id","kpi_id"].includes(k)).map(([k,v])=><p key={k}><strong>{fieldLabel(k,lang)}: </strong>{displayValue(v,k,lang)}</p>) : String(row)}</li>)}</ul>;
-    return displayValue(value,field,lang);
+  function renderChangeValue(value: unknown, field: string, table: string): React.ReactNode {
+    const financeValue = financeReviewerValue(value, field, table, lang, finance?.partners ?? []);
+    if (financeValue !== undefined) return financeValue;
+    if (value == null) return "—";
+    if (typeof value === "string" && ["created_by", "approved_by", "changed_by", "submitted_by"].includes(field)) return actors?.users[value] ?? "—";
+    if (Array.isArray(value)) return <ul className="space-y-2">{value.map((row, i) => <li key={i}>{row && typeof row === "object" ? Object.entries(row).filter(([k]) => !["id", "plan_id", "kpi_id"].includes(k)).map(([k, v]) => <p key={k}><strong>{reviewerFieldLabel(table, k, lang)}: </strong>{displayValue(v, k, lang)}</p>) : String(row)}</li>)}</ul>;
+    return displayValue(value, field, lang);
   }
   async function refresh() { await Promise.all([qc.invalidateQueries({ queryKey: ["submission-data"] }), qc.invalidateQueries({ queryKey: ["perf-data"] }), qc.invalidateQueries({ queryKey: ["reviewer-changes", s.id] })]); }
   async function run(work: () => Promise<unknown>) { setBusy(true); try { await work(); await refresh(); toast.success(t("sub.done")); } catch (e) { toast.error(e instanceof Error ? e.message : "error"); } finally { setBusy(false); } }
@@ -80,7 +82,20 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
     {s.return_note && <p className="border-s-4 border-warning bg-muted p-3 whitespace-pre-wrap">{s.return_note}</p>}
     {s.request_note && <section><h2 className="font-semibold">{t("portal.correctionReason")}</h2><p className="whitespace-pre-wrap">{s.request_note}</p></section>}
     {s.response_note && <section><h2 className="font-semibold">{t("portal.response")}</h2><p className="whitespace-pre-wrap">{s.response_note}</p><p className="text-sm text-muted-foreground">{s.resolution ? t(`sub.resolution.${s.resolution}` as Parameters<typeof at>[1]) : "—"}</p></section>}
-    <section className="space-y-3"><h2 className="font-semibold">{t("portal.reviewerChanges")}</h2>{!visibleChanges.length ? <p className="text-sm text-muted-foreground">{ar ? "لا توجد تعديلات مراجعة" : "No reviewer changes"}</p> : visibleChanges.map((c, i) => <div key={`${c.record_id}-${i}`} className="border-b border-border pb-3"><p className="text-sm text-muted-foreground">{c.changed_by_name} · {new Date(c.changed_at).toLocaleString(lang)}</p><table className="oid-table w-full mt-2"><thead><tr><th>{ar ? "الحقل" : "Field"}</th><th>{t("sub.before")}</th><th>{t("sub.after")}</th></tr></thead><tbody>{(c.changed_fields ?? []).map(field => <tr key={field}><td>{fieldLabel(field, lang)}</td><td>{renderChangeValue(jsonRecord(c.old_data)[field],field)}</td><td>{renderChangeValue(jsonRecord(c.new_data)[field],field)}</td></tr>)}</tbody></table></div>)}</section>
+    <section className="space-y-3">
+      <h2 className="font-semibold">{t("portal.reviewerChanges")}</h2>
+      {!visibleChanges.length ? <p className="text-sm text-muted-foreground">{ar ? "لا توجد تعديلات مراجعة" : "No reviewer changes"}</p> : visibleChanges.map((c, i) => {
+        const title = reviewerGroupTitle(c, lang);
+        const actionLabel = reviewerAction(c) === "insert" ? t("sub.rowAdded") : reviewerAction(c) === "delete" ? t("sub.rowDeleted") : null;
+        return <div key={`${c.record_id}-${i}`} data-testid="reviewer-change" className="border-b border-border pb-3 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">{title && <h3 className="font-semibold">{title}</h3>}{actionLabel && <span className="rounded bg-muted px-2 py-1 text-xs">{actionLabel}</span>}</div>
+          <p className="text-sm text-muted-foreground">{c.changed_by_name} · {new Date(c.changed_at).toLocaleString(lang)}</p>
+          <table className="oid-table w-full mt-2"><thead><tr><th>{ar ? "الحقل" : "Field"}</th><th>{t("sub.before")}</th><th>{t("sub.after")}</th></tr></thead><tbody>
+            {c.display_fields.map(field => <tr key={field}><td>{reviewerFieldLabel(c.table_name, field, lang)}</td><td>{renderChangeValue(jsonRecord(c.old_data)[field], field, c.table_name)}</td><td>{renderChangeValue(jsonRecord(c.new_data)[field], field, c.table_name)}</td></tr>)}
+          </tbody></table>
+        </div>;
+      })}
+    </section>
     {!readOnly && office && ["submitted", "reviewed"].includes(s.status) && s.module !== "correction_request" && <div className="space-y-3"><label className="grid gap-1 text-sm">{t("sub.returnNote")}<Textarea value={note} onChange={e => setNote(e.target.value)}/></label><div className="flex flex-wrap gap-2">{(s.status === "submitted" || isAdmin) && <Button variant="outline" disabled={busy || !note.trim()} onClick={() => run(() => transition({ data: { id: s.id, action: "return", note, itemNotes: {}, resolutions: {} } }))}>{t("sub.return")}</Button>}{s.status === "submitted" && <Button variant="secondary" disabled={busy} onClick={() => run(() => transition({ data: { id: s.id, action: "review", note: "", itemNotes: {}, resolutions: {} } }))}>{t("sub.markReviewed")}</Button>}{isAdmin && <Button disabled={busy || (isReport && (!perf || !extras)) || (isFinance && !finance)} onClick={approveDocument}>{t("sub.approve")}</Button>}</div></div>}
     {!readOnly && isAdmin && s.module === "correction_request" && ["submitted", "reviewed"].includes(s.status) && <div className="space-y-3">{finCorrection && <label className="grid gap-1 text-sm">{ar ? "الموازنة السنوية المصححة ($)" : "Corrected annual budget ($)"}<input type="number" className="h-10 max-w-xs border border-input rounded-md bg-background px-2" value={budgetCorrection || String(finCorrection.annual_budget ?? "")} onChange={e => setBudgetCorrection(e.target.value)}/></label>}<label className="grid gap-1 text-sm">{t("portal.response")}<Textarea value={note} onChange={e => setNote(e.target.value)}/></label><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy || !note.trim()} onClick={() => run(() => resolve({ data: { id: s.id, decision: "rejected", note } }))}>{ar ? "رفض الطلب" : "Reject request"}</Button><Button variant="secondary" disabled={busy || !note.trim() || (finCorrection && !Number(budgetCorrection || finCorrection.annual_budget))} onClick={() => run(async () => { if (finCorrection) await correctBudget({ data: { reportId: finCorrection.id, value: Number(budgetCorrection || finCorrection.annual_budget), reason: note } }); await resolve({ data: { id: s.id, decision: "corrected", note } }); })}>{ar ? "إغلاق بعد التصحيح" : "Close after correction"}</Button><Button disabled={busy || !note.trim()} onClick={() => run(async () => { if (finCorrection) await transitionFin({ data: { id: finCorrection.id, approve: false, revision: finCorrection.updated_at, reason: note } }); await resolve({ data: { id: s.id, decision: "reopened", note } }); })}>{ar ? "إغلاق بعد إعادة الفتح" : "Close after reopening"}</Button></div></div>}
   </section>;

@@ -14,6 +14,7 @@ export function makeDoc(input: {
   titleAr: string; titleEn: string; slug: string; org: string; orgCode: string;
   year?: string | number | null; period?: string | null; preparedBy?: string | null;
   approvedBy?: string | null; approvedAt?: string | null; status?: ReportStatus; now?: string; sections: Section[];
+  emptyText?: string; continuousSections?: boolean;
 }): ReportDocument {
   return {
     titleAr: input.titleAr, titleEn: input.titleEn, slug: input.slug,
@@ -23,6 +24,8 @@ export function makeDoc(input: {
       extractedAt: input.now ?? new Date().toISOString(), status: input.status ?? "live",
     },
     sections: input.sections,
+    ...(input.emptyText ? { emptyText: input.emptyText } : {}),
+    ...(input.continuousSections ? { continuousSections: true } : {}),
   };
 }
 export const periodLabel = (p: string) => (p === "annual" ? "السنوي" : p);

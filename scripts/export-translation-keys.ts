@@ -1,7 +1,8 @@
 import ExcelJS from "exceljs";
-import { ACCESS_TRANSLATIONS, PHASE2_ACCESS_KEYS, PHASE3_ACCESS_KEYS, REPAIR_ACCESS_KEYS } from "../src/lib/access/text";
+import { ACCESS_TRANSLATIONS, PHASE2_ACCESS_KEYS, PHASE3_ACCESS_KEYS, REPAIR_ACCESS_KEYS, REPAIR3_ACCESS_KEYS } from "../src/lib/access/text";
 
-const output = process.argv[2] ?? "public/downloads/OID-Translation-Keys-Phases-1-3.xlsx";
+const output = process.argv[2] ?? "public/downloads/OID-Translation-Keys-Phases-1-3-Repairs.xlsx";
+const repairs3 = new Set<string>(REPAIR3_ACCESS_KEYS);
 const repairs = new Set<string>(REPAIR_ACCESS_KEYS);
 const phase2 = new Set<string>(PHASE2_ACCESS_KEYS);
 const phase3 = new Set<string>(PHASE3_ACCESS_KEYS);
@@ -14,7 +15,7 @@ sheet.columns = [
   { header: "جديد", key: "new", width: 16 },
 ];
 for (const [key, values] of Object.entries(ACCESS_TRANSLATIONS)) {
-  sheet.addRow({ key, ar: values[0], en: values[1], new: repairs.has(key) ? "إصلاحات" : phase3.has(key) ? "المرحلة 3" : phase2.has(key) ? "المرحلة 2" : "المرحلة 1" });
+  sheet.addRow({ key, ar: values[0], en: values[1], new: repairs3.has(key) ? "إصلاحات 3" : repairs.has(key) ? "إصلاحات" : phase3.has(key) ? "المرحلة 3" : phase2.has(key) ? "المرحلة 2" : "المرحلة 1" });
 }
 sheet.getRow(1).font = { name: "Arial", bold: true, color: { argb: "FFFFFFFF" } };
 sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF173F35" } };

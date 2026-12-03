@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type AuditRow = {
   id: string; table_name: string; record_id: string | null; org_id: string | null; action: string;
   changed_by: string | null; changed_at: string; old_data: Record<string, any> | null;
-  new_data: Record<string, any> | null; changed_fields: string[] | null;
+  new_data: Record<string, any> | null; changed_fields: string[] | null; reason: string | null;
 };
 
 const filters = z.object({

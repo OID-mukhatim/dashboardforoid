@@ -20,5 +20,9 @@ export type ReportDocument = {
     extractedAt: string; status: ReportStatus;
   };
   sections: Section[];
+  /** Overrides period-specific empty wording for timeless records such as institution profiles. */
+  emptyText?: string;
+  /** Keeps consecutive sections flowing instead of forcing a new page for each section. */
+  continuousSections?: boolean;
 };
 export type ExportFormat = "pdf" | "docx" | "xlsx";

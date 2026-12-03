@@ -16,6 +16,7 @@ export const financeSchema = z.object({
   lines: z
     .array(
       z.object({
+        id: z.string().uuid().nullable().optional(),
         seq,
         section: z.enum(["revenue", "operational", "project"]),
         label: z.string().max(2000),
@@ -34,6 +35,7 @@ export const financeSchema = z.object({
   cash: z
     .array(
       z.object({
+        id: z.string().uuid().nullable().optional(),
         seq,
         bank_name: z.string().max(2000),
         account_no: text,
@@ -46,6 +48,7 @@ export const financeSchema = z.object({
   receivables: z
     .array(
       z.object({
+        id: z.string().uuid().nullable().optional(),
         seq,
         project_entity: text,
         donor_name: text,
@@ -62,6 +65,7 @@ export const financeSchema = z.object({
   payables: z
     .array(
       z.object({
+        id: z.string().uuid().nullable().optional(),
         seq,
         creditor: text,
         description: text,
@@ -74,5 +78,5 @@ export const financeSchema = z.object({
       }),
     )
     .max(1000),
-  notes: z.array(z.object({ seq, challenge: text, action: text, recommendation: text })).max(1000),
+  notes: z.array(z.object({ id: z.string().uuid().nullable().optional(), seq, challenge: text, action: text, recommendation: text })).max(1000),
 });

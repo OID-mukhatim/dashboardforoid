@@ -62,3 +62,8 @@
 - [x] Portal phase 3: expanded institution profile, staged approvals, private attachments, privacy and reminders.
 - [x] Portal phase 3: approved-only dashboard header sources and active-KPI totals without changing composite scoring.
 - [x] Portal phase 3: real-session acceptance matrices, regression checks, screenshots, exports and translation workbook; clean and disable test data/accounts.
+- [x] Post-phase-3 review: show only actual reviewer changes with stable row matching and Arabic field/value labels across finance, profile, and performance where affected.
+- [x] Post-phase-3 review: translate remaining raw profile values in forms, lists, inbox, and exports; update translation workbook with "إصلاحات 3" markers.
+- [x] Post-phase-3 review: fix institution-profile export empty text, pagination, short-table splitting, and field-of-work labels.
+- [x] Post-phase-3 review: apply owner-directed organization fields_of_work and Hamdi legal-name corrections with audit reasons.
+- [x] Post-phase-3 review: run real-session finance reviewer-change acceptance, all prior matrices, cleanup, screenshots, PDF, and translation deliverables.

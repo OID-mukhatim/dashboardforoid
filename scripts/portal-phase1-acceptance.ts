@@ -42,6 +42,6 @@ try{
  if(partnership)await service.from('partnerships').update({notes:oldNotes,updated_at:original?.['updated_at']}).eq('id',partnership);
  if(sub)await service.from('submissions').delete().eq('id',sub).eq('org_id','TESTORG');
  for(const id of Object.values(ids)){await service.from('user_roles').update({is_active:false}).eq('user_id',id);await service.auth.admin.updateUserById(id,{ban_duration:'876000h'});}
- writeFileSync('/mnt/documents/OID-Portal-Phase1-Test-Matrix-Repairs.json',JSON.stringify({passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results},null,2));
+ writeFileSync('/mnt/documents/OID-Portal-Phase1-Test-Matrix-Repairs-v2.json',JSON.stringify({passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results},null,2));
 }
 console.log(`Phase 1: ${results.length} passed`);

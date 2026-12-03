@@ -73,6 +73,7 @@ export type Database = {
           new_data: Json | null
           old_data: Json | null
           org_id: string | null
+          reason: string | null
           record_id: string | null
           submission_id: string | null
           table_name: string
@@ -88,6 +89,7 @@ export type Database = {
           new_data?: Json | null
           old_data?: Json | null
           org_id?: string | null
+          reason?: string | null
           record_id?: string | null
           submission_id?: string | null
           table_name: string
@@ -102,6 +104,7 @@ export type Database = {
           new_data?: Json | null
           old_data?: Json | null
           org_id?: string | null
+          reason?: string | null
           record_id?: string | null
           submission_id?: string | null
           table_name?: string

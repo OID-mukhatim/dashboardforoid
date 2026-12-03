@@ -3,6 +3,7 @@ export type Quarter = (typeof QUARTERS)[number];
 export type Period = Quarter | "annual";
 export type Amount = number | null;
 export type Line = {
+  id?: string | null;
   seq: number;
   section: "revenue" | "operational" | "project";
   label: string;
@@ -13,6 +14,7 @@ export type Line = {
   actual: Amount;
 };
 export type Cash = {
+  id?: string | null;
   seq: number;
   bank_name: string;
   account_no: string | null;
@@ -22,6 +24,7 @@ export type Cash = {
   closing_override?: Amount;
 };
 export type Receivable = {
+  id?: string | null;
   seq: number;
   project_entity: string | null;
   donor_name: string | null;
@@ -31,6 +34,7 @@ export type Receivable = {
   status: "pending" | "partial" | "collected";
 };
 export type Payable = {
+  id?: string | null;
   seq: number;
   creditor: string | null;
   description: string | null;
@@ -39,6 +43,7 @@ export type Payable = {
   status: "unpaid" | "partial" | "paid";
 };
 export type Note = {
+  id?: string | null;
   seq: number;
   challenge: string | null;
   action: string | null;

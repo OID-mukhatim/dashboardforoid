@@ -227,7 +227,7 @@ try {
   }
   mkdirSync("/mnt/documents", { recursive: true });
   const summary = { generated_at: new Date().toISOString(), expected: { annual: 69.9987, to_date_q2: 86.625, completeness: 90 }, passed: results.filter(r => r.status === "PASS").length, failed: results.filter(r => r.status === "FAIL").length, results };
-  writeFileSync("/mnt/documents/OID-Portal-Phase2-Test-Matrix.json", JSON.stringify(summary, null, 2));
+  writeFileSync("/mnt/documents/OID-Portal-Phase2-Test-Matrix-v2.json", JSON.stringify(summary, null, 2));
   console.log(`MATRIX ${summary.passed} passed / ${summary.failed} failed`);
 }
 if (results.some(r => r.status === "FAIL")) process.exitCode = 1;

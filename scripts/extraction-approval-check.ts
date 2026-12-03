@@ -60,5 +60,5 @@ finally {
   if (finId) await service.from('financial_reports').delete().eq('id', finId);
   await cleanupTestNotifications(service as never, RUN_STARTED_AT);
   await service.from('notifications').delete().gte('created_at', RUN_STARTED_AT).like('type', 'extraction_%');
-  writeFileSync('/mnt/documents/OID-Extraction-Approval-Test.json', JSON.stringify({ passed: results.filter((r) => r.passed).length, failed: results.filter((r) => !r.passed).length, results }, null, 2));
+  writeFileSync('/mnt/documents/OID-Extraction-Approval-Test-v2.json', JSON.stringify({ passed: results.filter((r) => r.passed).length, failed: results.filter((r) => !r.passed).length, results }, null, 2));
 }

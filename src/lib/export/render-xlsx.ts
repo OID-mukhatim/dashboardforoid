@@ -16,6 +16,7 @@ const sheetName = (s: string, used: Set<string>) => {
 const width = (b: Block) => (b.type === "table" ? b.columns.length : b.type === "kv" ? 2 : 1);
 
 export async function renderXlsx(doc: ReportDocument): Promise<Uint8Array> {
+  const empty = doc.emptyText ?? EMPTY_SECTION;
   const wb = new ExcelJS.Workbook();
   wb.creator = OFFICE_EN;
   const used = new Set<string>();
@@ -54,7 +55,7 @@ export async function renderXlsx(doc: ReportDocument): Promise<Uint8Array> {
       if (typeof v === "number" && !Number.isInteger(v)) c.numFmt = "#,##0.00";
       else if (typeof v === "number") c.numFmt = "#,##0";
     };
-    if (!section.blocks.length) band(EMPTY_SECTION, null, { name: FONTS.body, size: SIZES.data }, ROW_HEIGHTS.data);
+    if (!section.blocks.length) band(empty, null, { name: FONTS.body, size: SIZES.data }, ROW_HEIGHTS.data);
     for (const b of section.blocks) {
       if (b.type === "subheading") {
         const r = band(`${b.ar} — ${b.en}`, COLORS.header, { name: FONTS.heading, size: SIZES.label, bold: true, color: { argb: `FF${COLORS.text}` } }, ROW_HEIGHTS.header);
@@ -74,11 +75,11 @@ export async function renderXlsx(doc: ReportDocument): Promise<Uint8Array> {
         const h = ws.addRow([]);
         h.height = ROW_HEIGHTS.header;
         b.columns.forEach((c, i) => styleCell(h.getCell(i + 1), `${c.ar}\n${c.en}`, { header: true }));
-        if (!b.rows.length) band(EMPTY_SECTION, null, { name: FONTS.body, size: SIZES.data }, ROW_HEIGHTS.data);
+        if (!b.rows.length) band(empty, null, { name: FONTS.body, size: SIZES.data }, ROW_HEIGHTS.data);
         for (const row of b.rows) {
           const r = ws.addRow([]);
           r.height = ROW_HEIGHTS.data;
-          row.forEach((v, i) => styleCell(r.getCell(i + 1), v, { computed: b.columns[i]?.computed }));
+          b.columns.forEach((_, i) => styleCell(r.getCell(i + 1), row[i] ?? null, { computed: b.columns[i]?.computed }));
         }
         if (b.totalsRow) {
           const r = ws.addRow([]);

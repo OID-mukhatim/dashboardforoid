@@ -103,6 +103,7 @@ export function AuditSection() {
                         ))}
                       </ul>
                     ) : <span className="text-muted-foreground text-xs">{r.record_id ?? ""}</span>}
+                    {r.reason && <p className="mt-1 text-xs text-muted-foreground"><b>{lang === "ar" ? "السبب" : "Reason"}:</b> {r.reason}</p>}
                   </td>
                 </tr>
               ))}

@@ -11,6 +11,7 @@ import { snapshot, reportData, selectFinance, calculate } from '../src/lib/finan
 import { financeAlerts } from '../src/lib/finance/alerts';
 import { readDashboardSnapshot } from '../src/lib/dashboard-snapshot.server';
 import { readFinance } from '../src/lib/finance/data.server';
+import { reviewerAction, visibleReviewerChanges } from '../src/lib/submissions/reviewer-changes';
 
 const RUN_STARTED_AT = new Date().toISOString();
 const url = process.env['SUPABASE_URL'] ?? '';
@@ -27,7 +28,8 @@ const rejected = async (check:string, work:()=>Promise<unknown>) => { try { cons
 const capture = (role:Role, path:string, output:string, tab?:string, scrollText?:string) => {
   if (process.env['PHASE3_CAPTURE'] !== '1') return;
   const config = `/tmp/browser/phase3-${output.replace(/[^a-z0-9]+/gi,'-')}.json`;
-  writeFileSync(config,JSON.stringify({email:emails[role],password:passwords[emails[role]],path,output,tab,scrollText}));
+  const versionedOutput = output.replace(/\.png$/,'-v2.png');
+  writeFileSync(config,JSON.stringify({email:emails[role],password:passwords[emails[role]],path,output:versionedOutput,tab,scrollText}));
   execFileSync('python3',['/tmp/browser/phase3/capture_state.py',config],{stdio:'inherit'});
 };
 const fixture = readFileSync('/mnt/user-uploads/project/اختبار-التقرير-المالي-ZF-Q1.xlsx');
@@ -81,10 +83,9 @@ try {
 
   const parsed = parseFinance(new Uint8Array(financeWorkbook()),2099).data;
   parsed.org_id='TESTORG'; parsed.fiscal_year=2099; parsed.fiscal_type='calendar'; parsed.institution_approved_by='معتمد المؤسسة التجريبية';
-  const originalOperationalActual = parsed.lines.find(l=>l.section==='operational')?.actual ?? null;
-  const operationalIndex = parsed.lines.findIndex(l=>l.section==='operational');
   let changed = false;
-  parsed.lines = parsed.lines.map((line,index)=>index===operationalIndex?{...line,actual:(line.actual??0)+1}:line);
+  if (parsed.receivables[0]) parsed.receivables[0] = { ...parsed.receivables[0], due_date: '2020-01-01', status: 'pending' };
+  else parsed.receivables.push({seq:1,project_entity:'اختبار متأخر',donor_name:'مانح اختبار',partner_id:null,amount:100,due_date:'2020-01-01',status:'pending'});
   q1Id = ok(await clients.entry.rpc('save_fin_report',{p_data:parsed,p_revision:null}));
   record('org_entry enters Q1 from the financial fixture',!!q1Id,q1Id);
   capture('entry','/portal','/mnt/documents/OID-Phase3-Finance-Draft.png','التقارير المالية');
@@ -94,15 +95,18 @@ try {
 
   const partner = ok(await service.from('partners').select('id').limit(1).single());
   const staffRevision = ok(await clients.staff.from('fin_reports').select('updated_at').eq('id',q1Id).single()).updated_at;
-  const reviewedData:FinanceData = {...parsed,lines:parsed.lines.map((line,index)=>index===operationalIndex?{...line,actual:originalOperationalActual}:line)};
-  if (reviewedData.receivables[0]) reviewedData.receivables[0] = { ...reviewedData.receivables[0], due_date: '2020-01-01', status: 'pending' };
-  else reviewedData.receivables.push({seq:1,project_entity:'اختبار متأخر',donor_name:'مانح اختبار',partner_id:null,amount:100,due_date:'2020-01-01',status:'pending'});
+  const reviewedData = structuredClone(parsed) as FinanceData;
+  if (!reviewedData.cash[0]) throw new Error('fixture cash row missing');
+  reviewedData.cash[0].opening = (reviewedData.cash[0].opening ?? 0) + 1;
   const firstRevenue = reviewedData.lines.find(l=>l.section==='revenue');
-  if(firstRevenue) firstRevenue.partner_id=partner.id;
+  if(!firstRevenue) throw new Error('fixture revenue row missing');
+  firstRevenue.partner_id=partner.id;
+  reviewedData.lines.push({seq:Math.max(0,...reviewedData.lines.filter(l=>l.section==='operational').map(l=>l.seq))+1,section:'operational',label:'مصروف مراجعة اختباري',standard_key:null,partner_id:null,funding_type:null,planned:100,actual:80});
   ok(await clients.staff.rpc('save_fin_report',{p_data:reviewedData,p_revision:staffRevision})); changed=true;
   ok(await clients.staff.rpc('review_submission',{p_id:finSub}));
   const reviewTimeChanges = ok(await clients.staff.rpc('submission_reviewer_changes',{p_id:finSub}));
-  record('reviewer changes visible to staff at review time',reviewTimeChanges.length>0&&reviewTimeChanges.some((c:any)=>c.changed_fields?.includes('partner_id')),reviewTimeChanges.map((c:any)=>c.changed_fields));
+  const reviewDisplay = visibleReviewerChanges(reviewTimeChanges as never[]);
+  record('exactly three reviewer changes: cash opening, partner link and added expense',reviewDisplay.length===3&&reviewDisplay.some(c=>c.table_name==='fin_cash'&&c.display_fields.length===1&&c.display_fields[0]==='opening')&&reviewDisplay.some(c=>c.table_name==='fin_lines'&&c.display_fields.length===1&&c.display_fields[0]==='partner_id')&&reviewDisplay.some(c=>c.table_name==='fin_lines'&&reviewerAction(c)==='insert'&&c.display_fields.includes('label')),reviewDisplay.map(c=>({table:c.table_name,action:reviewerAction(c),fields:c.display_fields})));
   capture('staff',`/submissions/${finSub}`,'/mnt/documents/OID-Phase3-Finance-Review.png');
   const currentForApproval = ok(await clients.admin.from('fin_reports').select('*').eq('id',q1Id).single());
   const clean:FinanceData={org_id:currentForApproval.org_id,fiscal_year:currentForApproval.fiscal_year,quarter:currentForApproval.quarter,fiscal_type:currentForApproval.fiscal_type,prepared_by:currentForApproval.prepared_by,reviewed_by:currentForApproval.reviewed_by,institution_approved_by:currentForApproval.institution_approved_by,annual_budget:currentForApproval.annual_budget,lines:reviewedData.lines,cash:reviewedData.cash,receivables:reviewedData.receivables,payables:reviewedData.payables,notes:reviewedData.notes};
@@ -110,11 +114,11 @@ try {
   const approved = ok(await clients.admin.from('fin_reports').select('*').eq('id',q1Id).single());
   const result = approved.snapshot.result;
   capture('manager','/portal','/mnt/documents/OID-Phase3-Finance-Approved.png','التقارير المالية');
-  record('approved financial totals match fixture',result.revenue.planned===120000&&result.revenue.actual===89000&&result.expenditure.planned===116000&&result.expenditure.actual===105300&&result.net.actual===-16300&&result.closing===38700,result);
-  record('approved execution to date is 26.33%',Math.abs(approved.snapshot.toDate.expenditure*100-26.325)<0.0001,approved.snapshot.toDate);
+  record('approved financial totals include exactly the three review edits',result.revenue.planned===120000&&result.revenue.actual===89000&&result.expenditure.planned===116100&&result.expenditure.actual===105380&&result.net.actual===-16380&&result.closing===38701,result);
+  record('approved execution to date includes the added expense',Math.abs(approved.snapshot.toDate.expenditure*100-26.345)<0.0001,approved.snapshot.toDate);
   const adminChanges = ok(await clients.admin.rpc('submission_reviewer_changes',{p_id:finSub}));
   const orgChanges = ok(await clients.manager.rpc('submission_reviewer_changes',{p_id:finSub}));
-  record('reviewer link/value corrections visible to admin and institution',changed&&adminChanges.length>0&&orgChanges.length>0&&adminChanges.some((c:any)=>c.changed_fields?.includes('partner_id'))&&adminChanges.some((c:any)=>c.changed_fields?.includes('actual')),adminChanges.map((c:any)=>c.changed_fields));
+  record('the same three reviewer changes remain visible to admin and institution',changed&&visibleReviewerChanges(adminChanges as never[]).length===3&&visibleReviewerChanges(orgChanges as never[]).length===3,visibleReviewerChanges(adminChanges as never[]).map(c=>({table:c.table_name,fields:c.display_fields})));
 
   const q2Wrong = {...emptyReport('TESTORG',2099,'Q2','calendar'),annual_budget:999999};
   q2Id = ok(await clients.entry.rpc('save_fin_report',{p_data:q2Wrong,p_revision:null}));
@@ -160,7 +164,7 @@ try {
   const membership = ok(await service.from('org_memberships').insert({org_id:'TESTORG',name:'عضوية اختبار',kind:'network',joined_year:2020}).select('id').single()); membershipId=membership.id;
   licenseId=randomUUID();
   const rows = [
-    {table:'institutions',action:'update',row:{exec_name_ar:'مدير تجريبي معدل',staff_male:10,staff_female:5,hq_staff_male:4,hq_staff_female:3,org_structure_status:'updating'}},
+    {table:'institutions',action:'update',row:{exec_name_ar:'مدير تجريبي معدل',staff_male:10,staff_female:5,hq_staff_male:4,hq_staff_female:3,org_structure_status:'updating',fields_of_work:['humanitarian','educational']}},
     {table:'org_licenses',action:'insert',row:{id:licenseId,license_number:'LIC-2099',issuing_authority:'جهة الاختبار',expires_on:'2099-06-30'}},
     {table:'org_memberships',action:'deactivate',row:{id:membershipId},reason:'إيقاف عضوية تجريبية بطلب المؤسسة'},
   ];
@@ -201,7 +205,7 @@ try {
   record('admin alone can physically delete a list item',ok(await service.from('org_memberships').select('id').eq('id',membershipId)).length===0);
 
   const migrated = ok(await service.from('institutions').select('id,name_ar,name_en,official_name_ar,official_name_en,address,headquarters_address,budget,operating_budget_3yr,branches,branches_summary').in('id',['HAMDI','KAFI','TAYO','ZAD','ZF','ZUST']));
-  record('all six institution records migrated without field loss',migrated.length===6&&migrated.every(r=>r.official_name_ar===r.name_ar&&r.official_name_en===r.name_en&&r.headquarters_address===r.address&&Number(r.operating_budget_3yr)===Number(r.budget)&&r.branches_summary===r.branches),migrated.map(r=>r.id));
+  record('all six institution records migrated without field loss',migrated.length===6&&migrated.every(r=>(r.id==='HAMDI'?r.official_name_ar==='منظمة حمدي للتنمية':r.official_name_ar===r.name_ar)&&r.official_name_en===r.name_en&&r.headquarters_address===r.address&&Number(r.operating_budget_3yr)===Number(r.budget)&&r.branches_summary===r.branches),migrated.map(r=>r.id));
   const dash = await readDashboardSnapshot();
   const header = dash.header?.institutions??[];
   record('dashboard active KPI total equals approved matrix sum',dash.totals.kpisCount===header.reduce((s,i)=>s+i.kpis_count,0)&&!header.some(i=>i.id==='TESTORG'),{total:dash.totals.kpisCount,header:header.map(i=>[i.id,i.kpis_count])});
@@ -228,7 +232,7 @@ try {
   else await service.from('institutions').delete().eq('id','TESTORG');
   for(const role of Object.keys(emails) as Role[]){if(!ids[role])continue;await service.from('user_roles').update({is_active:false,org_id:role==='manager'||role==='entry'?'TESTORG':null}).eq('user_id',ids[role]);await service.auth.admin.updateUserById(ids[role],{ban_duration:'876000h'});}
   const summary={generated_at:new Date().toISOString(),passed:results.filter(r=>r.passed).length,failed:results.filter(r=>!r.passed).length,results};
-  writeFileSync('/mnt/documents/OID-Portal-Phase3-Test-Matrix.json',JSON.stringify(summary,null,2));
+  writeFileSync('/mnt/documents/OID-Portal-Phase3-Test-Matrix-v2.json',JSON.stringify(summary,null,2));
   console.log(`MATRIX ${summary.passed} passed / ${summary.failed} failed`);
 }
 if(results.some(r=>!r.passed))process.exitCode=1;
