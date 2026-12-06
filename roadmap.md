@@ -67,8 +67,8 @@
 - [x] Post-phase-3 review: fix institution-profile export empty text, pagination, short-table splitting, and field-of-work labels.
 - [x] Post-phase-3 review: apply owner-directed organization fields_of_work and Hamdi legal-name corrections with audit reasons.
 - [x] Post-phase-3 review: run real-session finance reviewer-change acceptance, all prior matrices, cleanup, screenshots, PDF, and translation deliverables.
-- [ ] Portal phase 4: inventory every notification/reminder and office alert before application changes; compare against the approved matrix.
-- [ ] Portal phase 4: transactional event notifications, deduplicated periodic reminders, stored translation keys/parameters, safe deep links and test-account isolation.
-- [ ] Portal phase 4: shared notification center page with filters, pagination, read-all, bell "view all", Arabic/English rendering and no user deletion/mute.
-- [ ] Portal phase 4: notification-matrix, six-role full-cycle, prior matrices, reference figures, permissions, security and cleanup acceptance.
-- [ ] Portal phase 4: readiness report, final permissions matrix, screenshots and updated translation workbook marked "المرحلة 4".
+- [x] Portal phase 4: inventory every notification/reminder and office alert before application changes; compare against the approved matrix.
+- [x] Portal phase 4: transactional event notifications, deduplicated periodic reminders, stored translation keys/parameters, safe deep links and test-account isolation.
+- [x] Portal phase 4: shared notification center page with filters, pagination, read-all, bell "view all", Arabic/English rendering and no user deletion/mute.
+- [x] Portal phase 4: notification-matrix 129/129, six-role full-cycle, prior matrices 42/30/14/37, reference figures, permissions, basic security and cleanup acceptance; two existing profile-security findings documented without altering excluded approval paths.
+- [x] Portal phase 4: readiness report, final permissions matrix, screenshots and updated translation workbook marked "المرحلة 4".
