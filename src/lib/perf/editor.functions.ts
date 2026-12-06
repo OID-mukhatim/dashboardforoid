@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -6,7 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 const id = z.string().uuid();
 const values = z.record(z.union([z.string(), z.number().finite(), z.null()]));
 export const createPerfPlan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", "portal.plan", true)])
   .inputValidator((d: unknown) =>
     z.object({ orgId: z.string(), year: z.number().int().min(1900).max(2200) }).parse(d),
   )
@@ -27,7 +28,7 @@ export const createPerfPlan = createServerFn({ method: "POST" })
     return result.data;
   });
 export const savePerfKpi = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", "portal.plan", true)])
   .inputValidator((d: unknown) => z.object({ id: id.optional(), planId: id, values }).parse(d))
   .handler(async ({ data, context }) => {
     const patch = Object.fromEntries(
@@ -51,7 +52,7 @@ export const savePerfKpi = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const reorderPerfKpis = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", "portal.plan", true)])
   .inputValidator((d: unknown) => z.object({ planId: id, ids: z.array(id) }).parse(d))
   .handler(async ({ data, context }) => {
     const result = await context.supabase.rpc("reorder_perf_kpis", {
@@ -62,7 +63,7 @@ export const reorderPerfKpis = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const deletePerfKpi = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", "portal.plan", true)])
   .inputValidator((d: unknown) => z.object({ id, planId: id }).parse(d))
   .handler(async ({ data, context }) => {
     const { changeStructure } = await import("./structure.server");
@@ -72,7 +73,7 @@ export const deletePerfKpi = createServerFn({ method: "POST" })
     });
   });
 export const transitionPerfPlan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", "portal.plan", true)])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -92,7 +93,7 @@ export const transitionPerfPlan = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const savePerfActuals = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", true)])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -112,7 +113,7 @@ export const savePerfActuals = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const savePerfActivity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("activities", "portal.activities", true)])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -149,7 +150,7 @@ export const savePerfActivity = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const deletePerfActivity = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("activities", "portal.activities", true)])
   .inputValidator((d: unknown) => z.object({ id, planId: id }).parse(d))
   .handler(async ({ data, context }) => {
     const result = await context.supabase

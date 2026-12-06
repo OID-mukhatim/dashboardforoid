@@ -428,6 +428,27 @@
       "when": 1796295935785,
       "tag": "0060_portal_phase4_test_org_only_isolation",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796544401229,
+      "tag": "0061_harden_institution_profile_identifiers",
+      "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796544497799,
+      "tag": "0062_account_section_permissions_and_admin_sources",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796545039665,
+      "tag": "0063_qualify_account_section_save_keys",
+      "breakpoints": true
     }
   ]
 }

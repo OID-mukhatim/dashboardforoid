@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 /** التقارير المالية الربعية: جلب وحفظ. */
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -26,7 +27,7 @@ export type FinancialReport = {
 
 /** جلب التقارير المالية مع فلترة اختيارية بالمؤسسة والسنة. */
 export const loadFinancialReports = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", null, false)])
   .inputValidator((d: { orgId?: string; year?: number }) => d)
   .handler(async ({ data, context }): Promise<FinancialReport[]> => {
     let query = context.supabase
@@ -45,7 +46,7 @@ export const loadFinancialReports = createServerFn({ method: "GET" })
 
 /** حفظ أو تحديث تقرير مالي ربعي (الفائض/العجز يُحسب تلقائياً). */
 export const saveFinancialReport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", null, true)])
   .inputValidator((d: {
     id?: string;
     org_id: string;

@@ -1,4 +1,9 @@
 # Tasks
+- [ ] Accounts closure: harden profile staging/approval with equivalent valid-input acceptance and security rescan.
+- [ ] Accounts closure: admin-only score/governance/year/sidebar mutations; audit approval bypasses.
+- [ ] Accounts closure: audited per-account section access, role defaults, account editor, navigation and server/database enforcement.
+- [ ] Accounts closure: notifications read-only mutation, shared frame, platform dates/inputs/exports.
+- [ ] Accounts closure: real-session matrices, regressions, permissions, screenshots, translation delivery and cleanup.
 - [x] Financial rebuild: isolated quarterly records, approval locks/audit and advisor archive controls; preserve composite source calculations.
 - [x] Finance pure calculations, 2027 template parser/XML round trip and authenticated preview/import.
 - [x] Three finance routes, editable reports and network/annual views, advisor upload/archive and internal audit placeholder.

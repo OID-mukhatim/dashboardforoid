@@ -4,6 +4,7 @@ import { NotificationCenterPage } from "@/components/portal/NotificationCenterPa
 import { AccessGate } from "@/components/portal/AccessGate";
 import { useAuth } from "@/hooks/use-auth";
 import { notificationPageQueryOptions, notificationSearchSchema } from "@/lib/notifications.functions";
+import { Shell } from "./_shell";
 import { NOTIFICATION_TYPES } from "@/lib/notifications";
 
 const searchSchema = z.object({
@@ -34,5 +35,5 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 
 function NotificationRoute() {
   const { isOrgUser } = useAuth();
-  return <AccessGate portal={isOrgUser}><NotificationCenterPage /></AccessGate>;
+  return <Shell><NotificationCenterPage /></Shell>;
 }

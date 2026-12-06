@@ -1,16 +1,17 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { financeSchema } from "./schema";
 import { snapshot, reportData } from "./engine";
 export const loadFinance = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", false)])
   .handler(async ({ context }) => {
     const { readFinance } = await import("./data.server");
     return JSON.stringify(await readFinance(context.supabase));
   });
 export const saveFinance = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", true)])
   .inputValidator((d: unknown) =>
     z.object({ report: financeSchema, revision: z.string().nullable() }).parse(d),
   )
@@ -30,7 +31,7 @@ export const saveFinance = createServerFn({ method: "POST" })
     return { id: r.data };
   });
 export const transitionFinance = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", true)])
   .inputValidator((d: unknown) =>
     z
       .object({
@@ -66,7 +67,7 @@ export const transitionFinance = createServerFn({ method: "POST" })
     return { ok: true };
   });
 export const archiveAdvisor = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance/advisor", null, true)])
   .inputValidator((d: unknown) =>
     z.object({ archived: z.boolean(), reason: z.string().max(2000).nullable() }).parse(d),
   )
@@ -143,11 +144,11 @@ async function preview(
   };
 }
 export const previewFinanceImport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", true)])
   .inputValidator((d: unknown) => importInput.parse(d))
   .handler(async ({ context, data }) => JSON.stringify(await preview(context, data)));
 export const commitFinanceImport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", true)])
   .inputValidator((d: unknown) => importInput.extend({ revision: z.string().nullable() }).parse(d))
   .handler(async ({ context, data }) => {
     const p = await preview(context, data);

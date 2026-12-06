@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -32,7 +33,7 @@ function maskEmail(value: unknown) {
 }
 
 export const loadInstitutionProfileData = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("profiles", "portal.profile", false)])
   .handler(async ({ context }) => {
     const { data: account, error } = await context.supabase
       .from("user_roles")
@@ -91,7 +92,7 @@ export const loadInstitutionProfileData = createServerFn({ method: "GET" })
   });
 
 export const stageInstitutionChanges = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("profiles", "portal.profile", true)])
   .inputValidator((d: unknown) => z.object({ orgId: z.string().min(1), rows: z.array(profileItem).min(1).max(50) }).parse(d))
   .handler(async ({ context, data }) => {
     const r = await context.supabase.rpc("stage_institution_profile", { p_org: data.orgId, p_rows: data.rows as never });
@@ -100,7 +101,7 @@ export const stageInstitutionChanges = createServerFn({ method: "POST" })
   });
 
 export const deleteInstitutionListItem = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("profiles", null, true)])
   .inputValidator((d: unknown) => z.object({ table: listTable, id: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     if (context.claims["role"] === "org_manager" || context.claims["role"] === "org_entry") throw new Error("forbidden");
@@ -110,7 +111,7 @@ export const deleteInstitutionListItem = createServerFn({ method: "POST" })
   });
 
 export const signInstitutionAttachment = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("profiles", "portal.profile", false)])
   .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(1000) }).parse(d))
   .handler(async ({ context, data }) => {
     const r = await context.supabase.storage.from("institution-profile").createSignedUrl(data.path, 600);
@@ -119,7 +120,7 @@ export const signInstitutionAttachment = createServerFn({ method: "GET" })
   });
 
 export const correctFinanceBudget = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("finance", "portal.finance", true)])
   .inputValidator((d: unknown) => z.object({ reportId: z.string().uuid(), value: z.number().finite().nonnegative(), reason: z.string().trim().min(10).max(2000) }).parse(d))
   .handler(async ({ context, data }) => {
     const r = await context.supabase.rpc("correct_fin_report", { p_report: data.reportId, p_value: data.value, p_reason: data.reason });

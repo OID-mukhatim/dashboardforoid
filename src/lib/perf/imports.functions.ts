@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -9,14 +10,14 @@ const importInput = z.object({
   year: z.number().int().min(1900).max(2200),
 });
 export const previewPerfImport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", null, true)])
   .inputValidator((d: unknown) => importInput.parse(d))
   .handler(async ({ data, context }) => {
     const { buildPreview } = await import("./import-core.server");
     return buildPreview(context.supabase, context.userId, data);
   });
 export const approvePerfImport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("kpis", null, true)])
   .inputValidator((d: unknown) =>
     importInput.extend({ allowDefinitions: z.boolean(), revision: z.string().nullable() }).parse(d),
   )

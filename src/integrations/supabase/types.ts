@@ -3212,6 +3212,31 @@ export type Database = {
           },
         ]
       }
+      user_section_access: {
+        Row: {
+          access: string
+          id: string
+          section_key: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access: string
+          id?: string
+          section_key: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access?: string
+          id?: string
+          section_key?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       visit_gaps: {
         Row: {
           action: string | null
@@ -3410,6 +3435,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      my_section_access: { Args: Record<PropertyKey, never>; Returns: Json }
       open_notification: { Args: { p_id: string }; Returns: Json }
       partner_other_orgs_count: { Args: { p_partner: string }; Returns: number }
       partnership_revision: {
@@ -3464,6 +3490,10 @@ export type Database = {
       }
       save_perf_actuals: {
         Args: { p_plan: string; p_quarter: number; p_rows: Json }
+        Returns: undefined
+      }
+      save_user_sections: {
+        Args: { p_sections: Json; p_user: string }
         Returns: undefined
       }
       search_partners: {

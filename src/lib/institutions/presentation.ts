@@ -1,3 +1,4 @@
+import { displayDateValue } from "../date-format";
 import { at, type AccessKey } from "../access/text";
 
 export type PresentationLang = "ar" | "en";
@@ -64,5 +65,5 @@ export function formatInstitutionValue(table: string, key: string, value: unknow
   const code = String(value);
   const coded = key === "org_structure_status" || key === "fields_of_work" || key === "platform" || key === "kind";
   if (coded && VALUE_KEYS.has(code)) return at(lang, `profile.value.${code}` as AccessKey);
-  return code;
+  return displayDateValue(code, lang);
 }

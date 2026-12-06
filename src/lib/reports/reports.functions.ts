@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -8,7 +9,7 @@ const period = z.enum(["Q1", "Q2", "Q3", "Q4", "annual"]);
 const row = z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]));
 
 export const loadReportExtras = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", false)])
   .handler(async ({ context }) => {
     const sb = context.supabase;
     const [ini, ev, cor] = await Promise.all([
@@ -27,7 +28,7 @@ export const loadReportExtras = createServerFn({ method: "GET" })
   });
 
 export const saveReportContent = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", true)])
   .inputValidator((d: unknown) =>
     z.object({
       planId: id, period,
@@ -61,7 +62,7 @@ export const saveReportContent = createServerFn({ method: "POST" })
   });
 
 export const approveReport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", true)])
   .inputValidator((d: unknown) => z.object({ planId: id, period, snapshot: z.record(z.string(), z.unknown()) }).parse(d))
   .handler(async ({ data, context }) => {
     const { data: rid, error } = await context.supabase.rpc("approve_perf_report", {
@@ -72,7 +73,7 @@ export const approveReport = createServerFn({ method: "POST" })
   });
 
 export const reopenReport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", true)])
   .inputValidator((d: unknown) => z.object({ reportId: id, reason: z.string().max(2000) }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.rpc("reopen_perf_report", { p_report: data.reportId, p_reason: data.reason });
@@ -81,7 +82,7 @@ export const reopenReport = createServerFn({ method: "POST" })
   });
 
 export const correctPerf = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("reports", "portal.reports", true)])
   .inputValidator((d: unknown) =>
     z.object({
       planId: id, period, table: z.enum(["perf_kpis", "perf_activities"]), recordId: id.nullable(),

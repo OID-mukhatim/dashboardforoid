@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -22,7 +23,7 @@ export type Initiative = {
 };
 
 export const listInitiatives = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("initiatives", null, false)])
   .handler(async ({ context }) => {
     const { data, error } = await (context.supabase as any)
       .from("initiatives")
@@ -48,7 +49,7 @@ const initiativeInputSchema = z.object({
 });
 
 export const upsertInitiative = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("initiatives", null, true)])
   .inputValidator((d: unknown) => initiativeInputSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { activeOrgIds } = await import("./org-registry");
@@ -67,7 +68,7 @@ export const upsertInitiative = createServerFn({ method: "POST" })
   });
 
 export const deleteInitiative = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("initiatives", null, true)])
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { error } = await (context.supabase as any)
@@ -79,7 +80,7 @@ export const deleteInitiative = createServerFn({ method: "POST" })
   });
 
 export const updateInitiativeStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("initiatives", null, true)])
   .inputValidator((d: unknown) =>
     z.object({
       id: z.string().uuid(),
@@ -100,7 +101,7 @@ export const updateInitiativeStatus = createServerFn({ method: "POST" })
  * Idempotent by `code` — won't duplicate already-generated rows.
  */
 export const autoGenerateInitiatives = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("initiatives", null, true)])
   .handler(async ({ context }) => {
     await (await import("./org-registry.server")).loadOrgRegistry(context.supabase);
     const { data: roleRows } = await (context.supabase as any)

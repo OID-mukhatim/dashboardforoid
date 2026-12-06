@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 import { GOV_LIKERT, GOV_TEXT_STATUS } from "./gov-likert";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -147,7 +148,7 @@ export async function assertEditor(
 }
 
 export const parseUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("upload", null, true)])
   .inputValidator((input) =>
     z
       .object({
@@ -166,7 +167,7 @@ export const parseUpload = createServerFn({ method: "POST" })
 
 // Delete one or more uploads — removes storage objects, related kpis/extractions, and the upload row.
 export const deleteUploads = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("upload", null, true)])
   .inputValidator((input) =>
     z.object({ uploadIds: z.array(z.string().uuid()).min(1) }).parse(input),
   )
@@ -191,7 +192,7 @@ export const deleteUploads = createServerFn({ method: "POST" })
 
 // Route an upload to the correct parser based on file extension
 export const processUpload = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("upload", null, true)])
   .inputValidator((input) =>
     z.object({ uploadId: z.string().uuid(), filePath: z.string().min(1) }).parse(input),
   )

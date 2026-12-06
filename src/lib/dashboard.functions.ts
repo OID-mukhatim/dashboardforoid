@@ -1,3 +1,4 @@
+import { requireSection } from "@/lib/access/section-middleware";
 /**
  * Live dashboard aggregates — single round-trip snapshot loaded from DB.
  * Powers the main cards, performance map, governance summary, and the
@@ -68,7 +69,7 @@ export type InstitutionalProfileEntry = {
 };
 
 export const loadInstitutionalProfiles = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("profiles", null, false)])
   .handler(async ({ context }) => {
     await (await import("./org-registry.server")).loadOrgRegistry(context.supabase);
     const { data, error } = await context.supabase
@@ -146,7 +147,7 @@ export const saveTimelineEntry = createServerFn({ method: "POST" })
 /* ============ Governance policies & gap scores (live editing) ============ */
 
 export const loadGovernancePolicies = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("governance", null, false)])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("governance_policies")
@@ -175,7 +176,7 @@ export const updatePolicyStatus = createServerFn({ method: "POST" })
   });
 
 export const loadGapScores = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireSupabaseAuth, requireSection("gaps", null, false)])
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("gap_scores")

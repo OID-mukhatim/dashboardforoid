@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from "@/lib/date-format";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -83,7 +84,7 @@ export function PortalInstitutionProfile({ orgId }: { orgId: string }) {
 }
 
 export function InstitutionProfileView({ orgId, portal = false }: { orgId: string; portal?: boolean }) {
-  const { lang } = useLang(); const ar = lang === "ar"; const { role, active, isAdmin, user } = useAuth(); const qc = useQueryClient();
+  const { lang } = useLang(); const ar = lang === "ar"; const { role, active, isAdmin, user, canEnterSection } = useAuth(); const qc = useQueryClient();
   const load = useServerFn(loadInstitutionProfileData); const stage = useServerFn(stageInstitutionChanges); const remove = useServerFn(deleteInstitutionListItem); const sign = useServerFn(signInstitutionAttachment);
   const loadSubs = useServerFn(loadSubmissionData); const transition = useServerFn(transitionSubmission);
   const { data } = useQuery({ queryKey: ["institution-profile-data", user?.id], queryFn: () => load(), enabled: active });
@@ -95,7 +96,7 @@ export function InstitutionProfileView({ orgId, portal = false }: { orgId: strin
   const items = useMemo(() => subs?.items.filter((i) => i.submission_id === request?.id) ?? [], [subs, request]);
   const pendingProfile = items.find((i) => i.table_name === "institutions")?.payload as Record<string, unknown> | undefined;
   const locked = request && ["submitted", "reviewed"].includes(request.status);
-  const canEdit = portal && (role === "org_manager" || role === "org_entry") && !locked;
+  const canEdit = portal && canEnterSection("portal.profile") && (role === "org_manager" || role === "org_entry") && !locked;
   const org = ALL_ORGS.find((o) => o.id === orgId);
   const orgName = org ? (ar ? org.nameAr : org.nameEn) : orgId;
   async function refresh() { await Promise.all([qc.invalidateQueries({ queryKey: ["institution-profile-data"] }), qc.invalidateQueries({ queryKey: ["submission-data"] })]); }
@@ -141,7 +142,7 @@ export function InstitutionProfileView({ orgId, portal = false }: { orgId: strin
       <div><h2 className="text-2xl font-bold">{at(lang, "portal.profile")}</h2><p className="text-sm text-muted-foreground">{orgName} · {ar ? "سجل واحد يحدّث عند الحاجة" : "One living record updated when needed"}</p></div>
       <ExportMenu build={() => buildInstitutionProfileDoc({ data, orgId, orgName })}/>
     </header>
-    {portal && <section className="flex flex-wrap items-center gap-3 border-y border-border py-3"><strong>{at(lang, "sub.current_request")}:</strong><span>{request ? at(lang, `sub.status.${request.status as "draft"}`) : at(lang, "sub.noRequest")}</span>{request?.return_note && <span className="text-warning">{request.return_note}</span>}{role === "org_manager" && request && !locked && <Button disabled={busy || !items.length} onClick={() => run(() => transition({ data: { id: request.id, action: "submit", note: "", itemNotes: {}, resolutions: {} } }))}><Send size={16}/>{at(lang, "sub.send")}</Button>}</section>}
+    {portal && <section className="flex flex-wrap items-center gap-3 border-y border-border py-3"><strong>{at(lang, "sub.current_request")}:</strong><span>{request ? at(lang, `sub.status.${request.status as "draft"}`) : at(lang, "sub.noRequest")}</span>{request?.return_note && <span className="text-warning">{request.return_note}</span>}{canEnterSection("portal.profile") && role === "org_manager" && request && !locked && <Button disabled={busy || !items.length} onClick={() => run(() => transition({ data: { id: request.id, action: "submit", note: "", itemNotes: {}, resolutions: {} } }))}><Send size={16}/>{at(lang, "sub.send")}</Button>}</section>}
     {sections.map(([arTitle, enTitle, fields], sectionIndex) => <section className="space-y-4" key={enTitle} data-section={sectionIndex + 1}>
       <h3 className="text-lg font-semibold border-b border-border pb-2">{sectionIndex + 1}. {ar ? arTitle : enTitle}</h3>
       <div className="grid gap-4 md:grid-cols-2">
@@ -154,7 +155,7 @@ export function InstitutionProfileView({ orgId, portal = false }: { orgId: strin
       {sectionIndex === 2 && <div className="grid gap-4 md:grid-cols-3 border-y border-border py-4 text-sm">
         <p><span className="text-muted-foreground">{ar ? "إجمالي الموظفين" : "Total staff"}</span><br/><strong className="text-xl tabular-nums">{staffTotal}</strong></p>
         <p><span className="text-muted-foreground">{ar ? "موظفو الفروع" : "Branch staff"}</span><br/><strong className="text-xl tabular-nums">{branchStaff ?? "—"}</strong></p>
-        <p><span className="text-muted-foreground">{ar ? "آخر تحديث معتمد" : "Last approved update"}</span><br/>{profile.staff_updated_at ? new Date(String(profile.staff_updated_at)).toLocaleDateString(lang) : "—"}</p>
+        <p><span className="text-muted-foreground">{ar ? "آخر تحديث معتمد" : "Last approved update"}</span><br/>{profile.staff_updated_at ? formatDate(String(profile.staff_updated_at)) : "—"}</p>
         <label className="grid gap-1">{ar ? "حالة الهيكل التنظيمي" : "Organization structure status"}<select disabled={!canEdit || busy} className="h-10 border border-input rounded-md bg-background px-2" value={String(draft.org_structure_status ?? "none")} onChange={(e) => setDraft((d) => ({ ...d, org_structure_status: e.target.value }))}><option value="approved_updated">{ar ? "معتمد ومحدّث" : "Approved and updated"}</option><option value="updating">{ar ? "قيد التحديث" : "Updating"}</option><option value="none">{ar ? "غير موجود" : "Not available"}</option></select></label>
         <div className="grid gap-1 text-sm"><span>{ar ? "مرفق الهيكل" : "Structure attachment"}</span><FilePicker file={structureFile} disabled={!canEdit || busy} onChange={setStructureFile}/></div>
         {!!profile.org_structure_attachment && <Button variant="outline" onClick={() => openAttachment(profile.org_structure_attachment)}><Download size={16}/>{ar ? "فتح المرفق المعتمد" : "Open approved attachment"}</Button>}
@@ -184,7 +185,9 @@ function ListEditor({ table, rows, items, canEdit, isAdmin, busy, onStage, onDel
   for (const item of items) if (item.action === "insert" && item.new_id) display.push({ id: item.new_id, org_id: rows[0]?.org_id, ...(item.payload as object), is_active: true, __pending: true, __action: item.action });
   async function save() {
     if (!editing) return; setError("");
-    const action = editing.id ? "update" : "insert"; const row = { ...editing, ...(action === "insert" ? { id: editing.id ?? crypto.randomUUID() } : {}) };
+    const action = editing.id ? "update" : "insert";
+    const allowed = [...fields.map((field) => field.key), "attachment_path"];
+    const row = { ...Object.fromEntries(Object.entries(editing).filter(([key]) => allowed.includes(key))), id: editing.id ?? crypto.randomUUID() };
     try { await onStage([{ table, action, row }], file); setEditing(null); setFile(null); } catch (e) { setError(e instanceof Error ? e.message : "error"); }
   }
   return <section className="space-y-3 border-t border-border pt-5"><header className="flex items-center justify-between gap-3"><h3 className="font-semibold">{ar ? LIST_TITLE[table][0] : LIST_TITLE[table][1]}</h3>{canEdit && <Button size="sm" variant="outline" onClick={() => setEditing({})}><Plus size={16}/>{at(lang, "portal.add")}</Button>}</header>

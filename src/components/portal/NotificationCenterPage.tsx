@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from "@/lib/date-format";
 import { useState } from "react";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
@@ -63,18 +64,8 @@ export function NotificationCenterPage() {
   };
 
   return (
-    <div dir={dir} className="min-h-screen bg-background">
-      <header className="header-grad text-primary-foreground px-4 md:px-8 py-4 flex flex-wrap justify-between items-center gap-3">
-        <div className="flex items-center gap-3">
-          <BellRing size={22} />
-          <h1 className="text-xl font-bold">{t("notif.title")}</h1>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
-          <NotificationBell />
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl p-4 md:p-8 space-y-6">
+    <div dir={dir} className="bg-background">
+      <main className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={isOrgUser ? "/portal" : "/dashboard"} className="text-primary text-sm underline">{t("acc.back")}</Link>
           <Button
@@ -123,7 +114,7 @@ export function NotificationCenterPage() {
               <button className="w-full p-4 text-start space-y-2 disabled:opacity-60" disabled={busyId === row.id} onClick={() => void openRow(row.id)}>
                 <span className="flex flex-wrap items-center justify-between gap-2">
                   <strong>{notificationTitle(row, lang)}</strong>
-                  <time className="text-xs text-muted-foreground" dir="ltr">{new Date(row.created_at).toLocaleString(lang)}</time>
+                  <time className="text-xs text-muted-foreground" dir="ltr">{formatDateTime(row.created_at, lang)}</time>
                 </span>
                 <span className="block text-sm text-muted-foreground break-words">{notificationBody(row, lang, data.organizations)}</span>
                 <span className="inline-block text-xs text-primary">{row.read_at ? t("notif.read") : t("notif.unread")} · {t("sub.open")}</span>

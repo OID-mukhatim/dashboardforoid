@@ -4,6 +4,7 @@ import {
 } from "docx";
 import { COLORS, FONTS, SIZES, OFFICE_AR, OFFICE_EN, DRAFT_MARK, EMPTY_SECTION, metaLine } from "./identity";
 import type { Cell, ReportDocument } from "./types";
+import { displayDateValue } from "../date-format";
 
 const pt = (n: number) => n * 2; // docx sizes are half-points
 type RunOpts = { size?: number; bold?: boolean; color?: string; heading?: boolean; keepNext?: boolean };
@@ -18,7 +19,7 @@ const para = (text: string, o: RunOpts & { shade?: string; align?: (typeof Align
     spacing: { before: 60, after: 60 },
     children: lines(text, o),
   });
-const fmt = (v: Cell) => (v === null || v === "" ? "—" : typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 }) : v);
+const fmt = (v: Cell) => (v === null || v === "" ? "—" : typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(v) ? 0 : 2 }) : displayDateValue(v));
 const cell = (v: Cell, o: { shade?: string; bold?: boolean; color?: string; size?: number; keepNext?: boolean } = {}) =>
   new TableCell({
     shading: o.shade ? { type: ShadingType.CLEAR, color: "auto", fill: o.shade } : undefined,

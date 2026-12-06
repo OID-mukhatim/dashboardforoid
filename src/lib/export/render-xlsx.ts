@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 import { COLORS, FONTS, SIZES, ROW_HEIGHTS, OFFICE_AR, OFFICE_EN, DRAFT_MARK, EMPTY_SECTION, metaLine } from "./identity";
 import type { Block, Cell, ReportDocument } from "./types";
+import { displayDateValue } from "../date-format";
 
 const fill = (c: string): ExcelJS.Fill => ({ type: "pattern", pattern: "solid", fgColor: { argb: `FF${c}` } });
 const thin: Partial<ExcelJS.Borders> = Object.fromEntries(
@@ -46,7 +47,7 @@ export async function renderXlsx(doc: ReportDocument): Promise<Uint8Array> {
     ws.addRow([]);
     band(`${section.titleAr} — ${section.titleEn}`, COLORS.title, { name: FONTS.heading, size: SIZES.h3, bold: true, color: white }, ROW_HEIGHTS.section);
     const styleCell = (c: ExcelJS.Cell, v: Cell, opts: { computed?: boolean; header?: boolean; total?: boolean }) => {
-      c.value = v ?? "";
+      c.value = typeof v === "string" ? displayDateValue(v) : v ?? "";
       c.border = thin;
       c.alignment = { horizontal: typeof v === "number" ? "center" : "right", vertical: "middle", wrapText: true, readingOrder: "rtl" };
       if (opts.header) { c.fill = fill(COLORS.header); c.font = { name: FONTS.body, size: SIZES.label, bold: true }; c.alignment = { ...c.alignment, horizontal: "center" }; }

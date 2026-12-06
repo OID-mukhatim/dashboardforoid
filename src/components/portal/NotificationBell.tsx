@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime } from "@/lib/date-format";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -82,7 +83,7 @@ export function NotificationBell() {
               {list.map((row) => (
                 <button key={row.id} onClick={() => void openRow(row.id)} className={`w-full text-start block p-2 border-b border-border text-sm ${!row.read_at ? "bg-muted" : ""}`}>
                   <strong>{notificationTitle(row, lang)}</strong>
-                  <span className="block text-xs text-muted-foreground break-words">{notificationBody(row, lang, data?.organizations ?? [])} · {new Date(row.created_at).toLocaleString(lang)}</span>
+                  <span className="block text-xs text-muted-foreground break-words">{notificationBody(row, lang, data?.organizations ?? [])} · <bdi dir="ltr">{formatDateTime(row.created_at, lang)}</bdi></span>
                 </button>
               ))}
             </div>
