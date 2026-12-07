@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { defaultSections, effectiveSection, entryAllowed, sectionLocked, validateSections } from "./sections";
 describe("account section rules", () => {
+  it("viewer defaults to read in all unlocked sections", () => { expect(defaultSections("viewer")["portal.finance"]).toBe("read"); expect(defaultSections("viewer").users).toBe("hidden"); });
+  it("keeps developer terminology entry", () => expect(entryAllowed("developer", "terminology")).toBe(true));
   it("institution entry defaults to six portal sections, home/notifications read and office hidden", () => {
     const d = defaultSections("org_entry");
     for (const key of ["portal.partnerships", "portal.plan", "portal.activities", "portal.reports", "portal.finance", "portal.profile"] as const) expect(d[key]).toBe("entry");

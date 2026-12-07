@@ -449,6 +449,20 @@
       "when": 1796545039665,
       "tag": "0063_qualify_account_section_save_keys",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796624570443,
+      "tag": "0064_legacy_financial_reports_admin_approval_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1796624652094,
+      "tag": "0065_align_existing_role_section_defaults",
+      "breakpoints": true
     }
   ]
 }

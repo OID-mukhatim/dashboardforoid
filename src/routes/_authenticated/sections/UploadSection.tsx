@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { Fragment, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Upload, ChevronRight } from "lucide-react";
@@ -666,7 +667,7 @@ export function UploadSection() {
                           </td>
                           <td className="p-2">{r.rows_extracted ?? 0}</td>
                           <td className="p-2 text-xs text-muted-foreground whitespace-nowrap">
-                            {new Date(r.created_at).toLocaleString(lang === "ar" ? "ar" : "en-GB")}
+                            {formatDateTime(r.created_at, lang)}
                           </td>
                           <td className="p-2 whitespace-nowrap">
                             <div className="flex items-center gap-1 justify-end">

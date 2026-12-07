@@ -21,6 +21,7 @@ import { partnershipSummary, financialPeriod } from "@/lib/partnerships/report";
 import {selectFinance} from "@/lib/finance/engine";
 import type {SavedReport} from "@/lib/finance/types";
 import { buildComprehensiveDoc } from "@/lib/export/reports/comprehensive";
+import { formatDateTime } from "@/lib/date-format";
 
 export function ReportsSection() {
   const { data } = useSuspenseQuery(perfQueryOptions);
@@ -54,7 +55,7 @@ export function ReportsSection() {
     : null;
   const snap = (approved ? (report?.snapshot as ReportSnapshot) : live) ?? null;
   const canEdit = isEditor && !approved && !!plan;
-  const canEditOfficeComment = (role === "admin" || role === "staff") && !approved && !!plan;
+  const canEditOfficeComment = isEditor && (role === "admin" || role === "staff") && !approved && !!plan;
   const org = ORGS.find((o) => o.id === sel.orgId);
   async function act(work: () => Promise<unknown>) {
     setBusy(true); setMsg("");
@@ -103,7 +104,7 @@ export function ReportsSection() {
             <div><span className="text-muted-foreground">{ar ? "الحالة: " : "Status: "}</span>
               <strong data-testid="report-status">{approved ? (ar ? "معتمد" : "Approved") : (ar ? "مسودة" : "Draft")}</strong></div>
             {approved && <div><span className="text-muted-foreground">{ar ? "اعتُمد: " : "Approved: "}</span>
-              {report?.approved_by ? (data.users[report.approved_by] ?? report.approved_by) : ""} {report?.approved_at ? new Date(report.approved_at).toLocaleString(ar ? "ar" : "en") : ""}</div>}
+              {report?.approved_by ? (data.users[report.approved_by] ?? report.approved_by) : ""} {report?.approved_at ? <bdi dir="ltr">{formatDateTime(report.approved_at, lang)}</bdi> : ""}</div>}
           </header>
           {isAdmin && (
             <div className="flex flex-wrap items-center gap-3">

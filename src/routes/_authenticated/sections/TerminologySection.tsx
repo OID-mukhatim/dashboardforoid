@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Languages, Check, X, Pencil } from "lucide-react";
@@ -134,7 +135,7 @@ export function TerminologySection() {
                     ) : (term.notes ?? "—")}
                   </td>
                   <td className="numeric">
-                    {new Date(term.updated_at).toLocaleDateString(lang === "ar" ? "ar" : "en-GB")}
+                    {formatDate(term.updated_at)}
                   </td>
                   <td>
                     {editingId === term.id ? (

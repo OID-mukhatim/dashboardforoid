@@ -1,3 +1,4 @@
+import { displayDateValue } from "../date-format";
 import { at, type AccessKey } from "../access/text";
 import { fieldLabel } from "../perf/ui-text";
 import type { PartnerLite } from "../finance/types";
@@ -80,5 +81,5 @@ export function financeReviewerValue(
     return at(lang, key);
   }
   if (typeof value === "object") return JSON.stringify(value);
-  return String(value);
+  return displayDateValue(String(value), lang);
 }

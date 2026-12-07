@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input";
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -33,7 +35,7 @@ const FIELDS: Record<string, [string, string]> = {
 };
 const ACTIONS: Record<string, [string, string]> = { insert: ["إضافة", "Insert"], update: ["تعديل", "Update"], delete: ["حذف", "Delete"] };
 
-const show = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : String(v));
+const show = (v: unknown) => (v === null || v === undefined || v === "" ? "—" : typeof v === "object" ? JSON.stringify(v) : displayDateValue(String(v)));
 const SEL = "h-9 px-2 rounded-md border border-border bg-background text-sm";
 
 export function AuditSection() {
@@ -74,8 +76,8 @@ export function AuditSection() {
             <option value="">{lang === "ar" ? "كل المستخدمين" : "All users"}</option>
             {Object.entries(data?.users ?? {}).map(([id, email]) => <option key={id} value={id}>{email}</option>)}
           </select>
-          <label className="text-xs">{lang === "ar" ? "من" : "From"} <input type="date" className={SEL} value={f.from} onChange={(e) => set("from", e.target.value)} /></label>
-          <label className="text-xs">{lang === "ar" ? "إلى" : "To"} <input type="date" className={SEL} value={f.to} onChange={(e) => set("to", e.target.value)} /></label>
+          <label className="text-xs">{lang === "ar" ? "من" : "From"} <Input type="date" className={SEL} value={f.from} onChange={(e) => set("from", e.target.value)} /></label>
+          <label className="text-xs">{lang === "ar" ? "إلى" : "To"} <Input type="date" className={SEL} value={f.to} onChange={(e) => set("to", e.target.value)} /></label>
           {isFetching && <span className="text-xs text-muted-foreground">…</span>}
         </div>
       </Card>
@@ -90,7 +92,7 @@ export function AuditSection() {
             <tbody>
               {(data?.rows ?? []).map((r) => (
                 <tr key={r.id}>
-                  <td className="whitespace-nowrap tabular-nums" dir="ltr">{new Date(r.changed_at).toLocaleString(lang === "ar" ? "ar" : "en-GB")}</td>
+                  <td className="whitespace-nowrap tabular-nums" dir="ltr">{formatDateTime(r.changed_at, lang)}</td>
                   <td dir="ltr">{r.changed_by ? data?.users[r.changed_by] ?? r.changed_by : lang === "ar" ? "النظام" : "System"}</td>
                   <td>{L(TABLES[r.table_name], r.table_name)}</td>
                   <td>{r.org_id ? orgName(r.org_id) : "—"}</td>

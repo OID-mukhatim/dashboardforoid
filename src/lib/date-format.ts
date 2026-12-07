@@ -21,6 +21,10 @@ export function displayDateValue(value: string, lang = "ar"): string {
   if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) return formatDateTime(value, lang);
   return value;
 }
+export function formatDatesInText(value: string, lang = "ar"): string {
+  if (/^(https?:|www\.)/.test(value)) return value;
+  return value.replace(/\b\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?\b/g, date => displayDateValue(date, lang));
+}
 export function parseDateInput(value: string, datetime = false): string | null {
   if (!value.trim()) return "";
   const match = /^(\d{2})-(\d{2})-(\d{4})(?:[،, ]+([0-2]\d):([0-5]\d))?$/.exec(value.trim());

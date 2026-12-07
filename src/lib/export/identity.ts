@@ -19,6 +19,7 @@ export const EMPTY_SECTION = "لا توجد بيانات للفترة";
 export const STATUS_LABEL = { approved: "معتمد", draft: "مسودة", live: "بيانات حية" } as const;
 
 import type { ReportDocument } from "./types";
+import { formatDate } from "../date-format";
 export function metaLine(d: ReportDocument) {
   const m = d.meta;
   return [
@@ -26,8 +27,8 @@ export function metaLine(d: ReportDocument) {
     m.year != null ? `السنة: ${m.year}` : null,
     m.period ? `الفترة: ${m.period}` : null,
     `المعدّ: ${m.preparedBy ?? "—"}`,
-    `المعتمِد: ${m.approvedBy ?? "—"}${m.approvedAt ? ` (${m.approvedAt.slice(0, 10)})` : ""}`,
+    `المعتمِد: ${m.approvedBy ?? "—"}${m.approvedAt ? ` (\u2066${formatDate(m.approvedAt)}\u2069)` : ""}`,
     `الحالة: ${STATUS_LABEL[m.status]}`,
-    `تاريخ الاستخراج: ${m.extractedAt.slice(0, 10)}`,
+    `تاريخ الاستخراج: \u2066${formatDate(m.extractedAt)}\u2069`,
   ].filter(Boolean).join("   |   ");
 }

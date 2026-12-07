@@ -1,3 +1,4 @@
+import { formatDate, formatDatesInText } from "@/lib/date-format";
 /**
  * بطاقة الدرجة المركّبة (المحور 1) — تعرض 4 مكوّنات + الدرجة الكلية.
  */
@@ -22,11 +23,11 @@ function SourceLine({ source }: { source?: SourceRef }) {
   const date = source.updatedAt ? new Date(source.updatedAt) : null;
   const stale = date ? (Date.now() - date.getTime()) / 86400000 > STALE_DAYS : false;
   const dateStr = date
-    ? date.toLocaleDateString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { year: "numeric", month: "2-digit", day: "2-digit" })
+    ? formatDate(date)
     : "—";
   return (
     <div className={`text-[9px] whitespace-normal break-words ${stale ? "text-amber-600 font-medium" : "text-muted-foreground/70"}`}>
-      {t("dashboard.sourceLabel")}: {source.label} — {dateStr}
+      {t("dashboard.sourceLabel")}: {formatDatesInText(source.label, lang)} — <bdi dir="ltr">{dateStr}</bdi>
       {stale && ` ⚠ ${t("dashboard.staleData")}`}
     </div>
   );

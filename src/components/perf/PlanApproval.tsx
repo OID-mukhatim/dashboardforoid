@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { transitionPerfPlan } from "@/lib/perf/editor.functions";
@@ -55,7 +56,7 @@ export function PlanApproval({
         </span>
         <span className="text-xs text-muted-foreground">
           {t("approvedBy")}: {who(plan.approved_by)} ·{" "}
-          {plan.matrix_approved_at || plan.objectives_approved_at || "—"}
+          <bdi dir="ltr">{formatDateTime(plan.matrix_approved_at || plan.objectives_approved_at, lang)}</bdi>
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -123,7 +124,7 @@ export function PlanApproval({
         <ul className="space-y-2 pt-3 text-xs">
           {events.map((e) => (
             <li key={e.id}>
-              {t(e.from_status)} → {t(e.to_status)} · {new Date(e.changed_at).toLocaleString(lang)}{" "}
+              {t(e.from_status)} → {t(e.to_status)} · {formatDateTime(e.changed_at, lang)}{" "}
               · {who(e.changed_by)}
               <p className="whitespace-pre-wrap">{e.reason}</p>
             </li>

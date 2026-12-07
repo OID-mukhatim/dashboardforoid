@@ -1,3 +1,4 @@
+import { displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,7 @@ import { optionLabel } from "@/lib/partnerships/ui-text";
 type Data = Awaited<ReturnType<typeof loadSubmissionData>>;
 export type Submission = Data["submissions"][number];
 export type Item = Data["items"][number];
-export function displayValue(value:unknown,field:string,lang:string) { if(value===null||value===undefined)return "—"; if(typeof value==="boolean")return lang==="ar"?(value?"نعم":"لا"):(value?"Yes":"No"); if(["status","type","role","reason"].includes(field))return optionLabel(field as "status"|"type"|"role"|"reason",String(value),lang);if(field==="final_recommendation")return optionLabel("recommendation",String(value),lang); return typeof value==="object"?JSON.stringify(value):String(value); }
+export function displayValue(value:unknown,field:string,lang:string) { if(value===null||value===undefined)return "—"; if(typeof value==="boolean")return lang==="ar"?(value?"نعم":"لا"):(value?"Yes":"No"); if(["status","type","role","reason"].includes(field))return optionLabel(field as "status"|"type"|"role"|"reason",String(value),lang);if(field==="final_recommendation")return optionLabel("recommendation",String(value),lang); return typeof value==="object"?JSON.stringify(value):displayDateValue(String(value),lang); }
 export function SubmissionDetail({submission:s,items,readOnly=false}:{submission:Submission;items:Item[];readOnly?:boolean}) {
  const {lang}=useLang();const t=(k:Parameters<typeof at>[1])=>at(lang,k);const {isAdmin,role}=useAuth();const qc=useQueryClient(),transition=useServerFn(transitionSubmission),loadDisplay=useServerFn(loadSubmissionData);
  const [note,setNote]=useState(""),[notes,setNotes]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[conflicts,setConflicts]=useState<any[]>([]),[resolutions,setResolutions]=useState<Record<string,Record<string,"current"|"proposed">>>({});

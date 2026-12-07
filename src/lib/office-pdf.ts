@@ -1,3 +1,4 @@
+import { displayDateValue } from "./date-format";
 /**
  * تصدير نماذج المكتب الرسمية (محضر اجتماع — نموذج 3، استمارة زيارة — نموذج 2)
  * بصيغة صفحة طباعة جاهزة PDF.
@@ -32,7 +33,7 @@ const BASE_CSS = `
 const esc = (v: any) =>
   v === null || v === undefined || v === ""
     ? "—"
-    : String(v).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+    : displayDateValue(String(v)).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
 function openPrint(title: string, body: string, lang: Lang) {
   const html = `<!doctype html><html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8">

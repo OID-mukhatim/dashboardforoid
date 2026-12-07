@@ -1,4 +1,5 @@
 # Tasks
+- [ ] Approved extension: close non-admin approval and approved-row mutation in legacy financial reports; preserve current data and composite calculations.
 - [ ] Accounts closure: harden profile staging/approval with equivalent valid-input acceptance and security rescan.
 - [ ] Accounts closure: admin-only score/governance/year/sidebar mutations; audit approval bypasses.
 - [ ] Accounts closure: audited per-account section access, role defaults, account editor, navigation and server/database enforcement.

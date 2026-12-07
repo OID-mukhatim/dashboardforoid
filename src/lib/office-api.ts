@@ -1,9 +1,5 @@
-/**
- * عمليات "أعمال المكتب": الاجتماعات، الزيارات، الخطط — عبر عميل Supabase مباشرة
- * (تُطبَّق صلاحيات RLS: القراءة لكل مصادق عليه، الكتابة للمدير/المطوّر).
- */
-import { supabase } from "@/integrations/supabase/client";
-
+import { createServerFn } from "@tanstack/react-start";
+import { requireSection } from "./access/section-middleware";
 export type Attendee = { name: string; role: string };
 
 export type DecisionInput = {
@@ -64,56 +60,40 @@ export type VisitInput = {
   gaps?: GapInput[];
 };
 
-function clean<T extends Record<string, any>>(o: T): T {
-  const out: any = {};
-  for (const [k, v] of Object.entries(o)) if (v !== undefined) out[k] = v;
-  return out;
-}
 
-/* ══════════════ الاجتماعات ══════════════ */
+const loadMeetingsServer = createServerFn({ method: "GET" })
+  .middleware([requireSection("office", null, false)])
+  .handler(async ({ context }) => {
+    const core = await import("./office-core.server");
+    return core.loadMeetings(context.supabase);
+  });
+export async function loadMeetings() { return loadMeetingsServer(); }
 
-export async function loadMeetings() {
-  const { data, error } = await supabase
-    .from("meetings")
-    .select("*, meeting_decisions(*)")
-    .order("date", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
+const saveMeetingServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["saveMeeting"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.saveMeeting(context.supabase, data);
+  });
+export async function saveMeeting(input: MeetingInput) { return saveMeetingServer({ data: input }); }
 
-export async function saveMeeting(input: MeetingInput) {
-  const { decisions, ...rest } = input;
-  const payload = clean({ ...rest, attendees: rest.attendees ?? [], status: rest.status ?? "draft" });
-  const { data: meeting, error } = await supabase
-    .from("meetings")
-    .upsert(payload as any)
-    .select()
-    .single();
-  if (error) throw error;
+const deleteMeetingServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["deleteMeeting"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.deleteMeeting(context.supabase, data);
+  });
+export async function deleteMeeting(id: string) { return deleteMeetingServer({ data: id }); }
 
-  if (decisions && meeting) {
-    await supabase.from("meeting_decisions").delete().eq("meeting_id", meeting.id).is("task_id", null);
-    const fresh = decisions.filter((d) => d.decision.trim() && !d.task_id);
-    if (fresh.length > 0) {
-      const { error: e2 } = await supabase.from("meeting_decisions").insert(
-        fresh.map((d) => ({
-          meeting_id: meeting.id,
-          decision: d.decision.trim(),
-          assigned_to: d.assigned_to || null,
-          due_date: d.due_date || null,
-        })),
-      );
-      if (e2) throw e2;
-    }
-  }
-  return meeting;
-}
-
-export async function deleteMeeting(id: string) {
-  const { error } = await supabase.from("meetings").delete().eq("id", id);
-  if (error) throw error;
-}
-
+const convertDecisionToTaskServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["convertDecisionToTask"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.convertDecisionToTask(context.supabase, data);
+  });
 export async function convertDecisionToTask(args: {
   decisionId: string;
   meetingId: string;
@@ -121,87 +101,50 @@ export async function convertDecisionToTask(args: {
   assignedTo?: string | null;
   dueDate?: string | null;
   orgId?: string | null;
-}) {
-  const { data: task, error } = await supabase
-    .from("office_tasks")
-    .insert({
-      title: args.decision,
-      description: args.assignedTo ? `المكلف: ${args.assignedTo}` : null,
-      org_id: args.orgId || null,
-      section_ref: "meetings",
-      source_type: "meeting",
-      source_ref: args.meetingId,
-      priority: "high",
-      status: "open",
-      due_date: args.dueDate || null,
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  const { error: e2 } = await supabase
-    .from("meeting_decisions")
-    .update({ task_id: task.id, converted: true })
-    .eq("id", args.decisionId);
-  if (e2) throw e2;
-  return task;
-}
+}) { return convertDecisionToTaskServer({ data: args }); }
 
-/* ══════════════ الزيارات ══════════════ */
+const loadVisitsServer = createServerFn({ method: "GET" })
+  .middleware([requireSection("office", null, false)])
+  .handler(async ({ context }) => {
+    const core = await import("./office-core.server");
+    return core.loadVisits(context.supabase);
+  });
+export async function loadVisits() { return loadVisitsServer(); }
 
-export async function loadVisits() {
-  const { data, error } = await supabase
-    .from("visits")
-    .select("*, visit_gaps(*)")
-    .order("date", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
+const loadPrevVisitGapsServer = createServerFn({ method: "GET" })
+  .middleware([requireSection("office", null, false)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["loadPrevVisitGaps"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.loadPrevVisitGaps(context.supabase, data);
+  });
+export async function loadPrevVisitGaps(orgId: string) { return loadPrevVisitGapsServer({ data: orgId }); }
 
-/** آخر زيارة معتمدة للمؤسسة مع فجواتها (للمتابعات السابقة). */
-export async function loadPrevVisitGaps(orgId: string) {
-  const { data, error } = await supabase
-    .from("visits")
-    .select("id, date, visit_gaps(*)")
-    .eq("org_id", orgId)
-    .order("date", { ascending: false })
-    .limit(1);
-  if (error) throw error;
-  return data?.[0] ?? null;
-}
+const saveVisitServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["saveVisit"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.saveVisit(context.supabase, data);
+  });
+export async function saveVisit(input: VisitInput) { return saveVisitServer({ data: input }); }
 
-export async function saveVisit(input: VisitInput) {
-  const { gaps, ...rest } = input;
-  const { data: visit, error } = await supabase
-    .from("visits")
-    .upsert(clean(rest) as any)
-    .select()
-    .single();
-  if (error) throw error;
+const deleteVisitServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["deleteVisit"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.deleteVisit(context.supabase, data);
+  });
+export async function deleteVisit(id: string) { return deleteVisitServer({ data: id }); }
 
-  if (gaps && visit) {
-    await supabase.from("visit_gaps").delete().eq("visit_id", visit.id).is("task_id", null);
-    const fresh = gaps.filter((g) => g.gap.trim() && !g.task_id);
-    if (fresh.length > 0) {
-      const { error: e2 } = await supabase.from("visit_gaps").insert(
-        fresh.map((g) => ({
-          visit_id: visit.id,
-          gap: g.gap.trim(),
-          action: g.action || null,
-          priority: g.priority || "normal",
-          due_date: g.due_date || null,
-        })),
-      );
-      if (e2) throw e2;
-    }
-  }
-  return visit;
-}
-
-export async function deleteVisit(id: string) {
-  const { error } = await supabase.from("visits").delete().eq("id", id);
-  if (error) throw error;
-}
-
+const convertGapToTaskServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["convertGapToTask"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.convertGapToTask(context.supabase, data);
+  });
 export async function convertGapToTask(args: {
   gapId: string;
   visitId: string;
@@ -210,42 +153,23 @@ export async function convertGapToTask(args: {
   priority: string;
   dueDate?: string | null;
   orgId: string;
-}) {
-  const { data: task, error } = await supabase
-    .from("office_tasks")
-    .insert({
-      title: args.gap,
-      description: args.action || null,
-      org_id: args.orgId,
-      section_ref: "visits",
-      source_type: "visit",
-      source_ref: args.visitId,
-      priority: args.priority === "urgent" ? "critical" : "medium",
-      status: "open",
-      due_date: args.dueDate || null,
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  const { error: e2 } = await supabase
-    .from("visit_gaps")
-    .update({ task_id: task.id, converted: true })
-    .eq("id", args.gapId);
-  if (e2) throw e2;
-  return task;
-}
+}) { return convertGapToTaskServer({ data: args }); }
 
-/* ══════════════ الخطط ══════════════ */
+const loadPlansServer = createServerFn({ method: "GET" })
+  .middleware([requireSection("office", null, false)])
+  .handler(async ({ context }) => {
+    const core = await import("./office-core.server");
+    return core.loadPlans(context.supabase);
+  });
+export async function loadPlans() { return loadPlansServer(); }
 
-export async function loadPlans() {
-  const { data, error } = await supabase
-    .from("office_plans")
-    .select("*, plan_activities(*)")
-    .order("year", { ascending: false });
-  if (error) throw error;
-  return data ?? [];
-}
-
+const savePlanServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["savePlan"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.savePlan(context.supabase, data);
+  });
 export async function savePlan(input: {
   id?: string;
   title: string;
@@ -254,17 +178,24 @@ export async function savePlan(input: {
   objective?: string | null;
   description?: string | null;
   status?: string;
-}) {
-  const { data, error } = await supabase.from("office_plans").upsert(clean(input) as any).select().single();
-  if (error) throw error;
-  return data;
-}
+}) { return savePlanServer({ data: input }); }
 
-export async function deletePlan(id: string) {
-  const { error } = await supabase.from("office_plans").delete().eq("id", id);
-  if (error) throw error;
-}
+const deletePlanServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["deletePlan"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.deletePlan(context.supabase, data);
+  });
+export async function deletePlan(id: string) { return deletePlanServer({ data: id }); }
 
+const saveActivityServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["saveActivity"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.saveActivity(context.supabase, data);
+  });
 export async function saveActivity(input: {
   id?: string;
   plan_id: string;
@@ -273,17 +204,24 @@ export async function saveActivity(input: {
   assigned_to?: string | null;
   due_date?: string | null;
   status?: string;
-}) {
-  const { data, error } = await supabase.from("plan_activities").upsert(clean(input) as any).select().single();
-  if (error) throw error;
-  return data;
-}
+}) { return saveActivityServer({ data: input }); }
 
-export async function deleteActivity(id: string) {
-  const { error } = await supabase.from("plan_activities").delete().eq("id", id);
-  if (error) throw error;
-}
+const deleteActivityServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["deleteActivity"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.deleteActivity(context.supabase, data);
+  });
+export async function deleteActivity(id: string) { return deleteActivityServer({ data: id }); }
 
+const convertActivityToTaskServer = createServerFn({ method: "POST" })
+  .middleware([requireSection("office", null, true)])
+  .inputValidator((data: Parameters<typeof import("./office-core.server")["convertActivityToTask"]>[1]) => data)
+  .handler(async ({ context, data }) => {
+    const core = await import("./office-core.server");
+    return core.convertActivityToTask(context.supabase, data);
+  });
 export async function convertActivityToTask(args: {
   activityId: string;
   planId: string;
@@ -291,26 +229,4 @@ export async function convertActivityToTask(args: {
   description?: string | null;
   assignedTo?: string | null;
   dueDate?: string | null;
-}) {
-  const { data: task, error } = await supabase
-    .from("office_tasks")
-    .insert({
-      title: args.title,
-      description: args.description || (args.assignedTo ? `المكلف: ${args.assignedTo}` : null),
-      section_ref: "plans",
-      source_type: "plan",
-      source_ref: args.planId,
-      priority: "medium",
-      status: "open",
-      due_date: args.dueDate || null,
-    })
-    .select()
-    .single();
-  if (error) throw error;
-  const { error: e2 } = await supabase
-    .from("plan_activities")
-    .update({ task_id: task.id })
-    .eq("id", args.activityId);
-  if (e2) throw e2;
-  return task;
-}
+}) { return convertActivityToTaskServer({ data: args }); }

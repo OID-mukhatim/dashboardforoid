@@ -1,5 +1,6 @@
 import type { Database } from "@/integrations/supabase/types";
 import { ACCESS_TEXT_KEYS, at, type AccessKey } from "./access/text";
+import { displayDateValue } from "./date-format";
 
 export type NotificationRow = Database["public"]["Tables"]["notifications"]["Row"];
 export type NotificationOrg = { id: string; name_ar: string; name_en: string };
@@ -56,7 +57,8 @@ export function notificationBody(row: NotificationTextRow, lang: "ar" | "en", or
   const fileName = text(params["fileName"]);
   const itemName = text(params["itemName"]);
   const kind = text(params["kind"]);
-  const expiryDate = text(params["expiryDate"]);
+  const rawExpiry = text(params["expiryDate"]);
+  const expiryDate = rawExpiry ? `\u2066${displayDateValue(rawExpiry, lang)}\u2069` : "";
   const resolution = text(params["resolution"]);
   const parts: string[] = [];
 
@@ -70,7 +72,7 @@ export function notificationBody(row: NotificationTextRow, lang: "ar" | "en", or
   } else if (row.type.includes("report_") || row.type === "report_due") {
     parts.push(orgName, year, periodName);
   } else if (row.type.startsWith("profile_")) {
-    parts.push(orgName, itemName, kind ? translated(lang, `notif.kind.${kind}`) : "", expiryDate || text(params["lastUpdated"]));
+    parts.push(orgName, itemName, kind ? translated(lang, `notif.kind.${kind}`) : "", expiryDate || displayDateValue(text(params["lastUpdated"]), lang));
   } else {
     parts.push(text(params["body"]) || row.body || "");
   }

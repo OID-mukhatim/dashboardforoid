@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -89,7 +90,7 @@ export function DocumentSubmissionDetail({ submission: s, readOnly = false }: { 
         const actionLabel = reviewerAction(c) === "insert" ? t("sub.rowAdded") : reviewerAction(c) === "delete" ? t("sub.rowDeleted") : null;
         return <div key={`${c.record_id}-${i}`} data-testid="reviewer-change" className="border-b border-border pb-3 space-y-2">
           <div className="flex flex-wrap items-center gap-2">{title && <h3 className="font-semibold">{title}</h3>}{actionLabel && <span className="rounded bg-muted px-2 py-1 text-xs">{actionLabel}</span>}</div>
-          <p className="text-sm text-muted-foreground">{c.changed_by_name} · {new Date(c.changed_at).toLocaleString(lang)}</p>
+          <p className="text-sm text-muted-foreground">{c.changed_by_name} · {formatDateTime(c.changed_at, lang)}</p>
           <table className="oid-table w-full mt-2"><thead><tr><th>{ar ? "الحقل" : "Field"}</th><th>{t("sub.before")}</th><th>{t("sub.after")}</th></tr></thead><tbody>
             {c.display_fields.map(field => <tr key={field}><td>{reviewerFieldLabel(c.table_name, field, lang)}</td><td>{renderChangeValue(jsonRecord(c.old_data)[field], field, c.table_name)}</td><td>{renderChangeValue(jsonRecord(c.new_data)[field], field, c.table_name)}</td></tr>)}
           </tbody></table>

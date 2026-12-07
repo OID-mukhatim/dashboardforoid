@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -61,8 +62,8 @@ export function ExportMenu({ build, org, periods, dateRange, formats = ["pdf", "
             )}
             {dateRange && (
               <div className="grid grid-cols-2 gap-2">
-                <label className="grid gap-1">{ar ? "من" : "From"}<input type="date" className={sel} value={c.from} onChange={(e) => setC({ ...c, from: e.target.value })} /></label>
-                <label className="grid gap-1">{ar ? "إلى" : "To"}<input type="date" className={sel} value={c.to} onChange={(e) => setC({ ...c, to: e.target.value })} /></label>
+                <label className="grid gap-1">{ar ? "من" : "From"}<Input type="date" className={sel} value={c.from} onChange={(e) => setC({ ...c, from: e.target.value })} /></label>
+                <label className="grid gap-1">{ar ? "إلى" : "To"}<Input type="date" className={sel} value={c.to} onChange={(e) => setC({ ...c, to: e.target.value })} /></label>
               </div>
             )}
             {err && <p role="alert" className="text-destructive">{err}</p>}

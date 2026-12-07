@@ -1,3 +1,4 @@
+import { formatDate, formatDateTime, displayDateValue } from "@/lib/date-format";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -56,7 +57,7 @@ export function ExtractionApprovalPanel({ pendingOnly = false }: { pendingOnly?:
               <td>{r.fileName}</td>
               <td>{r.orgs.map(orgName).join("، ") || "—"}</td>
               <td>{tx(r.status === "pending_approval" ? "pending" : r.status)}</td>
-              <td>{new Date(r.createdAt).toLocaleDateString(lang)}</td>
+              <td>{formatDate(r.createdAt)}</td>
               <td>{r.reason ?? "—"}</td>
               {isAdmin && <td className="whitespace-nowrap space-x-1 space-x-reverse">
                 {r.status !== "approved" && <Button size="sm" disabled={m.isPending} onClick={() => decide(r, "approve")}>{tx("approve")}</Button>}

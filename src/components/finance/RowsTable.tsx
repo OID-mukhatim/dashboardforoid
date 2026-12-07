@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/lang-context";
 import { TranslatableText } from "@/components/oid/TranslatableText";
 import { financeNumber } from "./FinanceSummary";
+import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/date-format";
 export type Field = {
   key: string;
   ar: string;
@@ -81,7 +83,7 @@ export function RowsTable({
                           ))}
                         </select>
                       ) : (
-                        <input
+                        <Input
                           aria-label={`${ar ? f.ar : f.en} ${i + 1}`}
                           type={f.type ?? "text"}
                           step={f.type === "number" ? "any" : undefined}
@@ -100,7 +102,7 @@ export function RowsTable({
                           }
                         />
                       )
-                    ) : f.options ? (
+                    ) : f.type === "date" ? <bdi dir="ltr">{formatDate(String(r[f.key] ?? ""))}</bdi> : f.options ? (
                       (f.options.find((o) => o.value === r[f.key])?.label ?? "—")
                     ) : typeof r[f.key] === "number" ? (
                       <span dir="ltr">{financeNumber(r[f.key] as number)}</span>

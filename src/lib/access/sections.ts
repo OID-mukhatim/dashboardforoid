@@ -17,6 +17,7 @@ export function sectionLocked(role: AppRole, key: SectionKey): boolean {
 }
 export function entryAllowed(role: AppRole, key: SectionKey): boolean {
   if (role === "admin") return true;
+  if (role === "developer" && key === "terminology") return true;
   if (role === "viewer" || sectionLocked(role, key) || READ_ONLY.includes(key)) return false;
   if (isOrgRole(role)) return key.startsWith("portal.") && key !== "portal.home";
   return OFFICE_ENTRY.includes(key) && !(role === "developer" && key === "submissions");
@@ -26,6 +27,7 @@ export function defaultSections(role: AppRole): SectionMap {
     if (role === "admin") return [key, "entry"];
     if (sectionLocked(role, key)) return [key, "hidden"];
     if (isOrgRole(role)) return [key, key === "notifications" || key === "portal.home" ? "read" : key.startsWith("portal.") ? "entry" : "hidden"];
+    if (role === "viewer") return [key, "read"];
     if (key.startsWith("portal.")) return [key, "hidden"];
     return [key, entryAllowed(role, key) ? "entry" : "read"];
   })) as SectionMap;
@@ -49,4 +51,11 @@ export function pathSection(path: string, search = "", org = false): SectionKey 
   }
   const key = path.startsWith("/finance/advisor") ? "finance/advisor" : path.startsWith("/finance/audit") ? "finance/audit" : root === "financial" ? "finance/advisor" : root;
   return SECTION_KEYS.includes(key as SectionKey) ? key as SectionKey : null;
+}
+export function submissionSections(module: string): { office: SectionKey; portal: SectionKey } {
+  if (module === "partnerships") return { office: "partnerships", portal: "portal.partnerships" };
+  if (module === "fin_report") return { office: "finance", portal: "portal.finance" };
+  if (module === "institution_profile") return { office: "profiles", portal: "portal.profile" };
+  if (module === "kpi_goals" || module === "kpi_matrix") return { office: "kpis", portal: "portal.plan" };
+  return { office: "reports", portal: "portal.reports" };
 }
