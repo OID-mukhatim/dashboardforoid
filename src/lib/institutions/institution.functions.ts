@@ -59,8 +59,13 @@ export const loadInstitutionProfileData = createServerFn({ method: "GET" })
     for (const r of [institutions, licenses, social, branches, memberships, accreditations, partnerships]) {
       if (r.error) throw new Error(r.error.message);
     }
+    // Developers only work on the test institution, so their privileged read is pinned to it.
+    const testOrgs = developer
+      ? new Set(((await sb.from("organizations").select("id").eq("is_test", true)).data ?? []).map((o) => o.id as string))
+      : null;
+    const allowed = (orgId: string | null | undefined) => (own ? orgId === own : testOrgs ? testOrgs.has(String(orgId)) : true);
     const scope = <T extends { id?: string; org_id?: string | null }>(rows: T[] | null) =>
-      (rows ?? []).filter((r) => !own || (r.org_id ?? r.id) === own);
+      (rows ?? []).filter((r) => allowed(r.org_id ?? r.id));
     const mask = (row: InstitutionProfileRow): InstitutionProfileRow => ({
       ...row,
       exec_phone: maskPhone(row.exec_phone),
@@ -72,7 +77,7 @@ export const loadInstitutionProfileData = createServerFn({ method: "GET" })
     const maskList = (row: InstitutionProfileRow): InstitutionProfileRow => ({ ...row, attachment_path: null });
     const partnershipCounts: InstitutionProfileData["partnershipCounts"] = {};
     for (const p of partnerships.data ?? []) {
-      if (own && p.org_id !== own) continue;
+      if (!allowed(p.org_id)) continue;
       const id = String(p.org_id);
       const current = partnershipCounts[id] ?? { active: 0, total: 0 };
       current.total += 1;
@@ -114,7 +119,7 @@ export const signInstitutionAttachment = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth, requireSection("profiles", "portal.profile", false)])
   .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(1000) }).parse(d))
   .handler(async ({ context, data }) => {
-    const r = await context.supabase.storage.from("institution-profile").createSignedUrl(data.path, 600);
+    const r = await context.supabase.storage.from("institution-profile").createSignedUrl(data.path, 60);
     if (r.error) throw new Error(r.error.message);
     return { url: r.data.signedUrl };
   });

@@ -463,6 +463,13 @@
       "when": 1796624652094,
       "tag": "0065_align_existing_role_section_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796633268453,
+      "tag": "0066_security_hardening_closure",
+      "breakpoints": true
     }
   ]
 }

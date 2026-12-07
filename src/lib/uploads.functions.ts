@@ -134,6 +134,15 @@ export function spreadsheetTextPreview(aoa: unknown[][], maxRows = 20): string {
     .slice(0, 5000);
 }
 
+/** Throws unless the caller is an administrator or uploaded this file themselves. */
+async function assertUploadOwner(context: { supabase: any; userId: string }, uploadId: string, filePath: string) {
+  const { data: role } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: up } = await supabaseAdmin.from("uploads").select("uploaded_by,file_path").eq("id", uploadId).maybeSingle();
+  if (!up || up.file_path !== filePath) throw new Error("Forbidden");
+  if (role?.role !== "admin" && up.uploaded_by !== context.userId) throw new Error("Forbidden");
+}
+
 /** Throws unless the caller holds the admin or developer role. */
 export async function assertEditor(
   context: { supabase: any; userId: string },
@@ -161,6 +170,7 @@ export const parseUpload = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await (await import("./org-registry.server")).loadOrgRegistry(context.supabase);
     await assertEditor(context);
+    await assertUploadOwner(context, data.uploadId, data.filePath);
     const { runParseUpload } = await import("./uploads-core.server");
     return runParseUpload(data);
   });
@@ -199,6 +209,7 @@ export const processUpload = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await (await import("./org-registry.server")).loadOrgRegistry(context.supabase);
     await assertEditor(context);
+    await assertUploadOwner(context, data.uploadId, data.filePath);
     const ext = data.filePath.split(".").pop()?.toLowerCase() || "";
     if (ext === "xlsx" || ext === "xls" || ext === "csv") {
       const { runParseUpload } = await import("./uploads-core.server");

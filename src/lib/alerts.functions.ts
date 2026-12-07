@@ -26,7 +26,7 @@ export const loadAlerts = createServerFn({ method: "GET" })
     if(roleError || !role.is_active || (role.expires_at && Date.parse(role.expires_at)<=Date.now())) throw new Error("account_inactive");
     const ownOrg = ["org_manager","org_entry"].includes(role.role) ? role.org_id : null;
     // Institution users receive their scoped stored reminders; every live alert below is office-internal.
-    if (ownOrg) return [];
+    if (ownOrg || role.role === "developer") return [];
     const { activeOrgIds } = await import("./org-registry");
     const active = new Set(ownOrg ? [ownOrg] : activeOrgIds());
     const { reportAlerts } = await import("./reports/integration");

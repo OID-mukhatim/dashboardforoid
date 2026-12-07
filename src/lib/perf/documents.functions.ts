@@ -65,11 +65,16 @@ export const generatePerfReminders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ today: z.string().date().optional() }).optional().parse(d))
   .handler(async ({ data, context }) => {
-    const r = await context.supabase.rpc("generate_perf_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
+    const { data: account } = await context.supabase.from("user_roles").select("role,is_active,expires_at").eq("user_id", context.userId).maybeSingle();
+    if (!account?.is_active || (account.expires_at && Date.parse(account.expires_at) <= Date.now())) throw new Error("account_inactive");
+    // A specific date is an administrator test tool; routine page-entry reminders run through the server only.
+    if (data?.today && account.role !== "admin") throw new Error("forbidden");
+    const db = data?.today ? context.supabase : (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+    const r = await db.rpc("generate_perf_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
     if (r.error) throw new Error(r.error.message);
-    const phase3 = await context.supabase.rpc("generate_phase3_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
+    const phase3 = await db.rpc("generate_phase3_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
     if (phase3.error) throw new Error(phase3.error.message);
-    const phase4 = await context.supabase.rpc("generate_phase4_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
+    const phase4 = await db.rpc("generate_phase4_reminders", { ...(data?.today ? { p_today: data.today } : {}) });
     if (phase4.error) throw new Error(phase4.error.message);
     return { generated: (r.data ?? 0) + (phase3.data ?? 0) + (phase4.data ?? 0) };
   });

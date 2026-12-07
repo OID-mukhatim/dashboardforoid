@@ -64,8 +64,13 @@ export const saveFinancialReport = createServerFn({ method: "POST" })
   }) => d)
   .handler(async ({ data, context }) => {
     const surplus_deficit = (data.approved_budget ?? 0) - (data.actual_spending ?? 0);
+    // Only the report's own editable fields are saved; anything else in the request is ignored.
     const payload = {
-      ...data,
+      ...(data.id ? { id: data.id } : {}),
+      org_id: data.org_id, plan_year: data.plan_year, quarter: data.quarter,
+      fiscal_type: data.fiscal_type, approved_budget: data.approved_budget, actual_spending: data.actual_spending,
+      revenues: data.revenues, expenses: data.expenses, challenges: data.challenges, actions: data.actions,
+      notes: data.notes, status: data.status,
       surplus_deficit,
       updated_at: new Date().toISOString(),
     };
