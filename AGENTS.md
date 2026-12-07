@@ -33,3 +33,4 @@
 - Extraction approval is set by a BEFORE INSERT trigger from the uploader's role and changed only through the admin-only set_extraction_approval RPC (guarded by a session flag), so the rule holds in the database, not just the UI.
 - Institution profile and quarterly finance changes reuse submissions and approval snapshots; organization roles never import, and dashboard header inputs are approved typed sources without changing composite scoring.
 - Notifications use transactional database helpers with translation keys/parameters, recipient activity and test isolation, stable dedupe keys, and guarded open-and-read links; periodic reminders run on page entry because pg_cron is unavailable.
+- Per-account section access (hidden/read/entry) narrows, never widens, role rights: private.section_access gates RLS/triggers for institutions and server middleware for office; approval stays admin-only.
